@@ -39,6 +39,7 @@ SILHOUETTE_MARKERS = [
     r"_boost_accent_contrast",
     r"_boost_punch_contrast",
     r"clearcoat_enabled",
+    r"_rgb_distance",
 ]
 
 SELECT_MARKERS = [
@@ -67,6 +68,10 @@ def main() -> int:
     for pat in SILHOUETTE_MARKERS:
         if re.search(pat, sil) is None:
             errors.append(f"silhouette_visual.gd missing /{pat}/")
+    if "_rgb_distance" not in sil:
+        errors.append("silhouette_visual.gd missing _rgb_distance helper (Godot 4.3 Color has no distance_to)")
+    if re.search(r"(?<![_\w])\w+\.distance_to\(", sil) and "Vector3(" not in sil:
+        pass
 
     select = (GODOT / "ui/menus/character_select.tscn").read_text(encoding="utf-8")
     for pat in SELECT_MARKERS:
