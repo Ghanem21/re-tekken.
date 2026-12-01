@@ -15,6 +15,7 @@ extends Control
 @onready var stage_label: Label = $StageLabel
 @onready var cpu_toggle: Button = $CpuToggle
 @onready var dummy_button: Button = $DummyButton
+@onready var pause_button: Button = $PauseButton
 @onready var health_plate: ColorRect = $HealthPlate
 @onready var timer_plate: ColorRect = $TimerPlate
 @onready var sfx: CombatSfx = $CombatSfx
@@ -25,6 +26,7 @@ var _p2_base_name: String = "P2"
 var _cpu_on: bool = false
 var _cpu_callback: Callable = Callable()
 var _dummy_callback: Callable = Callable()
+var _pause_callback: Callable = Callable()
 var _training_ui: bool = false
 
 
@@ -32,6 +34,8 @@ func _ready() -> void:
 	_apply_readability()
 	rematch_button.visible = false
 	rematch_button.pressed.connect(_on_rematch_pressed)
+	if pause_button != null:
+		pause_button.pressed.connect(_on_pause_pressed)
 	if cpu_toggle != null:
 		cpu_toggle.pressed.connect(_on_cpu_toggle_pressed)
 	if dummy_button != null:
@@ -60,9 +64,20 @@ func _apply_readability() -> void:
 	HudStyle.apply_button(cpu_toggle)
 	HudStyle.apply_button(dummy_button)
 	HudStyle.apply_button(rematch_button)
+	HudStyle.apply_button(pause_button)
+	if pause_button != null:
+		pause_button.text = "PAUSE"
+		pause_button.custom_minimum_size = Vector2(120, 48)
+		pause_button.tooltip_text = "Pause match"
 	HudStyle.apply_health_plate(health_plate)
 	HudStyle.apply_timer_plate(timer_plate)
 	_hide_banner_plate()
+
+
+func bind_pause(callback: Callable) -> void:
+	_pause_callback = callback
+	if pause_button != null:
+		pause_button.visible = true
 
 
 func bind_fighters(p1: FighterController, p2: FighterController) -> void:
@@ -273,6 +288,13 @@ func _spawn_damage_pop(defender_slot: int, damage: float, blocked: bool) -> void
 	var center := bar.get_global_rect().get_center()
 	var local := center - global_position + Vector2(-40, 8)
 	DamagePop.spawn(self, local, damage, blocked)
+
+
+func _on_pause_pressed() -> void:
+	if _pause_callback.is_valid():
+		_pause_callback.call()
+	if sfx != null:
+		sfx.play_ui(&"toggle")
 
 
 func _on_rematch_pressed() -> void:

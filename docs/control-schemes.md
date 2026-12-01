@@ -29,6 +29,12 @@ Mobile default pairs `simplified_specials` + `mobile`.
 - Kid/phone-readable: ≥132px attack buttons, ≥280px stick, spelled-out captions, high-contrast Circuit chrome via `PadStyle`, default opacity ≥0.7 from `SettingsStub`.
 - Scene: `godot/ui/virtual_pad/virtual_pad.tscn`.
 
+## Pause / resume
+
+- In-match overlay: `godot/ui/menus/pause_menu.tscn` — **PAUSED** title, **RESUME**, **QUIT TO MENU** (no extra chrome).
+- Phone: HUD **PAUSE** button; keyboard/gamepad: `pause` (Esc / Start) or `ui_cancel`.
+- `MatchDirector.set_match_paused` freezes sim ticks; tree pause freezes fighters/pad.
+
 ## Desktop / gamepad
 
 Keyboard and joypad maps in `project.godot` (`p1_*` / `p2_*`) remain the physical path. Virtual overlay merges on top when the on-screen pad is used (editor preview / phone).

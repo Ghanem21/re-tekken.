@@ -51,6 +51,8 @@ var _pending_round_winner: int = -1
 var fighters: Array = []
 ## Training: infinite timer + KO resets positions/health instead of match end.
 var training_mode: bool = false
+## Soft pause from PauseMenu — freezes sim even with PROCESS_MODE_ALWAYS.
+var match_paused: bool = false
 
 
 func _ready() -> void:
@@ -58,7 +60,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if phase == MatchPhase.IDLE:
+	if match_paused or phase == MatchPhase.IDLE:
 		return
 	_sim_accum += delta
 	while _sim_accum >= FixedTick.FIXED_DELTA:
@@ -66,9 +68,29 @@ func _physics_process(delta: float) -> void:
 		_advance_tick()
 
 
+func set_match_paused(is_paused: bool) -> void:
+	match_paused = is_paused
+	if is_paused:
+		_set_fighters_input(false)
+	elif phase == MatchPhase.FIGHTING:
+		_set_fighters_input(true)
+
+
+func abort_to_idle() -> void:
+	## Leave match without rematch — used by pause Quit to Menu.
+	match_paused = false
+	phase = MatchPhase.IDLE
+	_sim_accum = 0.0
+	_hitstop_left = 0
+	_phase_delay = 0
+	_set_fighters_input(false)
+	fighters = []
+
+
 func start_match(fighter_nodes: Array) -> void:
 	fighters = fighter_nodes
 	training_mode = MatchSetup.is_training()
+	match_paused = false
 	round_index = 0
 	p1_wins = 0
 	p2_wins = 0
