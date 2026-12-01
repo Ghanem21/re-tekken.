@@ -1,4 +1,4 @@
-## Character select — all 25 bible public names, then launch local versus.
+## Character select — all 25 bible public names + stage pick, then local versus.
 extends Control
 
 @export var versus_scene: PackedScene
@@ -13,9 +13,13 @@ extends Control
 @onready var prompt_label: Label = %PromptLabel
 @onready var fight_button: Button = %FightButton
 @onready var status_label: Label = %StatusLabel
+@onready var stage_row: HBoxContainer = %StageRow
+@onready var stage_hint: Label = %StageHint
 
 var _roster: Array[CharacterDef] = []
+var _stages: Array[StageDef] = []
 var _cells: Array[Button] = []
+var _stage_buttons: Array[Button] = []
 var _picking_slot: int = 0  # 0 = P1, 1 = P2
 
 
@@ -23,15 +27,23 @@ func _ready() -> void:
 	if versus_scene == null:
 		versus_scene = load("res://stages/local_versus.tscn") as PackedScene
 	_roster = RosterCatalog.load_all()
+	_stages = StageCatalog.load_all()
+	MatchSetup.ensure_stage()
 	_build_grid()
+	_build_stage_row()
 	fight_button.pressed.connect(_on_fight_pressed)
 	fight_button.disabled = true
 	_refresh_panels()
-	status_label.text = "%d fighters ready" % _roster.size()
+	status_label.text = "%d fighters · %d stages" % [_roster.size(), _stages.size()]
 	if _roster.size() != RosterCatalog.expected_count():
 		push_warning(
 			"Character select expected %d fighters, got %d"
 			% [RosterCatalog.expected_count(), _roster.size()]
+		)
+	if _stages.size() != StageCatalog.expected_count():
+		push_warning(
+			"Character select expected %d stages, got %d"
+			% [StageCatalog.expected_count(), _stages.size()]
 		)
 
 
@@ -47,6 +59,61 @@ func _build_grid() -> void:
 		cell.fighter_pressed.connect(_on_fighter_pressed)
 		grid.add_child(cell)
 		_cells.append(cell)
+
+
+func _build_stage_row() -> void:
+	for child in stage_row.get_children():
+		child.queue_free()
+	_stage_buttons.clear()
+	for stage in _stages:
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(220, 64)
+		btn.toggle_mode = true
+		btn.text = "%s\n%s" % [stage.public_name, stage.tagline]
+		btn.clip_text = true
+		btn.focus_mode = Control.FOCUS_ALL
+		_style_stage_button(btn, stage, false)
+		btn.pressed.connect(_on_stage_pressed.bind(stage))
+		stage_row.add_child(btn)
+		_stage_buttons.append(btn)
+	_refresh_stage_buttons()
+
+
+func _style_stage_button(btn: Button, stage: StageDef, selected: bool) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = stage.floor_color.darkened(0.15 if selected else 0.35)
+	sb.border_color = stage.accent_color if selected else stage.trim_color
+	sb.set_border_width_all(3 if selected else 2)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	btn.add_theme_stylebox_override("normal", sb)
+	btn.add_theme_stylebox_override("hover", sb)
+	btn.add_theme_stylebox_override("pressed", sb)
+	btn.add_theme_stylebox_override("focus", sb)
+	btn.add_theme_color_override("font_color", Color(0.98, 0.97, 0.94))
+	btn.add_theme_font_size_override("font_size", 14)
+
+
+func _on_stage_pressed(stage: StageDef) -> void:
+	MatchSetup.stage = stage
+	_refresh_stage_buttons()
+
+
+func _refresh_stage_buttons() -> void:
+	var current := MatchSetup.ensure_stage()
+	var current_id := current.stage_id if current != null else ""
+	for i in range(_stage_buttons.size()):
+		var stage: StageDef = _stages[i]
+		var selected := stage.stage_id == current_id
+		_stage_buttons[i].button_pressed = selected
+		_style_stage_button(_stage_buttons[i], stage, selected)
+	if current != null:
+		stage_hint.text = "Arena: %s" % current.public_name
+	else:
+		stage_hint.text = "Arena: —"
 
 
 func _on_fighter_pressed(def: CharacterDef) -> void:
@@ -65,10 +132,11 @@ func _refresh_panels() -> void:
 	_apply_side(p1_portrait, p1_name, p1_meta, MatchSetup.p1_character, "P1")
 	_apply_side(p2_portrait, p2_name, p2_meta, MatchSetup.p2_character, "P2")
 	_update_cell_tags()
+	_refresh_stage_buttons()
 	var both := MatchSetup.has_both()
 	fight_button.disabled = not both
 	if both:
-		prompt_label.text = "Ready — tap FIGHT or re-pick either side"
+		prompt_label.text = "Ready — pick arena if needed, then FIGHT"
 	elif MatchSetup.p1_character == null:
 		prompt_label.text = "Pick Player 1"
 		_picking_slot = 0
@@ -118,6 +186,7 @@ func _update_cell_tags() -> void:
 func _on_fight_pressed() -> void:
 	if not MatchSetup.has_both():
 		return
+	MatchSetup.ensure_stage()
 	if versus_scene == null:
 		push_error("Character select: missing local_versus.tscn")
 		return

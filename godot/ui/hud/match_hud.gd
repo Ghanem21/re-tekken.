@@ -9,6 +9,7 @@ extends Control
 @onready var round_label: Label = $RoundLabel
 @onready var banner: Label = $Banner
 @onready var rematch_button: Button = $RematchButton
+@onready var stage_label: Label = $StageLabel
 
 var _banner_ticks: int = 0
 
@@ -42,6 +43,11 @@ func bind_fighters(p1: FighterController, p2: FighterController) -> void:
 	_on_timer_changed(MatchDirector.get_seconds_left())
 	_refresh_wins()
 
+
+
+func set_stage_name(stage_name: String) -> void:
+	if stage_label != null:
+		stage_label.text = stage_name
 
 func _unhandled_input(event: InputEvent) -> void:
 	if MatchDirector.phase != MatchDirector.MatchPhase.MATCH_END:
