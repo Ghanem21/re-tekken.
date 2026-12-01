@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"rk"
+display_name = "Wire Loop"
+startup = 7
+active = 3
+recovery = 15
+damage = 78.4
+chip_damage = 8.8
+hitstun = 18
+blockstun = 12
+knockback = 3.95
+launch_force = 0.0
+hit_height = 1
+hitbox_center = Vector3(0.7, 0.95, 0)
+hitbox_half_extents = Vector3(0.44, 0.34, 0.26)

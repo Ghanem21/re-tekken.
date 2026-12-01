@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"special"
+display_name = "Jaw Lunge"
+startup = 10
+active = 4
+recovery = 17
+damage = 109.2
+chip_damage = 13.8
+hitstun = 18
+blockstun = 13
+knockback = 4.52
+launch_force = 0.0
+hit_height = 1
+causes_knockdown = true
+active_forward_boost = 7.0
+hitbox_center = Vector3(0.73, 1.0, 0)
+hitbox_half_extents = Vector3(0.48, 0.4, 0.26)

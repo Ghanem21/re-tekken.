@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"launcher"
+display_name = "Reload Lift"
+startup = 9
+active = 3
+recovery = 23
+damage = 85.5
+chip_damage = 9.5
+hitstun = 20
+blockstun = 14
+knockback = 1.64
+launch_force = 8.5
+is_launcher = true
+juggle_ok = true
+hit_height = 1
+hitbox_center = Vector3(0.72, 1.05, 0)
+hitbox_half_extents = Vector3(0.39, 0.45, 0.26)

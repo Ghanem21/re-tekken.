@@ -17,5 +17,7 @@ jobs:
         run: python3 scripts/check_character_select_roster.py
       - name: Verify mobile controls / input layer
         run: python3 scripts/check_mobile_controls.py
+      - name: Verify full roster MoveDef starter kits
+        run: python3 scripts/check_roster_move_kits.py
       - name: Verify Godot project file
         run: test -f godot/project.godot && grep -q 'config/name="Re-Tekken"' godot/project.godot && grep -q 'MatchSetup=' godot/project.godot
