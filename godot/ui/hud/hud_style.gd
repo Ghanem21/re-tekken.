@@ -90,11 +90,11 @@ const COMBO_HINT_SUB_FG := Color(0.78, 0.92, 0.88, 1.0)
 const COMBO_HINT_PLATE_MIN := Vector2(400, 88)
 const COMBO_HINT_PLATE := Color(0.02, 0.08, 0.09, 0.86)
 ## Training input-buffer / command-history strip — kid glanceable pad trail.
-const INPUT_BUFFER_SIZE := 22
-const INPUT_BUFFER_OUTLINE := 6
+const INPUT_BUFFER_SIZE := 24
+const INPUT_BUFFER_OUTLINE := 7
 const INPUT_BUFFER_FG := Color(0.9, 0.96, 0.98, 1.0)
-const INPUT_BUFFER_PLATE_MIN := Vector2(400, 56)
-const INPUT_BUFFER_PLATE := Color(0.02, 0.05, 0.08, 0.84)
+const INPUT_BUFFER_PLATE_MIN := Vector2(400, 64)
+const INPUT_BUFFER_PLATE := Color(0.02, 0.05, 0.08, 0.86)
 const INPUT_BUFFER_MAX_EVENTS := 6
 const INPUT_BUFFER_IDLE := "INPUT · LP · RP · LK · RK"
 ## Training frame-data / advantage floors — kid glanceable S·A·R + HIT/BLK.
