@@ -705,7 +705,7 @@ func _trigger_flash(
 		perfect_a = minf(perfect_a, HudStyle.HIT_FLASH_ALPHA_MAX)
 		var tint := HudStyle.PERFECT_FG
 		c = Color(tint.r, tint.g, tint.b, perfect_a)
-		_flash_decay = 0.14
+		_flash_decay = HudStyle.PERFECT_FLASH_DECAY
 	elif blocked:
 		var block_a := minf(HudStyle.BLOCK_FLASH_ALPHA, HudStyle.FREEZE_FLASH_ALPHA_MAX)
 		c = Color(0.42, 0.84, 1.0, block_a)
@@ -733,7 +733,11 @@ func _trigger_flash(
 		c = Color(1.0, 0.72, 0.28, hit_a)
 		_flash_decay = 0.2
 	_freeze_alpha = c.a
-	_freeze_hold = _freeze_hold_seconds(blocked, strength, is_launcher)
+	if blocked and is_perfect:
+		## Deepened just-guard flash hold — phone glance beyond base hitstop.
+		_freeze_hold = HudStyle.PERFECT_FLASH_HOLD
+	else:
+		_freeze_hold = _freeze_hold_seconds(blocked, strength, is_launcher)
 	_flash.color = Color(c.r, c.g, c.b, 1.0)
 	_flash.modulate.a = c.a
 
