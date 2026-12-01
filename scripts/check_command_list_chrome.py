@@ -42,8 +42,10 @@ TSCN_MARKERS = [
     r'name="MoveListTitle"',
     r'name="MoveListRows"',
     r'text = "YOUR MOVES"',
-    r"Vector2\(0,\s*168\)",
-    r"font_size = 20",
+    r"Vector2\(0,\s*188\)",
+    r"font_size = 24",
+    r"font_size = 22",
+    r"outline_size = 7",
 ]
 
 STYLE_MARKERS = [
@@ -55,6 +57,11 @@ STYLE_MARKERS = [
     r"apply_move_list_title",
     r"apply_move_list_rows",
     r"apply_move_list_plate",
+    # Shared floors stay co-present when move list touches hud_style.
+    r"LOAD_TIP_PLATE_MIN",
+    r"SETUP_CTA_MIN",
+    r"COUNTER_FLASH_ALPHA",
+    r"COUNTER_PLATE_MIN",
 ]
 
 
@@ -83,15 +90,24 @@ def main() -> int:
         if re.search(pat, style) is None:
             errors.append(f"hud_style.gd missing /{pat}/")
 
+    m = re.search(r"MOVE_LIST_TITLE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 24:
+        errors.append("hud_style.gd: MOVE_LIST_TITLE_SIZE must be >= 24")
     m = re.search(r"MOVE_LIST_ROW_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 20:
-        errors.append("hud_style.gd: MOVE_LIST_ROW_SIZE must be >= 20")
+    if m is None or int(m.group(1)) < 22:
+        errors.append("hud_style.gd: MOVE_LIST_ROW_SIZE must be >= 22")
     m = re.search(r"MOVE_LIST_ROW_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 5:
-        errors.append("hud_style.gd: MOVE_LIST_ROW_OUTLINE must be >= 5")
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: MOVE_LIST_ROW_OUTLINE must be >= 7")
     m = re.search(r"MOVE_LIST_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(2)) < 140.0:
-        errors.append("hud_style.gd: MOVE_LIST_PLATE_MIN height must be >= 140")
+    if m is None or float(m.group(2)) < 188.0:
+        errors.append("hud_style.gd: MOVE_LIST_PLATE_MIN height must be >= 188")
+    alpha = re.search(
+        r"MOVE_LIST_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if alpha is None or float(alpha.group(1)) < 0.86:
+        errors.append("hud_style.gd: MOVE_LIST_PLATE alpha must be >= 0.86")
 
     m = re.search(r"MAX_ROWS\s*:=\s*(\d+)", cmd)
     if m is None or int(m.group(1)) > 12:
@@ -115,7 +131,7 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_command_list_chrome: OK (pause command / move list readability)")
+    print("check_command_list_chrome: OK (move list 188h; LOAD_TIP + COUNTER coexist)")
     return 0
 
 
