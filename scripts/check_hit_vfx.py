@@ -92,7 +92,7 @@ def main() -> int:
         errors.append("hit_spark_burst.gd: SHARD_SIZE too thin for phone fight-cam")
     juice = (GODOT / "vfx" / "combat_juice.gd").read_text(encoding="utf-8")
     # Soft flash ceiling — avoid bright full-screen glow spam.
-    if re.search(r"lerpf\(0\.28,\s*0\.34", juice) is None:
+    if re.search(r"lerpf\(0\.30,\s*0\.34", juice) is None:
         errors.append("combat_juice.gd: hit flash alpha should stay soft (<= ~0.34)")
     errors += must_contain(
         GODOT / "vfx" / "combat_juice.gd",

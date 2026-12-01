@@ -49,7 +49,7 @@ def main() -> int:
         errors.append("HOLD_FRAC must be >= 0.45")
 
     juice = JUICE.read_text(encoding="utf-8") if JUICE.is_file() else ""
-    if "HudStyle.HIT_FLASH_ALPHA_MAX" not in juice and re.search(r"lerpf\(0\.28,\s*0\.34", juice) is None:
+    if "HudStyle.HIT_FLASH_ALPHA_MAX" not in juice and re.search(r"lerpf\(0\.30,\s*0\.34", juice) is None:
         errors.append("combat_juice hit flash should use soft alpha via HudStyle.HIT_FLASH_ALPHA_MAX")
     if "HudStyle.BLOCK_FLASH_ALPHA" not in juice and re.search(r"0\.24", juice) is None:
         errors.append("combat_juice block flash should use HudStyle.BLOCK_FLASH_ALPHA")
