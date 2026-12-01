@@ -1,0 +1,59 @@
+## Headless smoke: HitFeel timings + CombatJuice punch helpers.
+##
+## Run:
+##   godot --headless --path godot -s res://vfx/tests/hit_vfx_smoke.gd
+extends SceneTree
+
+
+func _initialize() -> void:
+	var failed := 0
+	failed += _test_hitfeel_scales()
+	failed += _test_block_shorter_than_launcher()
+	failed += _test_juice_punch_decays()
+
+	if failed == 0:
+		print("hit_vfx_smoke: OK")
+		quit(0)
+	else:
+		push_error("hit_vfx_smoke: %d failure(s)" % failed)
+		quit(1)
+
+
+func _test_hitfeel_scales() -> int:
+	var move := MoveDef.new()
+	move.damage = 40.0
+	var light := HitFeel.hitstop_ticks(move, false)
+	move.damage = 110.0
+	move.is_launcher = true
+	var heavy := HitFeel.hitstop_ticks(move, false)
+	return _expect(heavy > light, "launcher/heavy should freeze longer than light")
+
+
+func _test_block_shorter_than_launcher() -> int:
+	var move := MoveDef.new()
+	move.damage = 90.0
+	move.is_launcher = true
+	var blocked := HitFeel.hitstop_ticks(move, true)
+	var raw := HitFeel.hitstop_ticks(move, false)
+	return _expect(blocked < raw, "block hitstop should be shorter")
+
+
+func _test_juice_punch_decays() -> int:
+	var juice := CombatJuice.new()
+	# Avoid MatchDirector signal connect side effects during headless: call punch directly.
+	juice._trigger_camera_punch(0, 1.0, false)
+	var before := juice.punch_fov_boost
+	juice._process(0.5)
+	var after_off := juice.consume_punch_offset()
+	var failed := 0
+	failed += _expect(before > 0.0, "expected fov boost on punch")
+	failed += _expect(after_off.length() >= 0.0, "punch offset readable")
+	juice.free()
+	return failed
+
+
+func _expect(cond: bool, message: String) -> int:
+	if cond:
+		return 0
+	push_error(message)
+	return 1

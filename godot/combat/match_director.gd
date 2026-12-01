@@ -10,7 +10,15 @@ signal round_ended(winner_slot: int)
 signal match_ended(winner_slot: int)
 signal tick_advanced(tick: int)
 signal timer_changed(seconds_left: int)
-signal hit_connected(attacker_slot: int, defender_slot: int, damage: float, blocked: bool)
+## impact_point / is_launcher optional for presentation listeners (CombatJuice).
+signal hit_connected(
+	attacker_slot: int,
+	defender_slot: int,
+	damage: float,
+	blocked: bool,
+	impact_point: Vector3,
+	is_launcher: bool
+)
 signal rematch_ready()
 
 enum MatchPhase { IDLE, INTRO, FIGHTING, ROUND_END, MATCH_END }
@@ -18,7 +26,8 @@ enum MatchPhase { IDLE, INTRO, FIGHTING, ROUND_END, MATCH_END }
 const ROUND_TIME_SECONDS: int = 99
 const ROUND_END_DELAY_TICKS: int = 90
 const INTRO_DELAY_TICKS: int = 45
-const HITSTOP_TICKS: int = 4
+## Fallback if HitFeel unavailable — prefer HitFeel.hitstop_ticks.
+const HITSTOP_TICKS: int = 5
 const P1_SPAWN := Vector3(-2.5, 0.0, 0.0)
 const P2_SPAWN := Vector3(2.5, 0.0, 0.0)
 
@@ -287,5 +296,33 @@ func _try_hit(attacker: FighterController, defender: FighterController, atk_slot
 		return
 	attacker.mark_move_hit()
 	var result: Dictionary = defender.apply_hit(move, attacker.facing)
-	_hitstop_left = HITSTOP_TICKS
-	hit_connected.emit(atk_slot, def_slot, float(result.get("damage", 0.0)), bool(result.get("blocked", false)))
+	var blocked := bool(result.get("blocked", false))
+	_hitstop_left = HitFeel.hitstop_ticks(move, blocked)
+	var impact := _impact_point(attacker, defender, hitbox, hurt)
+	var launcher := move.is_launcher or move.launch_force > 0.0
+	hit_connected.emit(
+		atk_slot,
+		def_slot,
+		float(result.get("damage", 0.0)),
+		blocked,
+		impact,
+		launcher
+	)
+
+
+func _impact_point(
+	attacker: FighterController,
+	defender: FighterController,
+	hitbox: AABB,
+	hurt: AABB
+) -> Vector3:
+	## Approximate contact: midpoint between hitbox and hurtbox centers.
+	var a := hitbox.position + hitbox.size * 0.5
+	var b := hurt.position + hurt.size * 0.5
+	var mid := (a + b) * 0.5
+	# Bias slightly toward defender chest height for phone readability.
+	if defender != null:
+		mid.y = lerpf(mid.y, defender.global_position.y + 1.05, 0.35)
+		if attacker != null:
+			mid.z = lerpf(attacker.global_position.z, defender.global_position.z, 0.5)
+	return mid

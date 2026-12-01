@@ -26,7 +26,9 @@ Exact minor version may be tightened after the first Android/iOS export smoke.
    - `python3 scripts/check_roster_move_kits.py`
    - `python3 scripts/check_character_select_roster.py`
    - `python3 scripts/check_stages.py`
+   - `python3 scripts/check_hit_vfx.py`
    - `godot --headless --path godot -s res://ai/tests/simple_cpu_smoke.gd`
+   - `godot --headless --path godot -s res://vfx/tests/hit_vfx_smoke.gd`
    - `godot --headless --path godot -s res://input/tests/input_mobile_smoke.gd`
    - `godot --headless --path godot -s res://combat/tests/combat_smoke.gd`
    - `godot --headless --path godot -s res://combat/tests/combat_loop_sim.gd`

@@ -3,6 +3,7 @@
 ## CharacterDefs + StageDef come from MatchSetup (select screen). Scene defaults
 ## remain C01/C02 + Saltglass Pier only as editor fallback when MatchSetup is empty.
 ## Optional SimpleCpuController drives P2 through InputAdapter when enabled.
+## CombatJuice adds phone-readable hit sparks + camera punch (presentation only).
 extends Node3D
 
 @onready var stage_root: Node3D = $Stage
@@ -11,6 +12,8 @@ extends Node3D
 @onready var camera: Camera3D = $Camera3D
 @onready var hud = $UI/MatchHUD
 @onready var cpu: SimpleCpuController = $SimpleCpu
+@onready var juice: CombatJuice = $CombatJuice
+@onready var spark_pool: HitSparkPool = $HitSparkPool
 
 
 func _ready() -> void:
@@ -27,7 +30,15 @@ func _ready() -> void:
 	_configure_cpu(MatchSetup.p2_is_cpu)
 	if hud != null and hud.has_method("bind_cpu_toggle"):
 		hud.bind_cpu_toggle(MatchSetup.p2_is_cpu, Callable(self, "set_cpu_enabled"))
+	_wire_juice()
 	MatchDirector.start_match([p1, p2])
+
+
+func _wire_juice() -> void:
+	if juice == null:
+		return
+	var flash := get_node_or_null("UI/HitFlash") as ColorRect
+	juice.bind_presentation(camera, spark_pool, flash)
 
 
 func set_cpu_enabled(is_enabled: bool) -> void:
@@ -65,5 +76,7 @@ func _update_camera() -> void:
 	var mid_x := (p1.global_position.x + p2.global_position.x) * 0.5
 	var dist := absf(p1.global_position.x - p2.global_position.x)
 	var target := Vector3(mid_x, 2.3, clampf(7.5 + dist * 0.35, 7.5, 11.0))
+	if juice != null:
+		target += juice.consume_punch_offset()
 	camera.global_position = camera.global_position.lerp(target, 0.08)
 	camera.look_at(Vector3(mid_x, 1.2, 0.0), Vector3.UP)

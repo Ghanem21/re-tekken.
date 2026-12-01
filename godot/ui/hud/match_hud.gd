@@ -135,7 +135,14 @@ func _on_rematch_ready() -> void:
 	banner.text = "%s  —  Rematch (R / Enter)" % banner.text
 
 
-func _on_hit_connected(_a: int, _d: int, _damage: float, blocked: bool) -> void:
+func _on_hit_connected(
+	_a: int,
+	_d: int,
+	_damage: float,
+	blocked: bool,
+	_impact: Vector3 = Vector3.ZERO,
+	_launcher: bool = false
+) -> void:
 	if blocked:
 		banner.modulate = Color(0.7, 0.85, 1.0)
 	else:
