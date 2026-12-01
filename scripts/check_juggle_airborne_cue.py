@@ -41,6 +41,8 @@ def main() -> int:
         "LAUNCH_FLASH_ALPHA",
         "LAUNCH_PLATE_MIN",
         "PERFECT_FLASH_ALPHA",
+        "DUMMY_CTA_MIN",
+        "COMBO_HINT_PLATE_MIN",
     ):
         if needle not in style:
             errors.append(f"hud_style.gd missing {needle}")
@@ -129,7 +131,7 @@ def main() -> int:
         return 1
     print(
         "check_juggle_airborne_cue: OK "
-        "(deepened soft AIR juggle ≤0.34; LAUNCH + PERFECT floors coexist)"
+        "(deepened soft AIR juggle ≤0.34; LAUNCH + DUMMY + COMBO_HINT floors coexist)"
     )
     return 0
 
