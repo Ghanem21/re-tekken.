@@ -133,31 +133,31 @@ theme_override_constants/separation = 12
 
 [node name="FightButton" type="Button" parent="RootMargin/Layout/CTAGroup"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 92)
+custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 36
 text = "FIGHT"
 
 [node name="TrainingButton" type="Button" parent="RootMargin/Layout/CTAGroup"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 92)
+custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 36
 text = "TRAINING"
 
 [node name="OptionsButton" type="Button" parent="RootMargin/Layout/CTAGroup"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 92)
+custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 36
 text = "OPTIONS"
 
 [node name="ModeHintPlate" type="PanelContainer" parent="RootMargin/Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 mouse_filter = 2
 
@@ -167,7 +167,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
 theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "Tap FIGHT for a match · TRAINING to practice"
 horizontal_alignment = 1
 autowrap_mode = 2

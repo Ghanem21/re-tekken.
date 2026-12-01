@@ -62,8 +62,8 @@ def main() -> int:
         errors.append("main menu brand font too small for hero presence")
 
     # Mode tiles stay thumb-tall for phones.
-    if "custom_minimum_size = Vector2(0, 92)" not in tscn:
-        errors.append("mode CTAs should be at least 92px tall for phone thumbs")
+    if "custom_minimum_size = Vector2(0, 104)" not in tscn:
+        errors.append("mode CTAs should be at least 104px tall for phone thumbs")
 
     # Working title / UID slug may contain retekken; strip those before ban scan.
     blob = (gd + "\n" + tscn).lower().replace("re-tekken", "").replace("retekken", "")

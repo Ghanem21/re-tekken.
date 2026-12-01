@@ -169,14 +169,14 @@ const SETUP_READY_FG := Color(1.0, 0.94, 0.55, 1.0)
 const SETUP_PICK_FG := Color(0.96, 0.98, 1.0, 1.0)
 const SETUP_META_READY := Color(0.55, 0.95, 0.7, 1.0)
 const SETUP_META_PICK := Color(1.0, 0.88, 0.4, 1.0)
-## Main-flow mode tiles — large phone targets, clear FIGHT / TRAINING / OPTIONS.
-const MODE_TILE_MIN := Vector2(0, 92)
-const MODE_TILE_FONT := 32
-const MODE_TILE_OUTLINE := 5
-## OPTIONS / mode tip floors — kid glance strip under mode tiles (quiet wash).
-const MODE_HINT_SIZE := 24
+## Main-flow mode tiles — oversized phone targets, clear FIGHT / TRAINING / OPTIONS.
+const MODE_TILE_MIN := Vector2(0, 104)
+const MODE_TILE_FONT := 36
+const MODE_TILE_OUTLINE := 7
+## OPTIONS / mode tip floors — denser kid glance strip under mode tiles (quiet wash).
+const MODE_HINT_SIZE := 26
 const MODE_HINT_OUTLINE := 8
-const MODE_HINT_PLATE_MIN := Vector2(0, 72)
+const MODE_HINT_PLATE_MIN := Vector2(0, 80)
 const MODE_FIGHT_FILL := Color(0.95, 0.78, 0.28, 1.0)
 const MODE_TRAIN_FILL := Color(0.35, 0.78, 0.82, 1.0)
 const MODE_OPTIONS_FILL := Color(0.55, 0.62, 0.72, 1.0)
@@ -184,8 +184,8 @@ const MODE_FIGHT_TEXT := Color(0.08, 0.1, 0.12, 1.0)
 const MODE_TRAIN_TEXT := Color(0.04, 0.1, 0.12, 1.0)
 const MODE_OPTIONS_TEXT := Color(0.96, 0.98, 1.0, 1.0)
 const MODE_HINT_FG := Color(0.96, 0.98, 1.0, 1.0)
-const MODE_HINT_PLATE := Color(0.02, 0.05, 0.09, 0.86)
-const MODE_HINT_PLATE_BORDER := Color(0.62, 0.84, 0.92, 0.48)
+const MODE_HINT_PLATE := Color(0.02, 0.05, 0.09, 0.88)
+const MODE_HINT_PLATE_BORDER := Color(0.62, 0.84, 0.92, 0.52)
 const MODE_HINT_PULSE := 0.18
 ## Match loading / ROUND START tip floors — quiet glance strip under the shout.
 const LOAD_TIP_SIZE := 22
@@ -1094,7 +1094,7 @@ static func apply_setup_badge(label: Label, fill: Color) -> void:
 
 
 static func apply_mode_tile(button: Button, fill: Color, text: Color) -> void:
-	## Oversized mode CTAs — one job per tile, thumb-tall, no extra chrome.
+	## Oversized mode CTAs — one job per tile, thumb-tall, quiet plate fill, no clutter.
 	if button == null:
 		return
 	button.custom_minimum_size = MODE_TILE_MIN
@@ -1107,13 +1107,13 @@ static func apply_mode_tile(button: Button, fill: Color, text: Color) -> void:
 	button.add_theme_constant_override("outline_size", MODE_TILE_OUTLINE)
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = fill.darkened(0.12)
-	normal.set_corner_radius_all(12)
+	normal.set_corner_radius_all(14)
 	normal.set_border_width_all(3)
 	normal.border_color = fill.lightened(0.15)
-	normal.content_margin_left = 20
-	normal.content_margin_right = 20
-	normal.content_margin_top = 14
-	normal.content_margin_bottom = 14
+	normal.content_margin_left = 22
+	normal.content_margin_right = 22
+	normal.content_margin_top = 18
+	normal.content_margin_bottom = 18
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = fill.lightened(0.08)
 	hover.border_color = Color.WHITE
@@ -1148,10 +1148,10 @@ static func apply_mode_hint_plate(panel: PanelContainer) -> void:
 	box.border_color = MODE_HINT_PLATE_BORDER
 	box.set_border_width_all(2)
 	box.set_corner_radius_all(12)
-	box.content_margin_left = 18
-	box.content_margin_right = 18
-	box.content_margin_top = 14
-	box.content_margin_bottom = 14
+	box.content_margin_left = 20
+	box.content_margin_right = 20
+	box.content_margin_top = 16
+	box.content_margin_bottom = 16
 	panel.add_theme_stylebox_override("panel", box)
 
 

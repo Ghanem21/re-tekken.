@@ -29,8 +29,8 @@ GD_MARKERS = [
 TSCN_MARKERS = [
     r'name="ModeHintPlate"',
     r'name="ModeHint"',
-    r"Vector2\(0,\s*72\)",
-    r"font_size = 24",
+    r"Vector2\(0,\s*80\)",
+    r"font_size = 26",
     r"outline_size = 8",
 ]
 
@@ -73,20 +73,20 @@ def main() -> int:
             errors.append(f"hud_style.gd missing /{pat}/")
 
     m = re.search(r"MODE_HINT_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 24:
-        errors.append("hud_style.gd: MODE_HINT_SIZE must be >= 24")
+    if m is None or int(m.group(1)) < 26:
+        errors.append("hud_style.gd: MODE_HINT_SIZE must be >= 26")
     m = re.search(r"MODE_HINT_OUTLINE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 8:
         errors.append("hud_style.gd: MODE_HINT_OUTLINE must be >= 8")
     m = re.search(r"MODE_HINT_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(2)) < 72.0:
-        errors.append("hud_style.gd: MODE_HINT_PLATE_MIN height must be >= 72")
+    if m is None or float(m.group(2)) < 80.0:
+        errors.append("hud_style.gd: MODE_HINT_PLATE_MIN height must be >= 80")
     alpha = re.search(
         r"MODE_HINT_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
         style,
     )
-    if alpha is None or float(alpha.group(1)) < 0.84:
-        errors.append("hud_style.gd: MODE_HINT_PLATE alpha must be >= 0.84")
+    if alpha is None or float(alpha.group(1)) < 0.86:
+        errors.append("hud_style.gd: MODE_HINT_PLATE alpha must be >= 0.86")
     m = re.search(r"MODE_HINT_PULSE\s*:=\s*([0-9.]+)", style)
     if m is None or float(m.group(1)) < 0.12 or float(m.group(1)) > 0.28:
         errors.append("hud_style.gd: MODE_HINT_PULSE must stay soft in [0.12, 0.28]")
