@@ -41,6 +41,8 @@ extends Control
 @onready var stun_label: Label = $StunPlate/StunLabel
 @onready var throw_plate: ColorRect = $ThrowPlate
 @onready var throw_label: Label = $ThrowPlate/ThrowLabel
+@onready var wall_plate: ColorRect = $WallPlate
+@onready var wall_label: Label = $WallPlate/WallLabel
 @onready var sfx: CombatSfx = $CombatSfx
 
 var _banner_ticks: int = 0
@@ -60,6 +62,7 @@ var _stun_cue_ticks: int = 0
 var _stun_cue_blocked: bool = false
 var _stun_cue_counter: bool = false
 var _throw_cue_visible: bool = false
+var _wall_cue_visible: bool = false
 var _load_tip_index: int = 0
 
 const _MATCH_START_TIPS := [
@@ -144,6 +147,7 @@ func _apply_readability() -> void:
 	_hide_load_tip()
 	_hide_stun_cue()
 	_hide_throw_cue()
+	_hide_wall_cue()
 
 
 func bind_pause(callback: Callable) -> void:
@@ -297,6 +301,7 @@ func _physics_process(_delta: float) -> void:
 	if _training_ui:
 		_refresh_combo_hint(false)
 	_tick_throw_cue()
+	_tick_wall_cue()
 	_tick_stun_cue()
 	if _banner_ticks <= 0:
 		return
@@ -511,6 +516,46 @@ func _hide_throw_cue() -> void:
 		throw_label.text = ""
 
 
+func _tick_wall_cue() -> void:
+	## Soft WALL plate when a body splatters the graybox edge in hitstun/KD.
+	if _fighter_wall_splat():
+		_show_wall_cue()
+	else:
+		_hide_wall_cue()
+
+
+func _fighter_wall_splat() -> bool:
+	for f in [_p1_fighter, _p2_fighter]:
+		if f == null:
+			continue
+		if f.state != FighterController.FighterState.HITSTUN \
+				and f.state != FighterController.FighterState.KNOCKDOWN:
+			continue
+		if f.is_on_wall() or HudStyle.near_wall_edge(f.global_position.x):
+			return true
+	return false
+
+
+func _show_wall_cue() -> void:
+	if _wall_cue_visible:
+		return
+	_wall_cue_visible = true
+	# Prefer WALL over throw telegraph if both somehow overlap.
+	_hide_throw_cue()
+	if wall_label != null:
+		wall_label.text = "WALL"
+		HudStyle.apply_wall_label(wall_label)
+	HudStyle.apply_wall_plate(wall_plate)
+
+
+func _hide_wall_cue() -> void:
+	_wall_cue_visible = false
+	if wall_plate != null:
+		wall_plate.visible = false
+	if wall_label != null:
+		wall_label.text = ""
+
+
 func _show_banner(text: String, kind: StringName, ticks: int) -> void:
 	_banner_kind = kind
 	_banner_ticks = ticks
@@ -587,6 +632,7 @@ func _show_results(winner_slot: int) -> void:
 	_clear_banner()
 	_hide_stun_cue()
 	_hide_throw_cue()
+	_hide_wall_cue()
 	_result_kind = &"win"
 	var title := "MATCH OVER"
 	if winner_slot == 0:
