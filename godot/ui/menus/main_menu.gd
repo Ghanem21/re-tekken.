@@ -13,6 +13,7 @@ extends Control
 @onready var circuit_tag: Label = %CircuitTag
 @onready var tagline: Label = %Tagline
 @onready var mode_hint: Label = %ModeHint
+@onready var mode_hint_plate: PanelContainer = %ModeHintPlate
 @onready var atmosphere_top: ColorRect = %AtmosphereTop
 @onready var atmosphere_floor: ColorRect = %AtmosphereFloor
 @onready var rail_left: ColorRect = %RailLeft
@@ -53,6 +54,7 @@ func _ready() -> void:
 	fight_button.text = "FIGHT"
 	training_button.text = "TRAINING"
 	options_button.text = "OPTIONS"
+	HudStyle.apply_mode_hint_plate(mode_hint_plate)
 	HudStyle.apply_mode_hint(mode_hint)
 	if mode_hint != null:
 		mode_hint.text = "Tap FIGHT for a match · TRAINING to practice"
@@ -186,7 +188,8 @@ func _on_training() -> void:
 
 
 func _on_options() -> void:
-	## No options panel yet — cycle kid-readable tips on the hint line only.
+	## No options panel yet — cycle kid-readable tips on the quiet tip plate.
+	HudStyle.apply_mode_hint_plate(mode_hint_plate)
 	if mode_hint == null:
 		return
 	HudStyle.apply_mode_hint(mode_hint)

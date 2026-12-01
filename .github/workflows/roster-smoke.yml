@@ -27,6 +27,8 @@ jobs:
         run: python3 scripts/check_main_menu_polish.py
       - name: Verify mode-select chrome (FIGHT/TRAINING/OPTIONS)
         run: python3 scripts/check_mode_select_chrome.py
+      - name: Verify OPTIONS tip plate readability
+        run: python3 scripts/check_options_tip_chrome.py
       - name: Verify main menu idle/focus motion
         run: python3 scripts/check_main_menu_motion.py
       - name: Verify pause menu readability polish

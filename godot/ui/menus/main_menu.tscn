@@ -155,11 +155,19 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
 text = "OPTIONS"
 
-[node name="ModeHint" type="Label" parent="RootMargin/Layout"]
+[node name="ModeHintPlate" type="PanelContainer" parent="RootMargin/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ModeHint" type="Label" parent="RootMargin/Layout/ModeHintPlate"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.82, 0.88, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.94, 0.97, 0.99, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.94)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 22
 text = "Tap FIGHT for a match · TRAINING to practice"
 horizontal_alignment = 1
 autowrap_mode = 2
