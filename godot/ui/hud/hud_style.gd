@@ -116,6 +116,16 @@ const LOAD_TIP_PLATE_MIN := Vector2(0, 64)
 const LOAD_TIP_FG := Color(0.94, 0.97, 0.99, 1.0)
 const LOAD_TIP_PLATE := Color(0.03, 0.06, 0.1, 0.82)
 const LOAD_TIP_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.4)
+## Pause command / move list floors — quiet plate, kid pad captions.
+const MOVE_LIST_TITLE_SIZE := 20
+const MOVE_LIST_TITLE_OUTLINE := 6
+const MOVE_LIST_ROW_SIZE := 20
+const MOVE_LIST_ROW_OUTLINE := 5
+const MOVE_LIST_PLATE_MIN := Vector2(0, 168)
+const MOVE_LIST_TITLE_FG := Color(0.98, 0.92, 0.55, 1.0)
+const MOVE_LIST_ROW_FG := Color(0.94, 0.97, 0.99, 1.0)
+const MOVE_LIST_PLATE := Color(0.03, 0.06, 0.1, 0.84)
+const MOVE_LIST_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.4)
 ## Block / stun HUD cue floors — distinct plate, no glow spam.
 const STUN_LABEL_SIZE := 28
 const STUN_LABEL_OUTLINE := 7
@@ -574,6 +584,38 @@ static func apply_load_tip_plate(panel: PanelContainer) -> void:
 	box.content_margin_right = 16
 	box.content_margin_top = 12
 	box.content_margin_bottom = 12
+	panel.add_theme_stylebox_override("panel", box)
+
+
+static func apply_move_list_title(label: Label) -> void:
+	## Quiet "YOUR MOVES" header on the pause command plate.
+	if label == null:
+		return
+	apply_outlined_label(label, MOVE_LIST_TITLE_SIZE, MOVE_LIST_TITLE_FG, MOVE_LIST_TITLE_OUTLINE)
+
+
+static func apply_move_list_rows(label: Label) -> void:
+	## Kid-readable move rows — name · pad caption, no glyph clutter.
+	if label == null:
+		return
+	apply_outlined_label(label, MOVE_LIST_ROW_SIZE, MOVE_LIST_ROW_FG, MOVE_LIST_ROW_OUTLINE)
+
+
+static func apply_move_list_plate(panel: PanelContainer) -> void:
+	## Quiet command-list plate — one glance strip under pause hint.
+	if panel == null:
+		return
+	panel.custom_minimum_size = MOVE_LIST_PLATE_MIN
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = MOVE_LIST_PLATE
+	box.border_color = MOVE_LIST_PLATE_BORDER
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(12)
+	box.content_margin_left = 14
+	box.content_margin_right = 14
+	box.content_margin_top = 10
+	box.content_margin_bottom = 10
 	panel.add_theme_stylebox_override("panel", box)
 
 

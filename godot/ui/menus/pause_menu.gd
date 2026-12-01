@@ -1,6 +1,7 @@
 ## PauseMenu — phone-readable pause/resume chrome without clutter.
 ##
-## One title, one hint, Resume + Quit. Presentation only; MatchDirector owns sim pause.
+## One title, one hint, quiet YOUR MOVES plate, Resume + Quit.
+## Presentation only; MatchDirector owns sim pause.
 extends Control
 
 signal pause_changed(is_paused: bool)
@@ -11,6 +12,9 @@ signal pause_changed(is_paused: bool)
 @onready var panel: Panel = %Panel
 @onready var title: Label = %Title
 @onready var hint: Label = %Hint
+@onready var move_list_plate: PanelContainer = %MoveListPlate
+@onready var move_list_title: Label = %MoveListTitle
+@onready var move_list_rows: Label = %MoveListRows
 @onready var resume_button: Button = %ResumeButton
 @onready var quit_button: Button = %QuitButton
 
@@ -29,6 +33,12 @@ func _ready() -> void:
 	PauseStyle.apply_panel(panel)
 	PauseStyle.apply_title(title)
 	PauseStyle.apply_hint(hint)
+	HudStyle.apply_move_list_plate(move_list_plate)
+	HudStyle.apply_move_list_title(move_list_title)
+	HudStyle.apply_move_list_rows(move_list_rows)
+	if move_list_title != null:
+		move_list_title.text = CommandList.TITLE
+	_refresh_move_list()
 	PauseStyle.apply_resume_button(resume_button)
 	PauseStyle.apply_quit_button(quit_button)
 	_title_base = PauseStyle.TITLE_SIZE
@@ -57,6 +67,7 @@ func open_pause() -> void:
 	_open = true
 	visible = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_refresh_move_list()
 	MatchDirector.set_match_paused(true)
 	get_tree().paused = true
 	InputAdapter.clear_virtual(0)
@@ -64,6 +75,19 @@ func open_pause() -> void:
 	if resume_button != null:
 		resume_button.grab_focus()
 	pause_changed.emit(true)
+
+
+func _refresh_move_list() -> void:
+	## Quiet command plate from P1's kit — kid pad captions only.
+	HudStyle.apply_move_list_plate(move_list_plate)
+	HudStyle.apply_move_list_title(move_list_title)
+	HudStyle.apply_move_list_rows(move_list_rows)
+	if move_list_title != null:
+		move_list_title.text = CommandList.TITLE
+	if move_list_rows != null:
+		move_list_rows.text = CommandList.body_for(MatchSetup.p1_character)
+	if move_list_plate != null:
+		move_list_plate.visible = true
 
 
 func close_pause() -> void:
