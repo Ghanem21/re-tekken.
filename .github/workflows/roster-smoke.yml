@@ -1,0 +1,17 @@
+name: roster-smoke
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check-roster:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify C01–C25 CharacterDef stubs
+        run: bash scripts/check_roster_folders.sh
+      - name: Verify Godot project file
+        run: test -f godot/project.godot && grep -q 'config/name="Re-Tekken"' godot/project.godot

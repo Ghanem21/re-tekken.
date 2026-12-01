@@ -1,0 +1,31 @@
+# Godot 4
+godot/.godot/
+godot/**/*.translation
+godot/export_presets.cfg
+godot/*.apk
+godot/*.aab
+godot/*.ipa
+godot/*.xcframework
+
+# Local export / signing secrets
+*.keystore
+*.jks
+*.mobileprovision
+*.p12
+*.pem
+AuthKey_*.p8
+godot/android/
+godot/ios/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+*.user
+*.userprefs
+
+# Python / tooling
+__pycache__/
+.venv/

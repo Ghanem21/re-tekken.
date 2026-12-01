@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://combat/character_def.gd" id="1_cd"]
+[ext_resource type="Resource" path="res://characters/c24_ghost_frame/moves/lp_stub.tres" id="2_lp"]
+
+[resource]
+script = ExtResource("1_cd")
+character_id = "c24"
+public_name = "Echo Null"
+codename = "Ghost-Frame"
+archetype = "Secret — novelty"
+hero_color_family = "Cyan ghost + void"
+visual_mandate_notes = "VISUAL MANDATE (new/child-gen): Capsule/PrimitiveMesh is temporary graybox only. Ship phone-readable silhouette, 2–3 color blocks, material contrast, select idle + portrait, and fight-camera triad readability before public builds. See docs/re-tekken-roster-bible.md §2. Silhouette brief: Double-outline afterimage idle; cyan ghost + void core."
+max_health = 1000.0
+walk_speed = 3.5
+dash_speed = 8.0
+jump_velocity = 7.0
+moves = Array[MoveDef]([ExtResource("2_lp")])

@@ -1,0 +1,88 @@
+[gd_scene load_steps=8 format=3 uid="uid://localversus001"]
+
+[ext_resource type="Script" path="res://stages/local_versus.gd" id="1_vs"]
+[ext_resource type="PackedScene" uid="uid://bqfightershared01" path="res://characters/_shared/fighter.tscn" id="2_fighter"]
+[ext_resource type="PackedScene" uid="uid://virtualpadstub01" path="res://ui/virtual_pad/virtual_pad.tscn" id="3_pad"]
+[ext_resource type="Resource" path="res://characters/c01_anchor_ash/character_def.tres" id="4_c01"]
+[ext_resource type="Resource" path="res://characters/c02_rush_fox/character_def.tres" id="5_c02"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(24, 0.4, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(24, 0.4, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(0.5, 4, 12)
+
+[node name="LocalVersus" type="Node3D"]
+script = ExtResource("1_vs")
+
+[node name="Stage" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stage/Floor"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stage/Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="WallL" type="StaticBody3D" parent="Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stage/WallL"]
+shape = SubResource("BoxShape3D_wall")
+
+[node name="WallR" type="StaticBody3D" parent="Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stage/WallR"]
+shape = SubResource("BoxShape3D_wall")
+
+[node name="Sun" type="DirectionalLight3D" parent="Stage"]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 4)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, 2.4, 8)
+current = true
+fov = 50.0
+
+[node name="Fighters" type="Node3D" parent="."]
+
+[node name="P1" parent="Fighters" instance=ExtResource("2_fighter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0)
+character_def = ExtResource("4_c01")
+player_slot = 0
+facing = 1.0
+
+[node name="P2" parent="Fighters" instance=ExtResource("2_fighter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
+character_def = ExtResource("5_c02")
+player_slot = 1
+facing = -1.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 64.0
+grow_horizontal = 2
+
+[node name="RoundLabel" type="Label" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 40.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 22
+text = "Local Versus"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VirtualPad" parent="UI" instance=ExtResource("3_pad")]
+player_slot = 0

@@ -1,0 +1,26 @@
+id,public_name,codename,archetype,hero_color_family,wave,status
+C01,Calen Orth,Anchor-Ash,All-rounder,Charcoal + amber,1,scaffold
+C02,Nix Marrow,Rush-Fox,Rushdown / poke,Copper + ink,1,scaffold
+C03,Sera Quill,Spear-Long,Keep-out / whiff punish,Pale linen + teal edge,1,scaffold
+C04,Bram Holt,Iron-Hug,Grappler,Rust iron + safety orange,1,scaffold
+C05,Vesper Kade,Twin-Stance,Stance / transform,Day gold / night violet-blue,1,scaffold
+C06,Ilya Voss,Mirror-Guard,Counter / parry,Cool silver + cyan glint,1,scaffold
+C07,Rio Kestrel,Arc-Shot,Zoning-lite,White + electric lime,1,scaffold
+C08,Duna Marek,Boulder,Heavy / power,Ochre stone + deep umber,1,scaffold
+C09,Jett Solace,Sky-Reed,Acrobat / aerial,Sky cyan + cloud white,2,scaffold
+C10,Penny Rook,Trick-Coin,Trickster / mix,Magenta coin + black,2,scaffold
+C11,Ori Glass,Wire-Tech,Technical execution,Frost glass + circuit orange,2,scaffold
+C12,Vex Ryn,Glass-Fang,Glass cannon,Bone white + arterial red,2,scaffold
+C13,Thorn Bast,Bulwark,Tank / armor,Fortress green + brass,2,scaffold
+C14,Skarn,Beast-Jaw,Animal / beast-style,Tar black + bone ivory,2,scaffold
+C15,Mara Link,Hook-Chain,Weapon-adjacent,Harbor navy + hook chrome,2,scaffold
+C16,Asha Wren,Tide-Palm,Rushdown + acrobat,Sea teal + sand,2,scaffold
+C17,Rafi Sol,Ember-Crown,Heavy + all-rounder,Terracotta + sun gold,3,scaffold
+C18,Yuri Fenn,Frost-Needle,Keep-out + counter,Ice blue + graphite,3,scaffold
+C19,Kito Drell,Drum-Pulse,Mix + rushdown,Market yellow + drum red,3,scaffold
+C20,Nara Oakes,Clay-Forge,Grappler + tank,Clay brown + forge ember,3,scaffold
+C21,Halcyon Rhee,Sovereign-Veil,Boss — power / install,Slate + broadcast gold,3,scaffold
+C22,Maris Quench,Depth-Coil,Boss — unique movement,Abyss teal + coil white,3,scaffold
+C23,Orra Silt,Root-Judge,Boss — control / armor,Wet earth + moss,3,scaffold
+C24,Echo Null,Ghost-Frame,Secret — novelty,Cyan ghost + void,3,scaffold
+C25,Lot Masker,Mask-Lottery,Secret — novelty,Carnival cream + mask swap,3,scaffold

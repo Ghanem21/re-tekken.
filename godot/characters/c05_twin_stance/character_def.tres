@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://combat/character_def.gd" id="1_cd"]
+[ext_resource type="Resource" path="res://characters/c05_twin_stance/moves/lp_stub.tres" id="2_lp"]
+
+[resource]
+script = ExtResource("1_cd")
+character_id = "c05"
+public_name = "Vesper Kade"
+codename = "Twin-Stance"
+archetype = "Stance / transform"
+hero_color_family = "Day gold / night violet-blue"
+visual_mandate_notes = "VISUAL MANDATE (new/child-gen): Capsule/PrimitiveMesh is temporary graybox only. Ship phone-readable silhouette, 2–3 color blocks, material contrast, select idle + portrait, and fight-camera triad readability before public builds. See docs/re-tekken-roster-bible.md §2. Silhouette brief: Medium; Day open-palm vs Night crouch — two phone-readable outlines."
+max_health = 1000.0
+walk_speed = 3.5
+dash_speed = 8.0
+jump_velocity = 7.0
+moves = Array[MoveDef]([ExtResource("2_lp")])
