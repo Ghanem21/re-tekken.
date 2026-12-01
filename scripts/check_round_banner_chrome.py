@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: kid-readable ROUND START / FIGHT! / KO shout banners via HudStyle floors."""
+"""Smoke: banner plate tint soft deepen 0.32; SETUP_BADGE + peer flash/FOV coexist."""
 from __future__ import annotations
 
 import re
@@ -11,6 +11,8 @@ GODOT = ROOT / "godot"
 HUD_GD = GODOT / "ui/hud/match_hud.gd"
 HUD_TSCN = GODOT / "ui/hud/match_hud.tscn"
 HUD_STYLE = GODOT / "ui/hud/hud_style.gd"
+CAM = GODOT / "stages/fight_camera.gd"
+VISUAL = GODOT / "stages/stage_visual.gd"
 
 BANNED = ("kazuya", "heihachi", "mishima", "jin kazama", "nina williams")
 
@@ -45,6 +47,7 @@ STYLE_MARKERS = [
     r"BANNER_ROUND",
     r"apply_banner",
     r"apply_banner_plate",
+    r"SETUP_BADGE_SIZE",
 ]
 
 
@@ -81,25 +84,34 @@ def main() -> int:
     if m is None or float(m.group(1)) < 720.0 or float(m.group(2)) < 120.0:
         errors.append("hud_style.gd: BANNER_PLATE_MIN must be at least 720x120")
     m = re.search(r"BANNER_PLATE_TINT\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) < 0.3 or float(m.group(1)) > 0.34 + 1e-6:
-        errors.append("hud_style.gd: BANNER_PLATE_TINT must stay soft in [0.3, 0.34]")
+    if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
+        errors.append("hud_style.gd: BANNER_PLATE_TINT must be 0.32 (soft deepen ≤0.34)")
 
-    # SELECT_BIO_* (#118) + FREEZE_* (#117) coexistence floors.
-    for needle in (
-        "SELECT_BIO_SIZE",
-        "SELECT_BIO_OUTLINE",
-        "FREEZE_FLASH_ALPHA_MIN",
-        "FREEZE_FLASH_ALPHA_MAX",
-        "BLOCK_FLASH_DECAY",
-    ):
-        if needle not in style:
-            errors.append(f"hud_style.gd missing {needle} (coexist)")
-    m = re.search(r"SELECT_BIO_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 22:
-        errors.append("hud_style.gd: SELECT_BIO_SIZE must remain >= 22 (#118 coexist)")
-    m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) < 0.30:
-        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.32 (soft floor deepen coexist)")
+    # #128 SETUP_BADGE coexistence.
+    m = re.search(r"SETUP_BADGE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: SETUP_BADGE_SIZE must remain >= 20 (#128 coexist)")
+
+    # Named flash α / FREEZE FOV / peer-tie leave alone.
+    for key in ("BLOCK_FLASH_ALPHA", "STUN_FLASH_ALPHA", "KO_FLASH_ALPHA", "HIT_FLASH_ALPHA_MIN", "FREEZE_FLASH_ALPHA_MIN"):
+        m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style)
+        if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
+            errors.append(f"hud_style.gd: {key} must remain 0.32 (leave alone)")
+    m = re.search(r"FREEZE_FLASH_FOV_MAX\s*:=\s*([0-9.]+)", style)
+    if m is None or abs(float(m.group(1)) - 3.6) > 1e-6:
+        errors.append("hud_style.gd: FREEZE_FLASH_FOV_MAX must remain 3.6 (leave alone)")
+
+    # Punch FOV + stage lighting leave alone.
+    if CAM.is_file():
+        cam = CAM.read_text(encoding="utf-8")
+        m = re.search(r"PUNCH_FOV_MAX\s*:=\s*([0-9.]+)", cam)
+        if m is None or abs(float(m.group(1)) - 2.6) > 1e-6:
+            errors.append("fight_camera.gd: PUNCH_FOV_MAX must remain 2.6 (leave alone)")
+    if VISUAL.is_file():
+        vis = VISUAL.read_text(encoding="utf-8")
+        m = re.search(r"MIN_KEY_ENERGY\s*:=\s*([0-9.]+)", vis)
+        if m is None or abs(float(m.group(1)) - 1.35) > 1e-6:
+            errors.append("stage_visual.gd: MIN_KEY_ENERGY must remain 1.35 (leave lighting alone)")
 
     # Prefer full ROUND START words over compact R# shorthand for kids.
     if re.search(r'"R%d\s+START"', gd) is not None:
@@ -121,7 +133,7 @@ def main() -> int:
         return 1
     print(
         "check_round_banner_chrome: OK "
-        "(BANNER tint ≥0.3; SELECT_BIO + FREEZE coexist)"
+        "(BANNER tint 0.32; SETUP_BADGE≥20 + peer flash/FOV coexist)"
     )
     return 0
 
