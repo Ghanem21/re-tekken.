@@ -31,6 +31,8 @@ jobs:
         run: python3 scripts/check_pause_menu_polish.py
       - name: Verify mobile controls / input layer
         run: python3 scripts/check_mobile_controls.py
+      - name: Verify virtual pad LP/RP caption polish
+        run: python3 scripts/check_virtual_pad_captions.py
       - name: Verify full roster MoveDef starter kits
         run: python3 scripts/check_roster_move_kits.py
       - name: Verify C01–C08 deep kits + cancel windows
