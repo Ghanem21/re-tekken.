@@ -39,15 +39,23 @@ scripts/       CI / helper scripts
 
 Character content lives under `godot/characters/cXX_*` with `CharacterDef` resources; meshes/textures under `godot/assets/characters/`. Placeholders use **silhouette + hero color materials** (not muddy gray capsules) and select portrait stubs — still temporary vs final meshes, but must stay phone-readable per the roster **visual mandate**.
 
-## Android export (notes)
+## Android debug APK (try on a phone)
 
-- Godot **Android** export template matching your editor version.
-- **OpenJDK 17+**, Android SDK (platform-tools, build-tools, platform), NDK/CMake as per current Godot docs.
-- Prefer **Gradle / AAB** for Play. Debug keystore for local smoke; release keystore via CI secrets — **never commit** keystores.
-- Default renderer is **Mobile**; enable ETC2/ASTC import (already set in `project.godot`).
-- Landscape is locked for competitive readability (`window/handheld/orientation`).
+Full steps: [`docs/android-debug-export.md`](docs/android-debug-export.md).
 
-Documented smoke path: Editor → Project → Export → Android → Export Project / Export AAB.
+```bash
+export ANDROID_HOME=/path/to/Android/Sdk
+export GODOT_BIN=/path/to/Godot_v4.3-stable   # if needed
+./scripts/export_android_debug.sh             # → godot/build/re-tekken-debug.apk
+```
+
+**Sideload install**
+
+1. Enable **Install unknown apps** for your file manager/browser on the phone.
+2. Copy `re-tekken-debug.apk` to the device and open it to install (or `adb install -r re-tekken-debug.apk`).
+3. Launch **Re-Tekken** — boots into local versus (C01 vs C02) with the on-screen pad.
+
+Requires Godot **4.3** export templates + SDK (`platforms;android-34`, build-tools, platform-tools). Debug keystore only — **never commit** keystores. Play Store / AAB release signing is separate and stays out of git.
 
 ## iOS export (notes)
 
