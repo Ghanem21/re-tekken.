@@ -83,8 +83,8 @@ const DANGER_HP_RATIO := 0.22
 ## Training combo / input hint floors — one quiet plate, two glance lines.
 const COMBO_HINT_SIZE := 24
 const COMBO_HINT_OUTLINE := 7
-const COMBO_HINT_SUB_SIZE := 20
-const COMBO_HINT_SUB_OUTLINE := 6
+const COMBO_HINT_SUB_SIZE := 22
+const COMBO_HINT_SUB_OUTLINE := 7
 const COMBO_HINT_FG := Color(0.94, 0.98, 0.92, 1.0)
 const COMBO_HINT_SUB_FG := Color(0.78, 0.92, 0.88, 1.0)
 const COMBO_HINT_PLATE_MIN := Vector2(400, 88)
