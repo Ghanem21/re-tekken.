@@ -342,15 +342,16 @@ const SIDE_TRAIL_ALPHA_MAX := 0.34
 const SIDE_FLASH_HOLD := 0.2
 const SIDE_FLASH_DECAY := 0.18
 const SIDE_TRAIL_HOLD := 0.22
-## Crouch / duck floors — soft steel cue α ≤ ~0.34, distinct from SIDE/BLOCK, no wash.
-const CROUCH_LABEL_SIZE := 28
-const CROUCH_LABEL_OUTLINE := 7
+## Crouch / duck floors — deepened steel cue α ≤ ~0.34, distinct from SIDE/BLOCK, no wash.
+const CROUCH_LABEL_SIZE := 30
+const CROUCH_LABEL_OUTLINE := 8
 const CROUCH_FG := Color(0.72, 0.84, 0.98, 1.0)
-const CROUCH_PLATE := Color(0.04, 0.07, 0.12, 0.82)
-const CROUCH_FLASH_ALPHA := 0.24
+const CROUCH_PLATE := Color(0.04, 0.07, 0.12, 0.86)
+const CROUCH_PLATE_MIN := Vector2(224, 48)
+const CROUCH_FLASH_ALPHA := 0.32
 const CROUCH_FLASH_ALPHA_MAX := 0.34
-const CROUCH_FLASH_HOLD := 0.14
-const CROUCH_FLASH_DECAY := 0.16
+const CROUCH_FLASH_HOLD := 0.2
+const CROUCH_FLASH_DECAY := 0.18
 ## Jump / hop floors — soft violet cue α ≤ ~0.34, distinct from AIR/SIDE/DUCK, no wash.
 const JUMP_LABEL_SIZE := 28
 const JUMP_LABEL_OUTLINE := 7
@@ -911,9 +912,10 @@ static func apply_side_label(label: Label) -> void:
 
 
 static func apply_crouch_plate(plate: ColorRect) -> void:
-	## Soft DUCK plate — crouch cue for kids on phone, no glow spam.
+	## Deepened DUCK plate — crouch cue for kids on phone, no glow spam.
 	if plate == null:
 		return
+	plate.custom_minimum_size = CROUCH_PLATE_MIN
 	plate.color = CROUCH_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
