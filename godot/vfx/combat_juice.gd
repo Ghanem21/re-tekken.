@@ -135,7 +135,7 @@ func _trigger_round_end_flash(reason: StringName) -> void:
 
 
 func _poll_throw_break() -> void:
-	## Soft mint flash once when both fighters enter throw startup — throw-tech cue.
+	## Deepened mint flash once when both fighters enter throw startup — throw-tech cue.
 	var breaking := _any_throw_break()
 	if breaking and not _throw_break_flash_armed:
 		_trigger_throw_break_flash()
