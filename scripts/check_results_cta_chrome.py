@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: results CTA plate deepen + JUMP/HEALTH coexist floors."""
+"""Smoke: results hint deepen + FREEZE/HIT α_min + PAUSE_SCRIM coexist."""
 from __future__ import annotations
 
 import re
@@ -22,6 +22,8 @@ STYLE_MARKERS = [
     r"REMATCH_OUTLINE",
     r"REMATCH_CAPTION",
     r"CONTINUE_CAPTION",
+    r"RESULT_HINT_SIZE",
+    r"RESULT_HINT_OUTLINE",
     r"RESULTS_SCRIM",
     r"RESULTS_CTA_PLATE",
     r"RESULTS_CTA_PLATE_MIN",
@@ -31,20 +33,19 @@ STYLE_MARKERS = [
     r"apply_quit_cta",
     r"apply_results_scrim",
     r"apply_results_cta_plate",
+    r"apply_results_hint",
     r"_apply_pause_cta",
     r"PAUSE_RESUME_MIN",
     r"PAUSE_QUIT_MIN",
-    # Shared floors stay co-present when results CTA deepen touches hud_style.
-    r"JUMP_LABEL_SIZE",
-    r"JUMP_PLATE_MIN",
-    r"JUMP_FLASH_ALPHA",
-    r"HEALTH_PLATE",
-    r"HEALTH_PLATE_MIN",
-    r"BAR_HEIGHT",
+    # Shared floors stay co-present when results hint deepen touches hud_style.
+    r"HIT_FLASH_ALPHA_MIN",
+    r"FREEZE_FLASH_ALPHA_MIN",
+    r"PAUSE_SCRIM",
 ]
 
 TSCN_MARKERS = [
     r'name="ResultsCtaPlate"',
+    r'name="ResultsHint"',
     r'name="RematchButton"',
     r'name="QuitMenuButton"',
     r'name="ResultsScrim"',
@@ -110,6 +111,14 @@ def main() -> int:
     m = re.search(r"REMATCH_OUTLINE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 6:
         errors.append("hud_style.gd: REMATCH_OUTLINE must be >= 6")
+    m = re.search(r"RESULT_HINT_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: RESULT_HINT_SIZE must be >= 20")
+    m = re.search(r"RESULT_HINT_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: RESULT_HINT_OUTLINE must be >= 7")
+    if "RESULT_HINT_OUTLINE" not in style or "apply_outlined_label(label, RESULT_HINT_SIZE, STAGE_FG, RESULT_HINT_OUTLINE)" not in style:
+        errors.append("hud_style.gd: apply_results_hint must use RESULT_HINT_OUTLINE floor")
     if 'CONTINUE_CAPTION := "CONTINUE"' not in style and "CONTINUE_CAPTION" not in style:
         errors.append("hud_style.gd missing CONTINUE_CAPTION")
     m = re.search(r"PAUSE_RESUME_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
@@ -121,31 +130,32 @@ def main() -> int:
     if m and q and (m.group(1), m.group(2)) != (q.group(1), q.group(2)):
         errors.append("hud_style.gd: QUIT_MIN should match PAUSE_QUIT_MIN floors")
 
-    # JUMP_* (#107) + HEALTH_PLATE/BAR_HEIGHT (#106) coexistence floors.
-    m = re.search(r"JUMP_LABEL_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 30:
-        errors.append("hud_style.gd: JUMP_LABEL_SIZE must remain >= 30 (coexist)")
-    m = re.search(r"JUMP_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
-    if m is None or not (0.3 <= float(m.group(1)) <= 0.34):
-        errors.append("hud_style.gd: JUMP_FLASH_ALPHA must stay soft in [0.3, 0.34] (coexist)")
-    jump_a = re.search(
-        r"JUMP_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+    # Scene mirror: ResultsHint ships at deepened floor.
+    hint_block = re.search(
+        r'\[node name="ResultsHint"[^\]]*\].*?(?=\n\[node |\Z)',
+        tscn,
+        re.S,
+    )
+    if hint_block is None:
+        errors.append("match_hud.tscn: ResultsHint block missing")
+    else:
+        fs = re.search(r"font_size\s*=\s*(\d+)", hint_block.group(0))
+        if fs is None or int(fs.group(1)) < 20:
+            errors.append("match_hud.tscn: ResultsHint font_size must be >= 20")
+
+    # #123 FREEZE/HIT α_min + #122 PAUSE_SCRIM coexistence floors.
+    m = re.search(r"HIT_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 0.30:
+        errors.append("hud_style.gd: HIT_FLASH_ALPHA_MIN must remain >= 0.30 (coexist)")
+    m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 0.30:
+        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.30 (coexist)")
+    pause_a = re.search(
+        r"PAUSE_SCRIM\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
         style,
     )
-    if jump_a is None or float(jump_a.group(1)) < 0.86:
-        errors.append("hud_style.gd: JUMP_PLATE alpha must remain >= 0.86 (coexist)")
-    m = re.search(r"BAR_HEIGHT\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 44:
-        errors.append("hud_style.gd: BAR_HEIGHT must remain >= 44 (coexist)")
-    m = re.search(r"HEALTH_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(2)) < 104.0:
-        errors.append("hud_style.gd: HEALTH_PLATE_MIN height must remain >= 104 (coexist)")
-    health_a = re.search(
-        r"HEALTH_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
-        style,
-    )
-    if health_a is None or float(health_a.group(1)) < 0.86:
-        errors.append("hud_style.gd: HEALTH_PLATE alpha must remain >= 0.86 (coexist)")
+    if pause_a is None or float(pause_a.group(1)) < 0.86:
+        errors.append("hud_style.gd: PAUSE_SCRIM alpha must remain >= 0.86 (coexist)")
 
     blob = (style + "\n" + tscn + "\n" + gd).lower().replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
@@ -161,7 +171,7 @@ def main() -> int:
         return 1
     print(
         "check_results_cta_chrome: OK "
-        "(CTA plate 400×260 α0.86; JUMP_* + HEALTH/BAR coexist)"
+        "(result hint 20/7; FREEZE/HIT α_min≥0.30 + PAUSE_SCRIM α0.86 coexist)"
     )
     return 0
 
