@@ -67,6 +67,8 @@ jobs:
         run: python3 scripts/check_hit_vfx.py
       - name: Verify hit spark readability (no glow spam)
         run: python3 scripts/check_hit_spark_readability.py
+      - name: Verify hitstop freeze flash readability (soft α)
+        run: python3 scripts/check_hitstop_freeze_readability.py
       - name: Verify block/stun readability (rim + stun plate)
         run: python3 scripts/check_block_stun_readability.py
       - name: Verify damage popup HIT/BLOCK readability

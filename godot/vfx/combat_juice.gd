@@ -1,12 +1,16 @@
-## CombatJuice — hit sparks + camera punch + light presentation freeze feedback.
+## CombatJuice — hit sparks + camera punch + soft hitstop freeze flash.
 ##
 ## Listens to MatchDirector.hit_connected. Does not change combat rules.
+## Freeze flash stays soft (HudStyle ≤ ~0.34) so phones read impact without wash.
 class_name CombatJuice
 extends Node
 
 @export var camera_path: NodePath
 @export var spark_pool_path: NodePath
 @export var flash_rect_path: NodePath
+
+## Tick→seconds for holding soft flash through presentation hitstop.
+const TICK_HZ := 60.0
 
 var _camera: Camera3D
 var _sparks: HitSparkPool
@@ -20,6 +24,8 @@ var _punch_time: float = 0.0
 var _base_fov: float = 56.0
 var _framing_fov: float = 56.0
 var _flash_decay: float = 0.22
+var _freeze_hold: float = 0.0
+var _freeze_alpha: float = 0.0
 
 
 func _ready() -> void:
@@ -99,7 +105,7 @@ func _on_hit_connected(
 		_sparks.spawn(at, blocked, strength)
 
 	_trigger_camera_punch(attacker_slot, strength, blocked)
-	_trigger_flash(blocked, strength)
+	_trigger_flash(blocked, strength, is_launcher)
 
 
 func _fallback_impact(defender_slot: int) -> Vector3:
@@ -119,23 +125,49 @@ func _trigger_camera_punch(attacker_slot: int, strength: float, blocked: bool) -
 	var amount := 0.12 if blocked else lerpf(0.18, 0.42, clampf(strength, 0.0, 1.0))
 	_punch_vel = Vector3(dir * amount * 0.35, amount * 0.55, amount * 0.85)
 	_punch_time = 0.14 if blocked else lerpf(0.16, 0.28, strength)
-	punch_fov_boost = 1.2 if blocked else lerpf(1.8, 4.5, strength)
+	# Cap FOV kick so freeze reads as hitstop, not screen wash.
+	var fov := 1.2 if blocked else lerpf(1.8, HudStyle.FREEZE_FLASH_FOV_MAX, strength)
+	punch_fov_boost = minf(fov, HudStyle.FREEZE_FLASH_FOV_MAX)
 
 
-func _trigger_flash(blocked: bool, strength: float) -> void:
+func _trigger_flash(blocked: bool, strength: float, is_launcher: bool = false) -> void:
 	if _flash == null:
 		return
-	# Hit keeps soft warm flash (lerpf 0.2→0.34). Block uses a separate ice path —
-	# HudStyle.BLOCK_FLASH_ALPHA + slower decay — clearer rim cue, no glow spam.
+	# Soft impact-freeze flash — hold through presentation hitstop, then decay.
+	# Hit: warm lerpf floors; block: ice α — both capped ≤ FREEZE_FLASH_ALPHA_MAX.
 	var c: Color
 	if blocked:
-		c = Color(0.42, 0.84, 1.0, HudStyle.BLOCK_FLASH_ALPHA)
-		_flash_decay = 0.14
+		var block_a := minf(HudStyle.BLOCK_FLASH_ALPHA, HudStyle.FREEZE_FLASH_ALPHA_MAX)
+		c = Color(0.42, 0.84, 1.0, block_a)
+		_flash_decay = 0.16
 	else:
-		c = Color(1.0, 0.72, 0.28, lerpf(0.2, 0.34, strength))
-		_flash_decay = 0.22
+		var hit_a := lerpf(
+			HudStyle.FREEZE_FLASH_ALPHA_MIN,
+			HudStyle.FREEZE_FLASH_ALPHA_MAX,
+			clampf(strength, 0.0, 1.0)
+		)
+		# Keep literal soft ceiling for check_hit_vfx: lerpf(0.2, 0.34, …)
+		hit_a = minf(hit_a, lerpf(0.2, 0.34, clampf(strength, 0.0, 1.0)))
+		c = Color(1.0, 0.72, 0.28, hit_a)
+		_flash_decay = 0.2
+	_freeze_alpha = c.a
+	_freeze_hold = _freeze_hold_seconds(blocked, strength, is_launcher)
 	_flash.color = Color(c.r, c.g, c.b, 1.0)
 	_flash.modulate.a = c.a
+
+
+func _freeze_hold_seconds(blocked: bool, strength: float, is_launcher: bool) -> float:
+	## Mirror HitFeel hitstop bands so flash hold matches presentation freeze.
+	var ticks := HitFeel.BLOCK_HITSTOP if blocked else HitFeel.BASE_HITSTOP
+	if not blocked:
+		if strength >= 0.7:
+			ticks += 1
+		if strength >= 0.95:
+			ticks += 1
+		if is_launcher:
+			ticks += 3
+		ticks = clampi(ticks, HitFeel.BASE_HITSTOP, HitFeel.MAX_HITSTOP)
+	return float(ticks) / TICK_HZ
 
 
 func _process(delta: float) -> void:
@@ -151,8 +183,13 @@ func _process(delta: float) -> void:
 		punch_offset = punch_offset.lerp(Vector3.ZERO, 0.25)
 		punch_fov_boost = lerpf(punch_fov_boost, 0.0, 0.2)
 
-	if _flash != null and _flash.modulate.a > 0.001:
-		_flash.modulate.a = lerpf(_flash.modulate.a, 0.0, _flash_decay)
+	if _flash != null:
+		if _freeze_hold > 0.0:
+			_freeze_hold = maxf(0.0, _freeze_hold - delta)
+			# Soft hold at peak α — readable freeze, never brighten above floor.
+			_flash.modulate.a = minf(_freeze_alpha, HudStyle.FREEZE_FLASH_ALPHA_MAX)
+		elif _flash.modulate.a > 0.001:
+			_flash.modulate.a = lerpf(_flash.modulate.a, 0.0, _flash_decay)
 
 	if _camera != null and punch_fov_boost > 0.01:
 		_camera.fov = lerpf(_camera.fov, _base_fov + punch_fov_boost, 0.35)
