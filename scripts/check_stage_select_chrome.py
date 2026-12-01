@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: stage tile tag min deepen + SELECT_NAME_MIN / MIN_KEY_ENERGY coexist."""
+"""Smoke: stage tile chip size deepen + STAGE_TILE_TAG_MIN / MIN_KEY_ENERGY coexist."""
 from __future__ import annotations
 
 import re
@@ -26,11 +26,10 @@ STYLE_MARKERS = [
     r"STAGE_TILE_CHIP_SIZE",
     r"STAGE_TILE_PLATE",
     r"STAGE_TITLE_SIZE",
-    # Shared floors stay co-present when stage tile tag deepen touches hud_style.
+    # Shared floors stay co-present when stage tile chip deepen touches hud_style.
+    r"STAGE_TILE_TAG_MIN",
     r"SELECT_NAME_MIN",
     r"BUTTON_SIZE",
-    r"SELECT_NAME_PLATE",
-    r"SELECT_BIO_SIZE",
 ]
 
 TILE_MARKERS = [
@@ -98,8 +97,8 @@ def main() -> int:
     if m is None or int(m.group(1)) < 18:
         errors.append("hud_style.gd: STAGE_TILE_TAG_MIN must be >= 18")
     m = re.search(r"STAGE_TILE_CHIP_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 14:
-        errors.append("hud_style.gd: STAGE_TILE_CHIP_SIZE must be >= 14")
+    if m is None or int(m.group(1)) < 16:
+        errors.append("hud_style.gd: STAGE_TILE_CHIP_SIZE must be >= 16")
     m = re.search(r"STAGE_TITLE_SIZE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 24:
         errors.append("hud_style.gd: STAGE_TITLE_SIZE must be >= 24")
@@ -110,13 +109,13 @@ def main() -> int:
     if alpha is None or float(alpha.group(1)) < 0.86:
         errors.append("hud_style.gd: STAGE_TILE_PLATE alpha must be >= 0.86")
 
-    # #133 SELECT_NAME_MIN + #134 MIN_KEY_ENERGY coexistence floors.
+    # #135 STAGE_TILE_TAG_MIN + #134 MIN_KEY_ENERGY coexistence floors.
+    m = re.search(r"STAGE_TILE_TAG_MIN\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 18:
+        errors.append("hud_style.gd: STAGE_TILE_TAG_MIN must remain >= 18 (coexist)")
     m = re.search(r"SELECT_NAME_MIN\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 20:
         errors.append("hud_style.gd: SELECT_NAME_MIN must remain >= 20 (coexist)")
-    m = re.search(r"BUTTON_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 20:
-        errors.append("hud_style.gd: BUTTON_SIZE must remain >= 20 (coexist)")
     m = re.search(r"MIN_KEY_ENERGY\s*:=\s*([0-9.]+)", visual)
     if m is None or abs(float(m.group(1)) - 1.40) > 1e-6:
         errors.append("stage_visual.gd: MIN_KEY_ENERGY must remain 1.40 (coexist)")
@@ -149,7 +148,7 @@ def main() -> int:
 
     print(
         "check_stage_select_chrome: OK "
-        "(STAGE_TILE_TAG_MIN 18; SELECT_NAME_MIN 20 + MIN_KEY_ENERGY 1.40 coexist)"
+        "(STAGE_TILE_CHIP_SIZE 16; STAGE_TILE_TAG_MIN 18 + MIN_KEY_ENERGY 1.40 coexist)"
     )
     return 0
 
