@@ -169,7 +169,7 @@ const SELECT_BIO_SIZE := 22
 const SELECT_BIO_OUTLINE := 7
 const SELECT_FOCUS_BORDER := 5
 const SELECT_GRID_SEP := 10
-const SELECT_FOCUS_HALO := 2.8
+const SELECT_FOCUS_HALO := 3.2
 ## Quiet name/bio plate wash — denser over silhouettes, not a card.
 const SELECT_NAME_PLATE := Color(0.02, 0.04, 0.07, 0.86)
 const SELECT_NAME_PLATE_EDGE := Color(0.55, 0.85, 0.9, 0.42)
