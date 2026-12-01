@@ -362,15 +362,16 @@ const JUMP_FLASH_ALPHA := 0.32
 const JUMP_FLASH_ALPHA_MAX := 0.34
 const JUMP_FLASH_HOLD := 0.2
 const JUMP_FLASH_DECAY := 0.18
-## Knockdown floors — soft rose DOWN cue α ≤ ~0.34, distinct from WALL/WAKE/JUMP, no wash.
-const KD_LABEL_SIZE := 28
-const KD_LABEL_OUTLINE := 7
+## Knockdown floors — deepened rose DOWN cue α ≤ ~0.34, distinct from WALL/WAKE/JUMP, no wash.
+const KD_LABEL_SIZE := 30
+const KD_LABEL_OUTLINE := 8
 const KD_FG := Color(0.98, 0.7, 0.62, 1.0)
-const KD_PLATE := Color(0.12, 0.04, 0.05, 0.82)
-const KD_FLASH_ALPHA := 0.24
+const KD_PLATE := Color(0.12, 0.04, 0.05, 0.86)
+const KD_PLATE_MIN := Vector2(224, 48)
+const KD_FLASH_ALPHA := 0.32
 const KD_FLASH_ALPHA_MAX := 0.34
-const KD_FLASH_HOLD := 0.14
-const KD_FLASH_DECAY := 0.16
+const KD_FLASH_HOLD := 0.2
+const KD_FLASH_DECAY := 0.18
 ## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
 const DAMAGE_HIT_SIZE := 40
 const DAMAGE_HIT_OUTLINE := 8
@@ -945,9 +946,10 @@ static func apply_jump_label(label: Label) -> void:
 
 
 static func apply_kd_plate(plate: ColorRect) -> void:
-	## Soft DOWN plate — knockdown cue for kids on phone, no glow spam.
+	## Deepened DOWN plate — knockdown cue for kids on phone, no glow spam.
 	if plate == null:
 		return
+	plate.custom_minimum_size = KD_PLATE_MIN
 	plate.color = KD_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
