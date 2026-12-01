@@ -73,13 +73,15 @@ def main() -> int:
 
     m = re.search(r"COMBO_COUNT_SIZE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 36:
-        errors.append("hud_style.gd: COMBO_COUNT_SIZE must remain >= 36 (coexist with #75)")
+        errors.append("hud_style.gd: COMBO_COUNT_SIZE must remain >= 36 (coexist with combo deepen)")
     m = re.search(r"COMBO_COUNT_OUTLINE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 9:
-        errors.append("hud_style.gd: COMBO_COUNT_OUTLINE must remain >= 9 (coexist with #75)")
+        errors.append("hud_style.gd: COMBO_COUNT_OUTLINE must remain >= 9 (coexist with combo deepen)")
     m = re.search(r"COMBO_COUNT_SHOW_MIN\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 2:
-        errors.append("hud_style.gd: COMBO_COUNT_SHOW_MIN must remain >= 2 (coexist with #75)")
+        errors.append("hud_style.gd: COMBO_COUNT_SHOW_MIN must remain >= 2 (coexist with combo deepen)")
+    if "COMBO_COUNT_FLASH_ALPHA" not in style:
+        errors.append("hud_style.gd missing COMBO_COUNT_FLASH_ALPHA (coexist with combo deepen)")
 
     juice = JUICE.read_text(encoding="utf-8") if JUICE.is_file() else ""
     for needle in (
