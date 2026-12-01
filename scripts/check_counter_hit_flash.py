@@ -40,6 +40,8 @@ def main() -> int:
         "COMBO_COUNT_FLASH_ALPHA",
         "SETUP_CTA_MIN",
         "MODE_TILE_MIN",
+        "LOAD_TIP_SIZE",
+        "LOAD_TIP_PLATE_MIN",
     ):
         if needle not in style:
             errors.append(f"hud_style.gd missing {needle}")
