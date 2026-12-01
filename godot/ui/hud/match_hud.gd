@@ -106,6 +106,8 @@ var _kd_cue_visible: bool = false
 var _combo_hits: int = 0
 var _combo_attacker_slot: int = -1
 var _combo_hold_ticks: int = 0
+var _combo_flash_hold: float = 0.0
+var _combo_flash_alpha: float = 0.0
 var _input_cmd_hist: PackedStringArray = PackedStringArray()
 var _input_prev_frame: Dictionary = {}
 var _frame_data_key: String = ""
@@ -409,7 +411,7 @@ func _on_round_started(round_index: int) -> void:
 		sfx.play_banner(&"round_start")
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	# Ease shout scale/plate back to rest for phone glanceability.
 	if banner != null and banner.scale != Vector2.ONE:
 		banner.scale = banner.scale.lerp(Vector2.ONE, 0.22)
@@ -433,6 +435,7 @@ func _physics_process(_delta: float) -> void:
 	_tick_jump_cue()
 	_tick_kd_cue()
 	_tick_combo_counter()
+	_tick_combo_count_flash(delta)
 	_tick_stun_cue()
 	if _banner_ticks <= 0:
 		return
@@ -1218,12 +1221,48 @@ func _refresh_combo_counter() -> void:
 		combo_label.text = text
 		HudStyle.apply_combo_count_label(combo_label)
 	HudStyle.apply_combo_count_plate(combo_plate)
+	_trigger_combo_count_flash()
+
+
+func _trigger_combo_count_flash() -> void:
+	## Soft amber HIT-count flash — phone glance on each tick, α ≤ ~0.34.
+	_combo_flash_alpha = HudStyle.combo_count_flash_alpha()
+	_combo_flash_hold = HudStyle.COMBO_COUNT_FLASH_HOLD
+	_apply_combo_count_flash_visual()
+
+
+func _tick_combo_count_flash(delta: float) -> void:
+	if _combo_flash_alpha <= 0.001 and _combo_flash_hold <= 0.0:
+		return
+	if _combo_flash_hold > 0.0:
+		_combo_flash_hold = maxf(0.0, _combo_flash_hold - delta)
+	else:
+		_combo_flash_alpha = lerpf(_combo_flash_alpha, 0.0, HudStyle.COMBO_COUNT_FLASH_DECAY)
+		if _combo_flash_alpha < 0.01:
+			_combo_flash_alpha = 0.0
+	_apply_combo_count_flash_visual()
+
+
+func _apply_combo_count_flash_visual() -> void:
+	## Local soft amber wash on the HIT counter — no full-screen wash.
+	var a := minf(_combo_flash_alpha, HudStyle.COMBO_COUNT_FLASH_ALPHA_MAX)
+	a = minf(a, 0.34)
+	var boost := Color(1.12, 1.06, 0.88, 1.0)
+	var tint := Color.WHITE.lerp(boost, a / 0.34) if a > 0.0 else Color.WHITE
+	if combo_plate != null and combo_plate.visible:
+		combo_plate.modulate = tint
+	if combo_label != null and combo_plate != null and combo_plate.visible:
+		combo_label.modulate = tint
 
 
 func _hide_combo_counter() -> void:
+	_combo_flash_hold = 0.0
+	_combo_flash_alpha = 0.0
 	if combo_plate != null:
+		combo_plate.modulate = Color.WHITE
 		combo_plate.visible = false
 	if combo_label != null:
+		combo_label.modulate = Color.WHITE
 		combo_label.text = ""
 
 

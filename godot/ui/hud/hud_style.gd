@@ -98,12 +98,17 @@ const FRAME_DATA_PLATE_MIN := Vector2(400, 84)
 const FRAME_DATA_PLATE := Color(0.03, 0.06, 0.04, 0.84)
 const FRAME_DATA_IDLE := "FRAMES · pick a move"
 const FRAME_DATA_ADV_IDLE := "HIT / BLK after connect"
-## Match combo-counter floors — kid glanceable HIT count on phones.
-const COMBO_COUNT_SIZE := 36
-const COMBO_COUNT_OUTLINE := 9
-const COMBO_COUNT_FG := Color(1.0, 0.92, 0.42, 1.0)
-const COMBO_COUNT_PLATE_MIN := Vector2(220, 64)
-const COMBO_COUNT_PLATE := Color(0.04, 0.05, 0.02, 0.86)
+## Match combo-counter floors — deepened HIT count + soft amber flash α ≤ ~0.34.
+const COMBO_COUNT_SIZE := 40
+const COMBO_COUNT_OUTLINE := 10
+const COMBO_COUNT_FG := Color(1.0, 0.94, 0.48, 1.0)
+const COMBO_COUNT_PLATE_MIN := Vector2(248, 72)
+const COMBO_COUNT_PLATE := Color(0.04, 0.05, 0.02, 0.88)
+## Soft amber hit-count flash — phone glance without wash.
+const COMBO_COUNT_FLASH_ALPHA := 0.32
+const COMBO_COUNT_FLASH_ALPHA_MAX := 0.34
+const COMBO_COUNT_FLASH_HOLD := 0.2
+const COMBO_COUNT_FLASH_DECAY := 0.18
 ## Show the counter once a true multi-hit string is underway.
 const COMBO_COUNT_SHOW_MIN := 2
 ## Match-end results — large type + plates, one CTA group, no clutter.
@@ -670,8 +675,13 @@ static func apply_combo_count_plate(plate: ColorRect) -> void:
 
 
 static func apply_combo_count_label(label: Label) -> void:
-	## Kid-readable combo hit count — large outlined amber on phones.
+	## Kid-readable combo hit count — deepened outlined amber on phones.
 	apply_outlined_label(label, COMBO_COUNT_SIZE, COMBO_COUNT_FG, COMBO_COUNT_OUTLINE)
+
+
+static func combo_count_flash_alpha() -> float:
+	## Soft amber flash strength for HIT-count ticks — capped so stages stay readable.
+	return minf(COMBO_COUNT_FLASH_ALPHA, COMBO_COUNT_FLASH_ALPHA_MAX)
 
 
 static func format_combo_count(hits: int) -> String:
