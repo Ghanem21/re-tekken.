@@ -176,8 +176,8 @@ const SELECT_BIO_FG := Color(0.88, 0.95, 0.98, 1.0)
 ## Versus / training setup floors — oversized pick prompt + quiet FIGHT CTA.
 const SETUP_PROMPT_SIZE := 28
 const SETUP_PROMPT_OUTLINE := 8
-const SETUP_META_SIZE := 18
-const SETUP_META_OUTLINE := 6
+const SETUP_META_SIZE := 20
+const SETUP_META_OUTLINE := 7
 const SETUP_BADGE_SIZE := 18
 const SETUP_CTA_MIN := Vector2(300, 84)
 const SETUP_CTA_FONT := 32
