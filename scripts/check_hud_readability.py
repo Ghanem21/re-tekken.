@@ -58,6 +58,7 @@ def main() -> int:
             r"SELECT_CELL_MIN",
             r"apply_select_cell",
             r"BUTTON_SIZE",
+            r"BUTTON_BORDER",
             r"apply_button",
             r"STAGE_OUTLINE",
             r"FREEZE_FLASH_FOV_MAX",
@@ -103,6 +104,23 @@ def main() -> int:
     m = re.search(r"BUTTON_SIZE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 20:
         errors.append("hud_style.gd: BUTTON_SIZE must be >= 20 for phone match buttons")
+    button_border = re.search(
+        r"BUTTON_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        hud_style,
+    )
+    if button_border is None or float(button_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: BUTTON_BORDER alpha must be >= 0.55")
+    if button_border is not None and float(button_border.group(1)) > 0.86:
+        errors.append("hud_style.gd: BUTTON_BORDER alpha must stay under soft-wash ≤0.86")
+    if "normal.border_color = BUTTON_BORDER" not in hud_style:
+        errors.append("hud_style.gd: apply_button must use BUTTON_BORDER (no inline rim)")
+    # #152 MODE_HINT_PLATE_BORDER coexistence floor.
+    mode_border = re.search(
+        r"MODE_HINT_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        hud_style,
+    )
+    if mode_border is None or float(mode_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: MODE_HINT_PLATE_BORDER alpha must remain >= 0.55 (coexist)")
     # #139 STAGE_SIZE + #136 FREEZE_FLASH_FOV_MAX coexistence floors.
     m = re.search(r"STAGE_SIZE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 20:
@@ -207,7 +225,8 @@ def main() -> int:
         return 1
     print(
         "check_hud_readability: OK "
-        "(STAGE_OUTLINE 7; STAGE_SIZE 20 + FREEZE_FLASH_FOV_MAX 4.0 coexist)"
+        "(BUTTON_BORDER ≥0.55; MODE_HINT_PLATE_BORDER ≥0.55 coexist; "
+        "STAGE_OUTLINE 7; STAGE_SIZE 20 + FREEZE_FLASH_FOV_MAX 4.0 coexist)"
     )
     return 0
 
