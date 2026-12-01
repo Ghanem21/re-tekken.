@@ -129,28 +129,37 @@ autowrap_mode = 2
 
 [node name="CTAGroup" type="VBoxContainer" parent="RootMargin/Layout"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
-[node name="VersusButton" type="Button" parent="RootMargin/Layout/CTAGroup"]
+[node name="FightButton" type="Button" parent="RootMargin/Layout/CTAGroup"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 92)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 28
-text = "VERSUS"
+theme_override_font_sizes/font_size = 32
+text = "FIGHT"
 
 [node name="TrainingButton" type="Button" parent="RootMargin/Layout/CTAGroup"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 92)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 text = "TRAINING"
 
-[node name="Hint" type="Label" parent="RootMargin/Layout"]
+[node name="OptionsButton" type="Button" parent="RootMargin/Layout/CTAGroup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 92)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.72, 0.78, 1)
-theme_override_font_sizes/font_size = 14
-text = "Training: practice dummy with block / jump options"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+text = "OPTIONS"
+
+[node name="ModeHint" type="Label" parent="RootMargin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.82, 0.88, 1)
+theme_override_font_sizes/font_size = 18
+text = "Tap FIGHT for a match · TRAINING to practice"
 horizontal_alignment = 1
 autowrap_mode = 2
