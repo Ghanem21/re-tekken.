@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: kid-readable match fighter nameplates via HudStyle floors + quiet wash."""
+"""Smoke: match nameplate border edge deepen + STAGE_OUTLINE / ROUND_END coexist."""
 from __future__ import annotations
 
 import re
@@ -40,6 +40,9 @@ STYLE_MARKERS = [
     r"MATCH_NAME_PLATE_BORDER",
     r"apply_name_label",
     r"apply_match_name_plate",
+    # Shared floors stay co-present when nameplate border deepen touches hud_style.
+    r"STAGE_OUTLINE",
+    r"ROUND_END_FLASH_DECAY",
 ]
 
 
@@ -76,10 +79,24 @@ def main() -> int:
         r"MATCH_NAME_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
         style,
     )
-    if alpha_m is None or float(alpha_m.group(1)) < 0.8:
-        errors.append("hud_style.gd: MATCH_NAME_PLATE alpha must be >= 0.8")
+    if alpha_m is None or float(alpha_m.group(1)) < 0.86:
+        errors.append("hud_style.gd: MATCH_NAME_PLATE alpha must be >= 0.86")
+    border_a = re.search(
+        r"MATCH_NAME_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if border_a is None or float(border_a.group(1)) < 0.42:
+        errors.append("hud_style.gd: MATCH_NAME_PLATE_BORDER alpha must be >= 0.42")
 
-    blob = (gd + "\n" + tscn).lower().replace("re-tekken", "").replace("retekken", "")
+    # #140 STAGE_OUTLINE + #138 ROUND_END decay coexistence floors.
+    m = re.search(r"STAGE_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: STAGE_OUTLINE must remain >= 7 (coexist)")
+    m = re.search(r"ROUND_END_FLASH_DECAY\s*:=\s*([0-9.]+)", style)
+    if m is None or abs(float(m.group(1)) - 0.18) > 1e-6:
+        errors.append("hud_style.gd: ROUND_END_FLASH_DECAY must remain 0.18 (coexist)")
+
+    blob = (gd + "\n" + tscn + "\n" + style).lower().replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
         if ban in blob:
             errors.append(f"banned IP string: {ban!r}")
@@ -91,7 +108,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_match_nameplate_chrome: OK (match fighter nameplate readability)")
+    print(
+        "check_match_nameplate_chrome: OK "
+        "(MATCH_NAME_PLATE_BORDER α0.42; STAGE_OUTLINE 7 + ROUND_END decay 0.18 coexist)"
+    )
     return 0
 
 
