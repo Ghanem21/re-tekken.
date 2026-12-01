@@ -95,17 +95,13 @@ func _build_stage_row() -> void:
 	for child in stage_row.get_children():
 		child.queue_free()
 	_stage_buttons.clear()
+	var tile_script: Script = load("res://ui/menus/stage_select_tile.gd")
 	for stage in _stages:
-		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(220, 64)
-		btn.toggle_mode = true
-		btn.text = "%s\n%s" % [stage.public_name, stage.tagline]
-		btn.clip_text = true
-		btn.focus_mode = Control.FOCUS_ALL
-		_style_stage_button(btn, stage, false)
-		btn.pressed.connect(_on_stage_pressed.bind(stage))
-		stage_row.add_child(btn)
-		_stage_buttons.append(btn)
+		var tile: StageSelectTile = tile_script.new() as StageSelectTile
+		tile.setup(stage)
+		tile.stage_pressed.connect(_on_stage_pressed)
+		stage_row.add_child(tile)
+		_stage_buttons.append(tile)
 	_refresh_stage_buttons()
 
 
@@ -126,24 +122,6 @@ func _build_dummy_row() -> void:
 		_dummy_buttons.append(btn)
 
 
-func _style_stage_button(btn: Button, stage: StageDef, selected: bool) -> void:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = stage.floor_color.darkened(0.15 if selected else 0.35)
-	sb.border_color = stage.accent_color if selected else stage.trim_color
-	sb.set_border_width_all(3 if selected else 2)
-	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 10
-	sb.content_margin_right = 10
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
-	btn.add_theme_stylebox_override("normal", sb)
-	btn.add_theme_stylebox_override("hover", sb)
-	btn.add_theme_stylebox_override("pressed", sb)
-	btn.add_theme_stylebox_override("focus", sb)
-	btn.add_theme_color_override("font_color", Color(0.98, 0.97, 0.94))
-	btn.add_theme_font_size_override("font_size", 14)
-
-
 func _on_stage_pressed(stage: StageDef) -> void:
 	MatchSetup.stage = stage
 	_refresh_stage_buttons()
@@ -162,12 +140,15 @@ func _refresh_stage_buttons() -> void:
 	for i in range(_stage_buttons.size()):
 		var stage: StageDef = _stages[i]
 		var selected := stage.stage_id == current_id
-		_stage_buttons[i].button_pressed = selected
-		_style_stage_button(_stage_buttons[i], stage, selected)
+		var tile := _stage_buttons[i]
+		if tile.has_method("set_venue_selected"):
+			tile.call("set_venue_selected", selected)
+		else:
+			tile.button_pressed = selected
 	if current != null:
-		stage_hint.text = "Arena: %s" % current.public_name
+		stage_hint.text = "Venue: %s — %s" % [current.public_name, current.tagline]
 	else:
-		stage_hint.text = "Arena: —"
+		stage_hint.text = "Venue: —"
 
 
 func _refresh_dummy_buttons() -> void:

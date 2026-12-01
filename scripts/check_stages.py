@@ -78,6 +78,11 @@ def main() -> int:
     select = (GODOT / "ui/menus/character_select.gd").read_text(encoding="utf-8")
     if "StageCatalog" not in select or "_build_stage_row" not in select:
         errors.append("character_select.gd missing stage picker wiring")
+    if "stage_select_tile.gd" not in select:
+        errors.append("character_select.gd missing StageSelectTile chrome")
+    tile = GODOT / "ui/menus/stage_select_tile.gd"
+    if not tile.is_file():
+        errors.append("missing ui/menus/stage_select_tile.gd")
 
     versus = (GODOT / "stages/local_versus.gd").read_text(encoding="utf-8")
     if "StageVisual.apply" not in versus:

@@ -178,19 +178,21 @@ autowrap_mode = 2
 
 [node name="StageBlock" type="VBoxContainer" parent="RootMargin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
 [node name="StageHint" type="Label" parent="RootMargin/VBox/StageBlock"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.9, 0.92, 1)
-theme_override_font_sizes/font_size = 16
-text = "Arena: Saltglass Pier"
+theme_override_colors/font_color = Color(0.88, 0.93, 0.95, 1)
+theme_override_font_sizes/font_size = 17
+text = "Venue: Saltglass Pier"
+autowrap_mode = 2
 
 [node name="StageRow" type="HBoxContainer" parent="RootMargin/VBox/StageBlock"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
+size_flags_horizontal = 3
 
 [node name="DummyBlock" type="VBoxContainer" parent="RootMargin/VBox"]
 visible = false
