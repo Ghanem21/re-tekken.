@@ -75,6 +75,8 @@ jobs:
         run: python3 scripts/check_damage_pop_readability.py
       - name: Verify fight camera phone framing
         run: python3 scripts/check_fight_camera.py
+      - name: Verify fight-cam punch / FOV soft caps
+        run: python3 scripts/check_fight_cam_punch_fov.py
       - name: Verify training mode + dummy options
         run: python3 scripts/check_training_mode.py
       - name: Verify HUD readability + audio stub wiring

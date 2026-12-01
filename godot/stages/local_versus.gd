@@ -116,10 +116,10 @@ func _sync_input_facing() -> void:
 func _update_camera() -> void:
 	if p1 == null or p2 == null or camera == null:
 		return
-	# Phone-readable dual-fighter framing (side pad + FOV/Z fit).
+	# Phone-readable dual-fighter framing (side pad + soft hit-punch FOV/Z fit).
 	var punch := Vector3.ZERO
 	if juice != null:
-		punch = juice.consume_punch_offset()
+		punch = FightCamera.clamp_punch_offset(juice.consume_punch_offset())
 	var base_fov := FightCamera.apply(camera, p1.global_position, p2.global_position, punch)
 	if juice != null and juice.has_method("set_framing_fov"):
 		juice.set_framing_fov(base_fov)

@@ -22,6 +22,18 @@ const FOLLOW_LERP := 0.11
 const FOV_LERP := 0.14
 ## Phone landscape aspects under this get a little more FOV / pull-back.
 const NARROW_ASPECT := 1.7
+## Hit punch / FOV kick floors — readable impact, soft enough to avoid nausea.
+const PUNCH_OFFSET_MAX := 0.32
+const PUNCH_AMOUNT_MIN := 0.12
+const PUNCH_AMOUNT_MAX := 0.28
+const PUNCH_FOV_MIN := 1.0
+const PUNCH_FOV_MAX := 2.4
+const PUNCH_TIME_MIN := 0.12
+const PUNCH_TIME_MAX := 0.22
+const BLOCK_PUNCH_AMOUNT := 0.1
+const BLOCK_PUNCH_FOV := 0.9
+const BLOCK_PUNCH_TIME := 0.12
+const PUNCH_FOV_LERP := 0.22
 
 
 static func aspect_ratio() -> float:
@@ -66,6 +78,13 @@ static func framing(p1_pos: Vector3, p2_pos: Vector3, aspect: float = -1.0) -> D
 	return {"position": position, "look_at": look, "fov": fov}
 
 
+static func clamp_punch_offset(punch_offset: Vector3) -> Vector3:
+	## Soft translation cap so hit punches stay glanceable without nausea.
+	if punch_offset.length() <= PUNCH_OFFSET_MAX:
+		return punch_offset
+	return punch_offset.limit_length(PUNCH_OFFSET_MAX)
+
+
 static func apply(
 	camera: Camera3D,
 	p1_pos: Vector3,
@@ -77,7 +96,8 @@ static func apply(
 	if camera == null:
 		return BASE_FOV
 	var frame := framing(p1_pos, p2_pos, aspect)
-	var target: Vector3 = frame["position"] + punch_offset
+	var punch := clamp_punch_offset(punch_offset)
+	var target: Vector3 = frame["position"] + punch
 	var look: Vector3 = frame["look_at"]
 	var desired_fov: float = frame["fov"]
 	camera.global_position = camera.global_position.lerp(target, FOLLOW_LERP)
