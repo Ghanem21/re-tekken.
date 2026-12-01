@@ -55,6 +55,8 @@ extends Control
 @onready var air_label: Label = $AirPlate/AirLabel
 @onready var danger_plate: ColorRect = $DangerPlate
 @onready var danger_label: Label = $DangerPlate/DangerLabel
+@onready var combo_plate: ColorRect = $ComboPlate
+@onready var combo_label: Label = $ComboPlate/ComboLabel
 @onready var sfx: CombatSfx = $CombatSfx
 
 var _banner_ticks: int = 0
@@ -80,6 +82,9 @@ var _break_cue_visible: bool = false
 var _wall_cue_visible: bool = false
 var _air_cue_visible: bool = false
 var _danger_cue_visible: bool = false
+var _combo_hits: int = 0
+var _combo_attacker_slot: int = -1
+var _combo_hold_ticks: int = 0
 var _load_tip_index: int = 0
 
 const _MATCH_START_TIPS := [
@@ -165,6 +170,9 @@ func _apply_readability() -> void:
 	HudStyle.apply_combo_hint_plate(combo_hint_plate)
 	HudStyle.apply_combo_hint(combo_hint_label)
 	HudStyle.apply_combo_hint_sub(combo_hint_sub)
+	HudStyle.apply_combo_count_plate(combo_plate)
+	HudStyle.apply_combo_count_label(combo_label)
+	_hide_combo_counter()
 	HudStyle.apply_load_tip_plate(load_tip_plate)
 	HudStyle.apply_load_tip(load_tip)
 	_hide_banner_plate()
@@ -340,6 +348,7 @@ func _on_timer_changed(seconds_left: int) -> void:
 func _on_round_started(round_index: int) -> void:
 	_hide_results()
 	_hide_stun_cue()
+	_reset_combo_counter()
 	if MatchDirector.training_mode:
 		_show_banner("PRACTICE", &"round", 50)
 	else:
@@ -366,6 +375,7 @@ func _physics_process(_delta: float) -> void:
 	_tick_wall_cue()
 	_tick_air_cue()
 	_tick_danger_cue()
+	_tick_combo_counter()
 	_tick_stun_cue()
 	if _banner_ticks <= 0:
 		return
@@ -457,7 +467,7 @@ func _on_rematch_ready() -> void:
 
 
 func _on_hit_connected(
-	_a: int,
+	attacker_slot: int,
 	defender_slot: int,
 	damage: float,
 	blocked: bool,
@@ -480,6 +490,7 @@ func _on_hit_connected(
 			banner.modulate = Color(1.0, 0.75, 0.55)
 	_spawn_damage_pop(defender_slot, damage, blocked)
 	_show_stun_cue(blocked, defender_slot, is_counter, is_launcher, is_perfect)
+	_note_combo_hit(attacker_slot, blocked)
 	if sfx != null:
 		sfx.play_hit(blocked, clampf(damage / 120.0, 0.35, 1.25))
 
@@ -764,6 +775,73 @@ func _show_danger_cue() -> void:
 		danger_label.text = "DANGER"
 		HudStyle.apply_danger_label(danger_label)
 	HudStyle.apply_danger_plate(danger_plate)
+
+
+func _note_combo_hit(attacker_slot: int, blocked: bool) -> void:
+	## Kid-readable HIT counter — blocks break the string; same attacker stacks.
+	if blocked:
+		_reset_combo_counter()
+		return
+	if attacker_slot == _combo_attacker_slot and _combo_hits > 0:
+		_combo_hits += 1
+	else:
+		_combo_attacker_slot = attacker_slot
+		_combo_hits = 1
+	_combo_hold_ticks = 90
+	_refresh_combo_counter()
+
+
+func _tick_combo_counter() -> void:
+	if _combo_hits <= 0:
+		return
+	if _combo_defender_in_string():
+		_combo_hold_ticks = maxi(_combo_hold_ticks, 24)
+		return
+	if _combo_hold_ticks > 0:
+		_combo_hold_ticks -= 1
+		if _combo_hold_ticks <= 0:
+			_reset_combo_counter()
+
+
+func _combo_defender_in_string() -> bool:
+	## Keep the count while the last defender is still in hitstun / air juggle.
+	var defender: FighterController = null
+	if _combo_attacker_slot == 0:
+		defender = _p2_fighter
+	elif _combo_attacker_slot == 1:
+		defender = _p1_fighter
+	if defender == null:
+		return false
+	if defender.state == FighterController.FighterState.HITSTUN:
+		return true
+	if defender.state == FighterController.FighterState.JUMP and not defender.is_on_floor():
+		return true
+	return false
+
+
+func _refresh_combo_counter() -> void:
+	var text := HudStyle.format_combo_count(_combo_hits)
+	if text == "":
+		_hide_combo_counter()
+		return
+	if combo_label != null:
+		combo_label.text = text
+		HudStyle.apply_combo_count_label(combo_label)
+	HudStyle.apply_combo_count_plate(combo_plate)
+
+
+func _hide_combo_counter() -> void:
+	if combo_plate != null:
+		combo_plate.visible = false
+	if combo_label != null:
+		combo_label.text = ""
+
+
+func _reset_combo_counter() -> void:
+	_combo_hits = 0
+	_combo_attacker_slot = -1
+	_combo_hold_ticks = 0
+	_hide_combo_counter()
 
 
 func _hide_danger_cue() -> void:
