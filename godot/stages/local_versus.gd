@@ -11,6 +11,7 @@ extends Node3D
 @onready var p2: FighterController = $Fighters/P2
 @onready var camera: Camera3D = $Camera3D
 @onready var hud = $UI/MatchHUD
+@onready var pause_menu = $UI/PauseMenu
 @onready var cpu: SimpleCpuController = $SimpleCpu
 @onready var dummy: TrainingDummyController = $TrainingDummy
 @onready var juice: CombatJuice = $CombatJuice
@@ -28,6 +29,8 @@ func _ready() -> void:
 		hud.bind_fighters(p1, p2)
 	if hud != null and hud.has_method("set_stage_name") and stage_def != null:
 		hud.set_stage_name(stage_def.public_name)
+	if hud != null and hud.has_method("bind_pause") and pause_menu != null:
+		hud.bind_pause(Callable(pause_menu, "toggle_pause"))
 	_apply_control_mode()
 	_wire_juice()
 	MatchDirector.start_match([p1, p2])
@@ -89,6 +92,8 @@ func _configure_dummy(is_enabled: bool) -> void:
 
 
 func _exit_tree() -> void:
+	get_tree().paused = false
+	MatchDirector.set_match_paused(false)
 	InputAdapter.set_device_muted(1, false)
 	InputAdapter.clear_virtual(1)
 
