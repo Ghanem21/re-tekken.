@@ -37,6 +37,8 @@ STYLE_MARKERS = [
     # Shared HudStyle floors from recent cue cascade stay co-present.
     r"JUMP_FLASH_ALPHA",
     r"CROUCH_FLASH_ALPHA",
+    r"KD_FLASH_ALPHA",
+    r"KD_PLATE",
 ]
 
 TSCN_MARKERS = [
@@ -123,7 +125,7 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_results_cta_chrome: OK (REMATCH/CONTINUE + quiet CTA plate; JUMP/CROUCH coexist)")
+    print("check_results_cta_chrome: OK (REMATCH/CONTINUE + quiet CTA plate; KD/JUMP/CROUCH coexist)")
     return 0
 
 
