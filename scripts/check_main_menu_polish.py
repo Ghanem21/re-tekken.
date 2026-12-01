@@ -21,6 +21,8 @@ GD_MARKERS = [
     r"set_versus",
     r"set_training",
     r"_phase",
+    r"_idle_brand_motion",
+    r"_focus_cta_motion",
 ]
 
 TSCN_MARKERS = [
