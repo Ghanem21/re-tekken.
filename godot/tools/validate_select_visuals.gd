@@ -25,16 +25,22 @@ func _run() -> void:
 		var probe := Node3D.new()
 		probe.name = "Probe_%s" % def.character_id
 		SilhouetteVisual.build(probe, def)
-		if probe.get_child_count() < 2:
+		# Outline + body + accent/punch — at least 3 parts for phone edge read.
+		if probe.get_child_count() < 3:
 			push_error("%s silhouette too thin (%d parts)" % [def.character_id, probe.get_child_count()])
 			failures += 1
 		var has_punch := false
+		var has_outline := false
 		for child in probe.get_children():
 			if child.name == SilhouetteVisual.PUNCH_NAME or child.name == SilhouetteVisual.PROP_NAME:
 				has_punch = true
-				break
+			if child.name == SilhouetteVisual.OUTLINE_NAME:
+				has_outline = true
 		if not has_punch:
 			push_error("%s missing punch/prop block for select readability" % def.character_id)
+			failures += 1
+		if not has_outline:
+			push_error("%s missing Outline shell for fight-cam silhouette" % def.character_id)
 			failures += 1
 		probe.free()
 	var select_packed := load("res://ui/menus/character_select.tscn")
