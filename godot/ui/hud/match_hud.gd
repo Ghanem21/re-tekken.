@@ -27,6 +27,7 @@ extends Control
 @onready var results_name: Label = $ResultsOverlay/ResultsNamePlate/ResultsNameVBox/ResultsName
 @onready var results_quote: Label = $ResultsOverlay/ResultsNamePlate/ResultsNameVBox/ResultsQuote
 @onready var results_score: Label = $ResultsOverlay/ResultsScore
+@onready var results_cta_plate: ColorRect = $ResultsOverlay/ResultsCtaPlate
 @onready var results_hint: Label = $ResultsOverlay/ResultsHint
 @onready var rematch_button: Button = $ResultsOverlay/RematchButton
 @onready var quit_menu_button: Button = $ResultsOverlay/QuitMenuButton
@@ -182,9 +183,12 @@ func _apply_readability() -> void:
 	HudStyle.apply_results_name(results_name)
 	HudStyle.apply_results_quote(results_quote)
 	HudStyle.apply_results_score(results_score)
-	HudStyle.apply_results_hint(results_hint)
-	HudStyle.apply_rematch_cta(rematch_button)
+	HudStyle.apply_results_cta_plate(results_cta_plate)
+	if results_cta_plate != null:
+		results_cta_plate.visible = false
+	HudStyle.apply_rematch_cta(rematch_button, MatchDirector.training_mode)
 	HudStyle.apply_quit_cta(quit_menu_button)
+	HudStyle.apply_results_hint(results_hint, MatchDirector.training_mode)
 	_hide_results_nameplate()
 	if pause_button != null:
 		pause_button.text = "PAUSE"
@@ -609,14 +613,19 @@ func _on_match_ended(winner_slot: int) -> void:
 
 func _on_rematch_ready() -> void:
 	## CTAs appear once rematch is armed — title/score already up from match_ended.
+	var training := MatchDirector.training_mode
+	if results_cta_plate != null:
+		HudStyle.apply_results_cta_plate(results_cta_plate)
 	if rematch_button != null:
+		HudStyle.apply_rematch_cta(rematch_button, training)
 		rematch_button.visible = true
 		rematch_button.grab_focus()
 	if quit_menu_button != null:
+		HudStyle.apply_quit_cta(quit_menu_button)
 		quit_menu_button.visible = true
 	if results_hint != null:
 		results_hint.visible = true
-		results_hint.text = "Tap REMATCH to fight again"
+		HudStyle.apply_results_hint(results_hint, training)
 
 
 func _on_hit_connected(
@@ -1342,12 +1351,17 @@ func _show_results(winner_slot: int) -> void:
 	if results_score != null:
 		results_score.text = "%d  —  %d" % [MatchDirector.p1_wins, MatchDirector.p2_wins]
 		HudStyle.apply_results_score(results_score)
+	var training := MatchDirector.training_mode
+	if results_cta_plate != null:
+		results_cta_plate.visible = false
+		HudStyle.apply_results_cta_plate(results_cta_plate)
+		results_cta_plate.visible = false
 	if results_hint != null:
 		results_hint.visible = false
-		HudStyle.apply_results_hint(results_hint)
+		HudStyle.apply_results_hint(results_hint, training)
 	if rematch_button != null:
 		rematch_button.visible = false
-		HudStyle.apply_rematch_cta(rematch_button)
+		HudStyle.apply_rematch_cta(rematch_button, training)
 	if quit_menu_button != null:
 		quit_menu_button.visible = false
 		HudStyle.apply_quit_cta(quit_menu_button)
@@ -1388,6 +1402,8 @@ func _hide_results() -> void:
 	if results_overlay != null:
 		results_overlay.visible = false
 		results_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if results_cta_plate != null:
+		results_cta_plate.visible = false
 	if rematch_button != null:
 		rematch_button.visible = false
 	if quit_menu_button != null:
