@@ -260,6 +260,15 @@ const JUGGLE_FLASH_HOLD := 0.14
 const JUGGLE_FLASH_DECAY := 0.16
 ## Feet height band where airborne juggle reads on phone fight-cam.
 const JUGGLE_HEIGHT_Y := 0.65
+## Wakeup / getup floors — soft amber cue α ≤ ~0.34, distinct from WALL/STUN, no wash.
+const WAKE_LABEL_SIZE := 28
+const WAKE_LABEL_OUTLINE := 7
+const WAKE_FG := Color(0.98, 0.84, 0.55, 1.0)
+const WAKE_PLATE := Color(0.12, 0.08, 0.03, 0.82)
+const WAKE_FLASH_ALPHA := 0.26
+const WAKE_FLASH_ALPHA_MAX := 0.34
+const WAKE_FLASH_HOLD := 0.16
+const WAKE_FLASH_DECAY := 0.16
 ## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
 const DAMAGE_HIT_SIZE := 40
 const DAMAGE_HIT_OUTLINE := 8
@@ -639,6 +648,21 @@ static func apply_juggle_label(label: Label) -> void:
 static func is_juggle_height(world_y: float) -> bool:
 	## Presentation helper — airborne enough to read as a juggle on phones.
 	return world_y >= JUGGLE_HEIGHT_Y
+
+
+static func apply_wake_plate(plate: ColorRect) -> void:
+	## Soft WAKE plate — getup cue for kids on phone, no glow spam.
+	if plate == null:
+		return
+	plate.color = WAKE_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_wake_label(label: Label) -> void:
+	if label == null:
+		return
+	apply_outlined_label(label, WAKE_LABEL_SIZE, WAKE_FG, WAKE_LABEL_OUTLINE)
 
 
 static func apply_damage_pop(label: Label, blocked: bool) -> void:
