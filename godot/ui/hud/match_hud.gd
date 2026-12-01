@@ -44,6 +44,8 @@ extends Control
 @onready var stun_label: Label = $StunPlate/StunLabel
 @onready var throw_plate: ColorRect = $ThrowPlate
 @onready var throw_label: Label = $ThrowPlate/ThrowLabel
+@onready var break_plate: ColorRect = $BreakPlate
+@onready var break_label: Label = $BreakPlate/BreakLabel
 @onready var wall_plate: ColorRect = $WallPlate
 @onready var wall_label: Label = $WallPlate/WallLabel
 @onready var air_plate: ColorRect = $AirPlate
@@ -67,6 +69,7 @@ var _stun_cue_ticks: int = 0
 var _stun_cue_blocked: bool = false
 var _stun_cue_counter: bool = false
 var _throw_cue_visible: bool = false
+var _break_cue_visible: bool = false
 var _wall_cue_visible: bool = false
 var _air_cue_visible: bool = false
 var _load_tip_index: int = 0
@@ -157,6 +160,7 @@ func _apply_readability() -> void:
 	_hide_load_tip()
 	_hide_stun_cue()
 	_hide_throw_cue()
+	_hide_break_cue()
 	_hide_wall_cue()
 	_hide_air_cue()
 
@@ -330,6 +334,7 @@ func _physics_process(_delta: float) -> void:
 		banner.modulate = banner.modulate.lerp(Color.WHITE, 0.28)
 	if _training_ui:
 		_refresh_combo_hint(false)
+	_tick_break_cue()
 	_tick_throw_cue()
 	_tick_wall_cue()
 	_tick_air_cue()
@@ -507,26 +512,47 @@ func _hide_stun_cue() -> void:
 		stun_label.text = ""
 
 
+func _tick_break_cue() -> void:
+	## Soft BREAK plate when both fighters tech throw startup — mint, no wash.
+	if _fighter_throw_break():
+		_show_break_cue()
+	else:
+		_hide_break_cue()
+
+
 func _tick_throw_cue() -> void:
 	## Soft THROW plate only during grab startup — telegraph without wash.
+	## Defer to BREAK when both LP+LK the mutual throw-tech window.
+	if _fighter_throw_break():
+		_hide_throw_cue()
+		return
 	if _fighter_throwing_startup():
 		_show_throw_cue()
 	else:
 		_hide_throw_cue()
 
 
+func _fighter_in_throw_startup(f: FighterController) -> bool:
+	if f == null:
+		return false
+	if f.state != FighterController.FighterState.THROW:
+		return false
+	var move: MoveDef = f.current_move
+	if move == null or not move.is_throw:
+		return false
+	return f.move_frame < move.startup
+
+
 func _fighter_throwing_startup() -> bool:
 	for f in [_p1_fighter, _p2_fighter]:
-		if f == null:
-			continue
-		if f.state != FighterController.FighterState.THROW:
-			continue
-		var move: MoveDef = f.current_move
-		if move == null or not move.is_throw:
-			continue
-		if f.move_frame < move.startup:
+		if _fighter_in_throw_startup(f):
 			return true
 	return false
+
+
+func _fighter_throw_break() -> bool:
+	## Presentation-only: both fighters in throw startup = throw-tech cue.
+	return _fighter_in_throw_startup(_p1_fighter) and _fighter_in_throw_startup(_p2_fighter)
 
 
 func _show_throw_cue() -> void:
@@ -545,6 +571,25 @@ func _hide_throw_cue() -> void:
 		throw_plate.visible = false
 	if throw_label != null:
 		throw_label.text = ""
+
+
+func _show_break_cue() -> void:
+	if _break_cue_visible:
+		return
+	_break_cue_visible = true
+	_hide_throw_cue()
+	if break_label != null:
+		break_label.text = "BREAK"
+		HudStyle.apply_throw_break_label(break_label)
+	HudStyle.apply_throw_break_plate(break_plate)
+
+
+func _hide_break_cue() -> void:
+	_break_cue_visible = false
+	if break_plate != null:
+		break_plate.visible = false
+	if break_label != null:
+		break_label.text = ""
 
 
 func _tick_wall_cue() -> void:
@@ -571,8 +616,9 @@ func _show_wall_cue() -> void:
 	if _wall_cue_visible:
 		return
 	_wall_cue_visible = true
-	# Prefer WALL over throw telegraph if both somehow overlap.
+	# Prefer WALL over throw / break telegraph if both somehow overlap.
 	_hide_throw_cue()
+	_hide_break_cue()
 	if wall_label != null:
 		wall_label.text = "WALL"
 		HudStyle.apply_wall_label(wall_label)
@@ -617,6 +663,7 @@ func _show_air_cue() -> void:
 		return
 	_air_cue_visible = true
 	_hide_throw_cue()
+	_hide_break_cue()
 	if air_label != null:
 		air_label.text = "AIR"
 		HudStyle.apply_juggle_label(air_label)
@@ -707,6 +754,7 @@ func _show_results(winner_slot: int) -> void:
 	_clear_banner()
 	_hide_stun_cue()
 	_hide_throw_cue()
+	_hide_break_cue()
 	_hide_wall_cue()
 	_hide_air_cue()
 	_result_kind = &"win"

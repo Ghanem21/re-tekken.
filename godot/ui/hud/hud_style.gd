@@ -171,6 +171,15 @@ const THROW_FLASH_ALPHA := 0.26
 const THROW_FLASH_ALPHA_MAX := 0.34
 const THROW_FLASH_HOLD := 0.12
 const THROW_FLASH_DECAY := 0.18
+## Throw-break / throw-tech floors — soft mint cue α ≤ ~0.34, distinct from THROW, no wash.
+const THROW_BREAK_LABEL_SIZE := 28
+const THROW_BREAK_LABEL_OUTLINE := 7
+const THROW_BREAK_FG := Color(0.42, 0.98, 0.78, 1.0)
+const THROW_BREAK_PLATE := Color(0.03, 0.12, 0.1, 0.82)
+const THROW_BREAK_FLASH_ALPHA := 0.28
+const THROW_BREAK_FLASH_ALPHA_MAX := 0.34
+const THROW_BREAK_FLASH_HOLD := 0.14
+const THROW_BREAK_FLASH_DECAY := 0.16
 ## Counter-hit flash floors — soft lime cue α ≤ ~0.34, distinct from HIT/BLOCK, no wash.
 const COUNTER_LABEL_SIZE := 28
 const COUNTER_LABEL_OUTLINE := 7
@@ -392,6 +401,21 @@ static func apply_throw_label(label: Label) -> void:
 	if label == null:
 		return
 	apply_outlined_label(label, THROW_LABEL_SIZE, THROW_FG, THROW_LABEL_OUTLINE)
+
+
+static func apply_throw_break_plate(plate: ColorRect) -> void:
+	## Soft BREAK plate — mutual throw-tech cue for kids on phone, no glow.
+	if plate == null:
+		return
+	plate.color = THROW_BREAK_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_throw_break_label(label: Label) -> void:
+	if label == null:
+		return
+	apply_outlined_label(label, THROW_BREAK_LABEL_SIZE, THROW_BREAK_FG, THROW_BREAK_LABEL_OUTLINE)
 
 
 static func apply_counter_plate(plate: ColorRect) -> void:
