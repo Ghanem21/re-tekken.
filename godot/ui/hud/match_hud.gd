@@ -20,6 +20,9 @@ extends Control
 @onready var results_scrim: ColorRect = $ResultsOverlay/ResultsScrim
 @onready var results_plate: ColorRect = $ResultsOverlay/ResultsPlate
 @onready var results_title: Label = $ResultsOverlay/ResultsTitle
+@onready var results_name_plate: PanelContainer = $ResultsOverlay/ResultsNamePlate
+@onready var results_name: Label = $ResultsOverlay/ResultsNamePlate/ResultsNameVBox/ResultsName
+@onready var results_quote: Label = $ResultsOverlay/ResultsNamePlate/ResultsNameVBox/ResultsQuote
 @onready var results_score: Label = $ResultsOverlay/ResultsScore
 @onready var results_hint: Label = $ResultsOverlay/ResultsHint
 @onready var rematch_button: Button = $ResultsOverlay/RematchButton
@@ -118,10 +121,14 @@ func _apply_readability() -> void:
 	HudStyle.apply_results_scrim(results_scrim)
 	HudStyle.apply_results_plate(results_plate)
 	HudStyle.apply_results_title(results_title, &"win")
+	HudStyle.apply_results_name_plate(results_name_plate)
+	HudStyle.apply_results_name(results_name)
+	HudStyle.apply_results_quote(results_quote)
 	HudStyle.apply_results_score(results_score)
 	HudStyle.apply_results_hint(results_hint)
 	HudStyle.apply_rematch_cta(rematch_button)
 	HudStyle.apply_quit_cta(quit_menu_button)
+	_hide_results_nameplate()
 	if pause_button != null:
 		pause_button.text = "PAUSE"
 		pause_button.custom_minimum_size = Vector2(120, 48)
@@ -576,7 +583,7 @@ func _on_pause_pressed() -> void:
 
 
 func _show_results(winner_slot: int) -> void:
-	## One plate: win title + score. Rematch/Quit CTAs unlock on rematch_ready.
+	## One plate: win title + quiet name/quote + score. CTAs unlock on rematch_ready.
 	_clear_banner()
 	_hide_stun_cue()
 	_hide_throw_cue()
@@ -600,6 +607,7 @@ func _show_results(winner_slot: int) -> void:
 		results_title.text = title
 		HudStyle.apply_results_title(results_title, _result_kind)
 		results_title.modulate = Color(1.12, 1.12, 1.08, 1.0)
+	_show_results_nameplate(winner_slot)
 	if results_score != null:
 		results_score.text = "%d  —  %d" % [MatchDirector.p1_wins, MatchDirector.p2_wins]
 		HudStyle.apply_results_score(results_score)
@@ -616,6 +624,35 @@ func _show_results(winner_slot: int) -> void:
 		sfx.play_banner(&"win" if _result_kind == &"win" else &"draw")
 
 
+func _show_results_nameplate(winner_slot: int) -> void:
+	## Quiet winner name + Circuit win quote — kid phone glance, no clutter.
+	HudStyle.apply_results_name_plate(results_name_plate)
+	HudStyle.apply_results_name(results_name)
+	HudStyle.apply_results_quote(results_quote)
+	var name_text := WinQuote.FALLBACK_NAME
+	var quote_text := WinQuote.FALLBACK_QUOTE
+	if winner_slot == 0:
+		name_text = WinQuote.nameplate_for(MatchSetup.p1_character)
+		quote_text = WinQuote.quote_for(MatchSetup.p1_character)
+	elif winner_slot == 1:
+		name_text = WinQuote.nameplate_for(MatchSetup.p2_character)
+		quote_text = WinQuote.quote_for(MatchSetup.p2_character)
+	else:
+		name_text = WinQuote.draw_nameplate()
+		quote_text = WinQuote.draw_quote()
+	if results_name != null:
+		results_name.text = name_text
+	if results_quote != null:
+		results_quote.text = quote_text
+	if results_name_plate != null:
+		results_name_plate.visible = true
+
+
+func _hide_results_nameplate() -> void:
+	if results_name_plate != null:
+		results_name_plate.visible = false
+
+
 func _hide_results() -> void:
 	if results_overlay != null:
 		results_overlay.visible = false
@@ -626,6 +663,7 @@ func _hide_results() -> void:
 		quit_menu_button.visible = false
 	if results_hint != null:
 		results_hint.visible = false
+	_hide_results_nameplate()
 	if results_title != null:
 		results_title.modulate = Color.WHITE
 

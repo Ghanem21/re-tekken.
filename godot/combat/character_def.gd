@@ -10,6 +10,8 @@ extends Resource
 @export var public_name: String = ""
 @export var codename: String = ""
 @export var archetype: String = ""
+## Optional kid-readable post-match line; empty uses WinQuote Circuit fallback.
+@export var win_quote: String = ""
 
 @export_group("Presentation (art mandate)")
 ## Hero color family from roster bible — guide materials / select art.
