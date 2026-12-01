@@ -146,21 +146,21 @@ const REMATCH_TEXT := Color(0.08, 0.09, 0.1, 1.0)
 const QUIT_FILL := Color(0.12, 0.16, 0.22, 0.94)
 const QUIT_BORDER := Color(0.85, 0.9, 0.96, 0.5)
 const QUIT_TEXT := Color(0.96, 0.97, 0.98, 1.0)
-## Character-select grid floors — larger tiles/labels, clearer focus, no clutter.
-const SELECT_CELL_MIN := Vector2(140, 168)
-const SELECT_SIDE_MIN := Vector2(228, 288)
-const SELECT_NAME_MIN := 16
-const SELECT_NAME_MAX := 24
-const SELECT_SIDE_NAME_SIZE := 28
+## Character-select grid floors — oversized tiles/labels, clearer focus, no clutter.
+const SELECT_CELL_MIN := Vector2(148, 176)
+const SELECT_SIDE_MIN := Vector2(240, 300)
+const SELECT_NAME_MIN := 18
+const SELECT_NAME_MAX := 26
+const SELECT_SIDE_NAME_SIZE := 32
 const SELECT_SIDE_NAME_OUTLINE := 8
-const SELECT_BIO_SIZE := 18
-const SELECT_BIO_OUTLINE := 6
-const SELECT_FOCUS_BORDER := 3
+const SELECT_BIO_SIZE := 20
+const SELECT_BIO_OUTLINE := 7
+const SELECT_FOCUS_BORDER := 4
 const SELECT_GRID_SEP := 10
-const SELECT_FOCUS_HALO := 2.5
-## Quiet name/bio plate wash — readable over silhouettes, not a card.
-const SELECT_NAME_PLATE := Color(0.02, 0.04, 0.07, 0.82)
-const SELECT_NAME_PLATE_EDGE := Color(0.55, 0.85, 0.9, 0.35)
+const SELECT_FOCUS_HALO := 2.8
+## Quiet name/bio plate wash — denser over silhouettes, not a card.
+const SELECT_NAME_PLATE := Color(0.02, 0.04, 0.07, 0.86)
+const SELECT_NAME_PLATE_EDGE := Color(0.55, 0.85, 0.9, 0.42)
 const SELECT_BIO_FG := Color(0.88, 0.95, 0.98, 1.0)
 ## Versus/training setup floors — P1/P2 ready flow, large prompt + CTA.
 ## Versus / training setup floors — oversized pick prompt + quiet FIGHT CTA.
@@ -701,12 +701,12 @@ static func format_combo_count(hits: int) -> String:
 
 
 static func apply_select_side_name(label: Label) -> void:
-	## Big fighter name under the side portrait — kid glanceable on phones.
+	## Oversized fighter name under the side portrait — kid glanceable on phones.
 	apply_outlined_label(label, SELECT_SIDE_NAME_SIZE, LABEL_FG, SELECT_SIDE_NAME_OUTLINE)
 
 
 static func apply_select_bio(label: Label, ready: bool = false, picking: bool = false) -> void:
-	## Codename / READY line under the name — one quiet bio strip, no cards.
+	## Codename / READY line under the name — denser quiet bio strip, no cards.
 	if label == null:
 		return
 	var fg := SELECT_BIO_FG
@@ -718,6 +718,7 @@ static func apply_select_bio(label: Label, ready: bool = false, picking: bool = 
 
 
 static func apply_select_name_plate(plate: ColorRect) -> void:
+	## Quiet nameplate wash — denser α, no card chrome.
 	if plate == null:
 		return
 	plate.color = SELECT_NAME_PLATE

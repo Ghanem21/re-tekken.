@@ -51,7 +51,7 @@ SILHOUETTE_MARKERS = [
 
 SELECT_MARKERS = [
     r"show_codename\s*=\s*true",
-    r"Vector2\(228,\s*288\)",
+    r"Vector2\(240,\s*300\)",
 ]
 
 

@@ -80,8 +80,8 @@ def main() -> int:
             errors.append(f"character_select.gd missing {needle}")
 
     scene = SELECT_SCENE.read_text(encoding="utf-8") if SELECT_SCENE.is_file() else ""
-    if "Vector2(228, 288)" not in scene:
-        errors.append("character_select.tscn side portraits should be 228x288")
+    if "Vector2(240, 300)" not in scene:
+        errors.append("character_select.tscn side portraits should be 240x300")
     if "h_separation = 10" not in scene:
         errors.append("character_select.tscn grid h_separation should be 10")
 

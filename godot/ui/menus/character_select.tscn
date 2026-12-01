@@ -105,12 +105,12 @@ theme_override_constants/separation = 14
 
 [node name="P1Panel" type="VBoxContainer" parent="RootMargin/VBox/Body"]
 layout_mode = 2
-custom_minimum_size = Vector2(228, 0)
+custom_minimum_size = Vector2(240, 0)
 theme_override_constants/separation = 8
 
 [node name="P1Portrait" type="Control" parent="RootMargin/VBox/Body/P1Panel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(228, 288)
+custom_minimum_size = Vector2(240, 300)
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("2_portrait")
@@ -122,7 +122,7 @@ player_tag = "P1"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.98, 0.95, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 text = "Pick a fighter"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -131,7 +131,7 @@ autowrap_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.95, 0.98, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "P1 · open"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -152,12 +152,12 @@ columns = 5
 
 [node name="P2Panel" type="VBoxContainer" parent="RootMargin/VBox/Body"]
 layout_mode = 2
-custom_minimum_size = Vector2(228, 0)
+custom_minimum_size = Vector2(240, 0)
 theme_override_constants/separation = 8
 
 [node name="P2Portrait" type="Control" parent="RootMargin/VBox/Body/P2Panel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(228, 288)
+custom_minimum_size = Vector2(240, 300)
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("2_portrait")
@@ -169,7 +169,7 @@ player_tag = "P2"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.98, 0.95, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 text = "Waiting…"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -178,7 +178,7 @@ autowrap_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.95, 0.98, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "P2 · open"
 horizontal_alignment = 1
 autowrap_mode = 2
