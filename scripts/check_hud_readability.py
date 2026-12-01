@@ -44,8 +44,16 @@ def main() -> int:
             r"apply_outlined_label",
             r"apply_health_bar",
             r"apply_banner",
+            r"apply_name_label",
+            r"apply_timer_label",
+            r"apply_round_label",
+            r"apply_health_plate",
+            r"apply_timer_plate",
             r"BANNER_SIZE",
             r"BANNER_KO",
+            r"BAR_HEIGHT",
+            r"TIMER_SIZE",
+            r"NAME_SIZE",
             r"outline_size",
         ],
     )
@@ -56,6 +64,18 @@ def main() -> int:
     m = re.search(r"BANNER_OUTLINE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 8:
         errors.append("hud_style.gd: BANNER_OUTLINE must be >= 8")
+    m = re.search(r"TIMER_SIZE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 44:
+        errors.append("hud_style.gd: TIMER_SIZE must be >= 44 for phone clock glance")
+    m = re.search(r"NAME_SIZE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 24:
+        errors.append("hud_style.gd: NAME_SIZE must be >= 24")
+    m = re.search(r"BAR_HEIGHT\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 32:
+        errors.append("hud_style.gd: BAR_HEIGHT must be >= 32")
+    m = re.search(r"ROUND_SIZE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: ROUND_SIZE must be >= 20")
     errors += must_contain(
         GODOT / "ui" / "hud" / "damage_pop.gd",
         [r"class_name DamagePop", r"func spawn"],
@@ -72,11 +92,20 @@ def main() -> int:
             r"ROUND",
             r"KO",
             r"BannerPlate",
+            r"TimerPlate",
+            r"apply_timer_label",
+            r"apply_health_plate",
         ],
     )
     errors += must_contain(
         GODOT / "ui" / "hud" / "match_hud.tscn",
-        [r'name="HealthPlate"', r'name="BannerPlate"', r'name="CombatSfx"', r"combat_sfx.gd"],
+        [
+            r'name="HealthPlate"',
+            r'name="TimerPlate"',
+            r'name="BannerPlate"',
+            r'name="CombatSfx"',
+            r"combat_sfx.gd",
+        ],
     )
     errors += must_contain(
         GODOT / "audio" / "combat_sfx.gd",
