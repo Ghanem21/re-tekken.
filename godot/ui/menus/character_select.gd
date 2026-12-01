@@ -86,7 +86,8 @@ func _apply_mode_chrome() -> void:
 		subtitle.add_theme_color_override("font_color", accent.lightened(0.35))
 	if stage_title != null:
 		stage_title.text = "2 · Pick venue"
-		stage_title.add_theme_color_override("font_color", accent)
+		_style_stage_heading(stage_title, accent)
+	_style_stage_hint_label()
 	if dummy_title != null:
 		dummy_title.visible = training
 		dummy_title.text = "3 · Practice dummy"
@@ -233,6 +234,7 @@ func _refresh_stage_buttons() -> void:
 		stage_hint.text = "Venue: %s — %s" % [current.public_name, current.tagline]
 	else:
 		stage_hint.text = "Venue: —"
+	_style_stage_hint_label()
 
 
 func _refresh_dummy_buttons() -> void:
@@ -314,6 +316,24 @@ func _style_prompt_label() -> void:
 	prompt_label.add_theme_font_size_override("font_size", 22)
 	prompt_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.75))
 	prompt_label.add_theme_constant_override("outline_size", 5)
+
+
+func _style_stage_heading(label: Label, accent: Color) -> void:
+	if label == null:
+		return
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_color", accent)
+	label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+	label.add_theme_constant_override("outline_size", 6)
+
+
+func _style_stage_hint_label() -> void:
+	if stage_hint == null:
+		return
+	stage_hint.add_theme_font_size_override("font_size", 18)
+	stage_hint.add_theme_color_override("font_color", Color(0.9, 0.95, 0.97, 1.0))
+	stage_hint.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+	stage_hint.add_theme_constant_override("outline_size", 5)
 
 
 func _apply_side(

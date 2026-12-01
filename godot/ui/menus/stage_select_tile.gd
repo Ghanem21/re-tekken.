@@ -1,15 +1,25 @@
 ## StageSelectTile — phone-readable venue picker chrome for Circuit arenas.
 ##
 ## Draws sky / floor / wall color blocks + a simple backdrop silhouette from
-## StageDef. Original venue names only (Saltglass Pier, Quarry Lamp Bowl,
-## Iris Rail Cut).
+## StageDef. Large name plate + clear focus/selected chrome (no clutter).
+## Original venue names only (Saltglass Pier, Quarry Lamp Bowl, Iris Rail Cut).
 class_name StageSelectTile
 extends Button
 
 signal stage_pressed(stage: StageDef)
 
+## Phone glance floors — tall tiles, large names, thick focus rim.
+const TILE_MIN_HEIGHT := 128.0
+const NAME_SIZE_MIN := 22
+const NAME_SIZE_MAX := 26
+const TAG_SIZE_MIN := 14
+const TAG_SIZE_MAX := 17
+const CHIP_SIZE := 13
+const PLATE_ALPHA := 0.78
+
 var stage_def: StageDef
 var _selected: bool = false
+var _focused: bool = false
 var _phase: float = 0.0
 
 
@@ -18,7 +28,7 @@ func setup(stage: StageDef) -> void:
 	toggle_mode = true
 	flat = true
 	focus_mode = Control.FOCUS_ALL
-	custom_minimum_size = Vector2(0, 108)
+	custom_minimum_size = Vector2(0, TILE_MIN_HEIGHT)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	clip_contents = true
 	tooltip_text = "%s — %s" % [stage.public_name, stage.tagline]
@@ -29,6 +39,10 @@ func setup(stage: StageDef) -> void:
 	for key in ["normal", "hover", "pressed", "focus", "disabled"]:
 		add_theme_stylebox_override(key, empty)
 	pressed.connect(_on_pressed)
+	focus_entered.connect(_on_focus_changed.bind(true))
+	focus_exited.connect(_on_focus_changed.bind(false))
+	mouse_entered.connect(_on_hover_changed.bind(true))
+	mouse_exited.connect(_on_hover_changed.bind(false))
 	_phase = randf() * TAU
 	queue_redraw()
 
@@ -39,8 +53,19 @@ func set_venue_selected(is_selected: bool) -> void:
 	queue_redraw()
 
 
+func _on_focus_changed(is_focused: bool) -> void:
+	_focused = is_focused or is_hovered()
+	queue_redraw()
+
+
+func _on_hover_changed(is_hovered_now: bool) -> void:
+	_focused = is_hovered_now or has_focus()
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
-	_phase += delta * (2.6 if _selected else 1.4)
+	var hot := _selected or _focused
+	_phase += delta * (2.8 if hot else 1.35)
 	if stage_def != null:
 		queue_redraw()
 
@@ -68,8 +93,9 @@ func _draw() -> void:
 		title = stage_def.public_name
 		tag = stage_def.tagline
 
-	# Sky wash.
-	draw_rect(rect, sky.darkened(0.08 if not _selected else 0.0))
+	var hot := _selected or _focused
+	# Sky wash — brighten when focused/selected so the active venue pops.
+	draw_rect(rect, sky.darkened(0.1 if not hot else 0.0))
 	# Wall band mid.
 	var wall_band := Rect2(0, rect.size.y * 0.28, rect.size.x, rect.size.y * 0.34)
 	draw_rect(wall_band, wall)
@@ -81,56 +107,63 @@ func _draw() -> void:
 
 	_draw_backdrop_glyph(rect, kind, accent, trim, wall)
 
-	# Selected chrome.
+	# Focus / selected rim — thicker when locked, soft pulse when hovered.
 	var pulse := 0.5 + 0.5 * sin(_phase)
-	var rim := accent if _selected else trim.darkened(0.1)
-	rim = rim.lerp(Color.WHITE, 0.15 * pulse if _selected else 0.0)
-	draw_rect(rect, rim, false, 3.0 + (2.0 if _selected else 0.0))
+	var rim := accent if _selected else (trim.lightened(0.25) if _focused else trim.darkened(0.1))
+	rim = rim.lerp(Color.WHITE, 0.22 * pulse if hot else 0.0)
+	var rim_w := 3.0 + (3.0 if _selected else 0.0) + (1.5 if _focused and not _selected else 0.0)
+	draw_rect(rect, rim, false, rim_w)
+	if _focused and not _selected:
+		# Quiet inner focus halo — no badges.
+		var halo := Color(1, 1, 1, 0.12 + 0.1 * pulse)
+		draw_rect(rect.grow(-4.0), halo, false, 2.0)
 
-	# Name plate scrim.
+	# Name plate scrim — tall enough for phone title floors.
 	var font := ThemeDB.fallback_font
-	var title_size := clampi(int(rect.size.y * 0.2), 13, 20)
-	var plate_h := float(title_size) + 22.0
+	var title_size := clampi(int(rect.size.y * 0.2), NAME_SIZE_MIN, NAME_SIZE_MAX)
+	var tag_size := clampi(title_size - 6, TAG_SIZE_MIN, TAG_SIZE_MAX)
+	var plate_h := float(title_size) + float(tag_size) + 18.0
 	var plate := Rect2(0, rect.size.y - plate_h, rect.size.x, plate_h)
-	draw_rect(plate, Color(0.02, 0.03, 0.05, 0.72))
+	draw_rect(plate, Color(0.02, 0.03, 0.05, PLATE_ALPHA))
+	# Accent rail under the plate for glance separation.
+	draw_rect(Rect2(0, plate.position.y, rect.size.x, 3.0), accent.darkened(0.05 if not hot else 0.0))
 	draw_string(
 		font,
-		Vector2(10, rect.size.y - 10),
+		Vector2(12, rect.size.y - 12),
 		title,
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
 		title_size,
-		Color(0.98, 0.97, 0.94, 1)
+		Color(0.99, 0.98, 0.95, 1)
 	)
 	if tag != "":
 		var short := tag
-		if short.length() > 42:
-			short = short.substr(0, 40) + "…"
+		if short.length() > 40:
+			short = short.substr(0, 38) + "…"
 		draw_string(
 			font,
-			Vector2(10, rect.size.y - plate_h + 14),
+			Vector2(12, rect.size.y - plate_h + float(tag_size) + 4.0),
 			short,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
-			clampi(title_size - 3, 10, 14),
-			Color(0.82, 0.9, 0.94, 0.92)
+			tag_size,
+			Color(0.84, 0.92, 0.96, 0.95)
 		)
 
 	if _selected:
 		var chip := "SELECTED"
-		var chip_size := 11
-		var tw := font.get_string_size(chip, HORIZONTAL_ALIGNMENT_LEFT, -1, chip_size).x
-		var chip_rect := Rect2(rect.size.x - tw - 18, 8, tw + 12, chip_size + 10)
-		draw_rect(chip_rect, Color(0.04, 0.05, 0.07, 0.75))
-		draw_rect(chip_rect, accent, false, 1.5)
+		var tw := font.get_string_size(chip, HORIZONTAL_ALIGNMENT_LEFT, -1, CHIP_SIZE).x
+		var chip_rect := Rect2(rect.size.x - tw - 22, 10, tw + 16, CHIP_SIZE + 12)
+		draw_rect(chip_rect, Color(0.04, 0.05, 0.07, 0.82))
+		draw_rect(chip_rect, accent, false, 2.0)
 		draw_string(
 			font,
-			chip_rect.position + Vector2(6, chip_size + 6),
+			chip_rect.position + Vector2(8, CHIP_SIZE + 7),
 			chip,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
-			chip_size,
-			accent.lightened(0.2)
+			CHIP_SIZE,
+			accent.lightened(0.25)
 		)
 
 
