@@ -73,8 +73,15 @@ def main() -> int:
     if m is None or int(m.group(1)) < 44:
         errors.append("hud_style.gd: BAR_HEIGHT must be >= 44")
     m = re.search(r"BAR_BORDER_WIDTH\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 3:
-        errors.append("hud_style.gd: BAR_BORDER_WIDTH must be >= 3")
+    if m is None or int(m.group(1)) < 4:
+        errors.append("hud_style.gd: BAR_BORDER_WIDTH must be >= 4")
+    # #143 SELECT_FOCUS_HALO + #142 SELECT_FOCUS_BORDER coexistence floors.
+    m = re.search(r"SELECT_FOCUS_HALO\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 3.2:
+        errors.append("hud_style.gd: SELECT_FOCUS_HALO must remain >= 3.2 (coexist)")
+    m = re.search(r"SELECT_FOCUS_BORDER\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 5:
+        errors.append("hud_style.gd: SELECT_FOCUS_BORDER must remain >= 5 (coexist)")
     m = re.search(r"HEALTH_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
     if m is None or float(m.group(2)) < 104.0:
         errors.append("hud_style.gd: HEALTH_PLATE_MIN height must be >= 104")
@@ -126,7 +133,7 @@ def main() -> int:
         return 1
     print(
         "check_health_bar_chrome: OK "
-        "(bar 44 / plate 104h α0.86; CROUCH_* + FRAME_DATA_* coexist)"
+        "(BAR_BORDER_WIDTH 4; SELECT_FOCUS_HALO 3.2 + SELECT_FOCUS_BORDER 5 coexist)"
     )
     return 0
 
