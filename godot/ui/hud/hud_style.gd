@@ -352,15 +352,16 @@ const CROUCH_FLASH_ALPHA := 0.32
 const CROUCH_FLASH_ALPHA_MAX := 0.34
 const CROUCH_FLASH_HOLD := 0.2
 const CROUCH_FLASH_DECAY := 0.18
-## Jump / hop floors — soft violet cue α ≤ ~0.34, distinct from AIR/SIDE/DUCK, no wash.
-const JUMP_LABEL_SIZE := 28
-const JUMP_LABEL_OUTLINE := 7
+## Jump / hop floors — deepened violet cue α ≤ ~0.34, distinct from AIR/SIDE/DUCK, no wash.
+const JUMP_LABEL_SIZE := 30
+const JUMP_LABEL_OUTLINE := 8
 const JUMP_FG := Color(0.78, 0.68, 1.0, 1.0)
-const JUMP_PLATE := Color(0.08, 0.04, 0.14, 0.82)
-const JUMP_FLASH_ALPHA := 0.24
+const JUMP_PLATE := Color(0.08, 0.04, 0.14, 0.86)
+const JUMP_PLATE_MIN := Vector2(224, 48)
+const JUMP_FLASH_ALPHA := 0.32
 const JUMP_FLASH_ALPHA_MAX := 0.34
-const JUMP_FLASH_HOLD := 0.14
-const JUMP_FLASH_DECAY := 0.16
+const JUMP_FLASH_HOLD := 0.2
+const JUMP_FLASH_DECAY := 0.18
 ## Knockdown floors — soft rose DOWN cue α ≤ ~0.34, distinct from WALL/WAKE/JUMP, no wash.
 const KD_LABEL_SIZE := 28
 const KD_LABEL_OUTLINE := 7
@@ -928,9 +929,10 @@ static func apply_crouch_label(label: Label) -> void:
 
 
 static func apply_jump_plate(plate: ColorRect) -> void:
-	## Soft JUMP plate — voluntary hop cue for kids on phone, no glow spam.
+	## Deepened JUMP plate — voluntary hop cue for kids on phone, no glow spam.
 	if plate == null:
 		return
+	plate.custom_minimum_size = JUMP_PLATE_MIN
 	plate.color = JUMP_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
