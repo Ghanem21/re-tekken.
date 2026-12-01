@@ -18,7 +18,7 @@ Exact minor version may be tightened after the first Android/iOS export smoke.
 
 1. Install [Godot 4.3 or newer](https://godotengine.org/download) (standard build is enough for this scaffold).
 2. **Import** → select `godot/project.godot` (or open the `godot/` folder).
-3. Press **F5** / Play. Boot opens the **main menu** (`ui/menus/main_menu.tscn`) with **VERSUS** and **TRAINING**. Both paths open **character select** (25 roster entries + arena pick). Versus uses **FIGHT** (P2 defaults to simple CPU). Training uses **PRACTICE** with dummy options (Stand / Stand Block / Crouch Block / Jump / Simple CPU), infinite timer, and KO soft-reset.
+3. Press **F5** / Play. Boot opens the **main menu** (`ui/menus/main_menu.tscn`) with **VERSUS** and **TRAINING**. Both paths open **character select** (25 roster entries + arena pick). Versus uses **FIGHT** (P2 defaults to simple CPU). Training uses **PRACTICE** with dummy options (Stand Still / Block High / Block Low / Jump / Simple CPU), infinite timer, and KO soft-reset.
 4. Keyboard (P1): **WASD** move, **U/I/J/K** = LP/RP/LK/RK, **O** block, **L** dash. **Down+U** = special stub, **Down+K** = launcher. Arrow keys + numpad for P2 when CPU/dummy is off (see Input Map in Project Settings). After a versus match, **R** / **Enter** rematches. Esc/cancel on select returns to the main menu. Touch uses the same action stream via `InputAdapter` with mobile leniency / simplified specials — see [`docs/control-schemes.md`](docs/control-schemes.md).
 5. Headless / CI smoke:
    - `python3 scripts/check_mobile_controls.py`
