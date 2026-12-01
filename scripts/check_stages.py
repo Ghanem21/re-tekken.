@@ -87,17 +87,21 @@ def main() -> int:
         if needle not in visual:
             errors.append(f"StageVisual missing phone atmosphere wiring: {needle}")
     m = re.search(r"MIN_KEY_ENERGY\s*:=\s*([0-9.]+)", visual)
-    if m is None or float(m.group(1)) < 1.1:
-        errors.append("StageVisual: MIN_KEY_ENERGY must be >= 1.1")
+    if m is None or float(m.group(1)) < 1.3:
+        errors.append("StageVisual: MIN_KEY_ENERGY must be >= 1.3")
     m = re.search(r"MIN_FILL_ENERGY\s*:=\s*([0-9.]+)", visual)
     if m is None or float(m.group(1)) < 0.4:
         errors.append("StageVisual: MIN_FILL_ENERGY must be >= 0.4")
     m = re.search(r"MIN_RIM_ENERGY\s*:=\s*([0-9.]+)", visual)
-    if m is None or float(m.group(1)) < 0.55:
-        errors.append("StageVisual: MIN_RIM_ENERGY must be >= 0.55")
+    if m is None or float(m.group(1)) < 0.6:
+        errors.append("StageVisual: MIN_RIM_ENERGY must be >= 0.6")
     m = re.search(r"MIN_AMBIENT_ENERGY\s*:=\s*([0-9.]+)", visual)
     if m is None or float(m.group(1)) < 0.25:
         errors.append("StageVisual: MIN_AMBIENT_ENERGY must be >= 0.25")
+    if "MIN_KEY_FILL_RATIO" not in visual:
+        errors.append("StageVisual missing MIN_KEY_FILL_RATIO contrast floor")
+    if "glow_enabled = false" not in visual:
+        errors.append("StageVisual must keep glow_enabled = false (Mobile, no glow spam)")
 
     select = (GODOT / "ui/menus/character_select.gd").read_text(encoding="utf-8")
     if "StageCatalog" not in select or "_build_stage_row" not in select:
@@ -150,9 +154,9 @@ def main() -> int:
         else:
             skies[folder] = sky
         for energy_key, floor in (
-            ("key_energy", 1.1),
-            ("fill_energy", 0.45),
-            ("rim_energy", 0.55),
+            ("key_energy", 1.35),
+            ("fill_energy", 0.42),
+            ("rim_energy", 0.65),
         ):
             raw = field(text, energy_key)
             if raw is None:
