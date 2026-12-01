@@ -214,13 +214,16 @@ const STUN_PLATE := Color(0.12, 0.06, 0.02, 0.82)
 const BLOCK_PLATE := Color(0.04, 0.12, 0.18, 0.82)
 const BLOCK_FLASH_ALPHA := 0.3
 const HIT_FLASH_ALPHA_MAX := 0.34
-## Perfect / just-guard floors — soft ice-white cue α ≤ ~0.34, distinct from BLOCK, no wash.
-const PERFECT_LABEL_SIZE := 28
-const PERFECT_LABEL_OUTLINE := 7
-const PERFECT_FG := Color(0.88, 0.98, 1.0, 1.0)
-const PERFECT_PLATE := Color(0.04, 0.1, 0.14, 0.82)
-const PERFECT_FLASH_ALPHA := 0.28
+## Perfect / just-guard floors — deepened ice-white cue α ≤ ~0.34, distinct from BLOCK, no wash.
+const PERFECT_LABEL_SIZE := 30
+const PERFECT_LABEL_OUTLINE := 8
+const PERFECT_FG := Color(0.92, 1.0, 1.0, 1.0)
+const PERFECT_PLATE := Color(0.03, 0.12, 0.16, 0.86)
+const PERFECT_PLATE_MIN := Vector2(224, 48)
+const PERFECT_FLASH_ALPHA := 0.32
 const PERFECT_FLASH_ALPHA_MAX := 0.34
+const PERFECT_FLASH_HOLD := 0.2
+const PERFECT_FLASH_DECAY := 0.18
 ## Mirror FighterController.PERFECT_BLOCK_FRAMES for smoke / docs.
 const PERFECT_BLOCK_FRAMES := 6
 ## Impact freeze / hitstop flash floors — soft α only, no wash.
@@ -712,9 +715,10 @@ static func apply_stun_label(label: Label, blocked: bool) -> void:
 
 
 static func apply_perfect_plate(plate: ColorRect) -> void:
-	## Soft PERFECT plate — early just-guard cue for kids on phone, no glow.
+	## Deepened PERFECT plate — early just-guard cue for kids on phone, no glow.
 	if plate == null:
 		return
+	plate.custom_minimum_size = PERFECT_PLATE_MIN
 	plate.color = PERFECT_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
