@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Smoke: oversized pause RESUME/QUIT CTAs + quiet HudStyle scrim floors."""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GODOT = ROOT / "godot"
+STYLE = GODOT / "ui/menus/pause_style.gd"
+MENU_GD = GODOT / "ui/menus/pause_menu.gd"
+MENU_TSCN = GODOT / "ui/menus/pause_menu.tscn"
+HUD_STYLE = GODOT / "ui/hud/hud_style.gd"
+
+BANNED = ("kazuya", "heihachi", "mishima", "jin kazama", "nina williams")
+
+STYLE_MARKERS = [
+    r"apply_pause_resume_cta",
+    r"apply_pause_quit_cta",
+    r"apply_pause_scrim",
+    r"PAUSE_RESUME_MIN",
+    r"HudStyle\.apply_pause_resume_cta",
+    r"HudStyle\.apply_pause_quit_cta",
+    r"HudStyle\.apply_pause_scrim",
+]
+
+TSCN_MARKERS = [
+    r'name="ResumeButton"',
+    r'name="QuitButton"',
+    r'name="Scrim"',
+    r'text = "RESUME"',
+    r'text = "QUIT TO MENU"',
+    r"Vector2\(340,\s*88\)",
+    r"Vector2\(340,\s*80\)",
+]
+
+HUD_MARKERS = [
+    r"PAUSE_RESUME_MIN",
+    r"PAUSE_QUIT_MIN",
+    r"PAUSE_SCRIM",
+    r"apply_pause_resume_cta",
+    r"apply_pause_quit_cta",
+    r"apply_pause_scrim",
+]
+
+
+def main() -> int:
+    errors: list[str] = []
+    for path in (STYLE, MENU_GD, MENU_TSCN, HUD_STYLE):
+        if not path.is_file():
+            errors.append(f"missing {path.relative_to(ROOT)}")
+
+    style = STYLE.read_text(encoding="utf-8") if STYLE.is_file() else ""
+    tscn = MENU_TSCN.read_text(encoding="utf-8") if MENU_TSCN.is_file() else ""
+    hud = HUD_STYLE.read_text(encoding="utf-8") if HUD_STYLE.is_file() else ""
+    menu = MENU_GD.read_text(encoding="utf-8") if MENU_GD.is_file() else ""
+
+    for pat in STYLE_MARKERS:
+        if re.search(pat, style) is None:
+            errors.append(f"pause_style.gd missing /{pat}/")
+    for pat in TSCN_MARKERS:
+        if re.search(pat, tscn) is None:
+            errors.append(f"pause_menu.tscn missing /{pat}/")
+    for pat in HUD_MARKERS:
+        if re.search(pat, hud) is None:
+            errors.append(f"hud_style.gd missing /{pat}/")
+    if "apply_resume_button" not in menu or "apply_quit_button" not in menu:
+        errors.append("pause_menu.gd should still wire PauseStyle CTA helpers")
+
+    m = re.search(r"PAUSE_RESUME_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", hud)
+    if m is None or float(m.group(1)) < 340.0 or float(m.group(2)) < 88.0:
+        errors.append("hud_style.gd: PAUSE_RESUME_MIN must be at least 340x88")
+    m = re.search(r"PAUSE_QUIT_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", hud)
+    if m is None or float(m.group(1)) < 340.0 or float(m.group(2)) < 80.0:
+        errors.append("hud_style.gd: PAUSE_QUIT_MIN must be at least 340x80")
+    m = re.search(r"PAUSE_RESUME_FONT\s*:=\s*(\d+)", hud)
+    if m is None or int(m.group(1)) < 30:
+        errors.append("hud_style.gd: PAUSE_RESUME_FONT must be >= 30")
+
+    blob = (style + "\n" + tscn + "\n" + menu).lower().replace("re-tekken", "").replace("retekken", "")
+    for ban in BANNED:
+        if ban in blob:
+            errors.append(f"banned IP string: {ban!r}")
+    if "tekken" in blob:
+        errors.append("banned IP token 'tekken'")
+
+    if errors:
+        print("check_pause_cta_chrome: FAIL")
+        for e in errors:
+            print(f" - {e}")
+        return 1
+    print("check_pause_cta_chrome: OK (RESUME/QUIT pause CTA floors)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

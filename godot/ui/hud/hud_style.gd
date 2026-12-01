@@ -126,6 +126,19 @@ const DUMMY_BORDER := Color(0.45, 0.9, 0.92, 0.7)
 const DUMMY_TEXT := Color(0.95, 0.99, 0.98, 1.0)
 const DUMMY_PLATE := Color(0.02, 0.1, 0.12, 0.72)
 const TRAIN_ROUND_FG := Color(0.55, 0.95, 0.9, 1.0)
+## Pause menu CTA floors — oversized RESUME / QUIT, quiet scrim, no clutter.
+const PAUSE_RESUME_MIN := Vector2(340, 88)
+const PAUSE_QUIT_MIN := Vector2(340, 80)
+const PAUSE_RESUME_FONT := 32
+const PAUSE_QUIT_FONT := 28
+const PAUSE_CTA_OUTLINE := 6
+const PAUSE_SCRIM := Color(0.01, 0.02, 0.05, 0.84)
+const PAUSE_RESUME_FILL := Color(0.92, 0.74, 0.22, 0.96)
+const PAUSE_RESUME_BORDER := Color(1.0, 0.95, 0.7, 0.95)
+const PAUSE_RESUME_TEXT := Color(0.08, 0.09, 0.1, 1.0)
+const PAUSE_QUIT_FILL := Color(0.12, 0.16, 0.22, 0.94)
+const PAUSE_QUIT_BORDER := Color(0.85, 0.9, 0.96, 0.5)
+const PAUSE_QUIT_TEXT := Color(0.96, 0.97, 0.98, 1.0)
 
 
 static func apply_outlined_label(label: Label, size: int, fg: Color = LABEL_FG, outline: int = 6) -> void:
@@ -288,6 +301,75 @@ static func apply_dummy_cta(button: Button) -> void:
 
 static func apply_training_round(label: Label) -> void:
 	apply_outlined_label(label, ROUND_SIZE, TRAIN_ROUND_FG, ROUND_OUTLINE)
+
+
+static func apply_pause_scrim(rect: ColorRect) -> void:
+	## Quiet dim — readable pause CTAs without busy stage bleed-through.
+	if rect == null:
+		return
+	rect.color = PAUSE_SCRIM
+	rect.mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+static func apply_pause_resume_cta(button: Button) -> void:
+	_apply_pause_cta(
+		button,
+		"RESUME",
+		PAUSE_RESUME_MIN,
+		PAUSE_RESUME_FONT,
+		PAUSE_RESUME_FILL,
+		PAUSE_RESUME_BORDER,
+		PAUSE_RESUME_TEXT
+	)
+
+
+static func apply_pause_quit_cta(button: Button) -> void:
+	_apply_pause_cta(
+		button,
+		"QUIT TO MENU",
+		PAUSE_QUIT_MIN,
+		PAUSE_QUIT_FONT,
+		PAUSE_QUIT_FILL,
+		PAUSE_QUIT_BORDER,
+		PAUSE_QUIT_TEXT
+	)
+
+
+static func _apply_pause_cta(
+	button: Button,
+	caption: String,
+	mins: Vector2,
+	font_size: int,
+	fill: Color,
+	border: Color,
+	fg: Color
+) -> void:
+	if button == null:
+		return
+	button.text = caption
+	button.custom_minimum_size = mins
+	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_color_override("font_color", fg)
+	button.add_theme_color_override("font_hover_color", fg)
+	button.add_theme_color_override("font_pressed_color", fg)
+	button.add_theme_color_override("font_focus_color", fg)
+	button.add_theme_color_override("font_outline_color", OUTLINE)
+	button.add_theme_constant_override("outline_size", PAUSE_CTA_OUTLINE)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = fill
+	normal.border_color = border
+	normal.set_border_width_all(3)
+	normal.set_corner_radius_all(14)
+	normal.set_content_margin_all(16.0)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = fill.lightened(0.1)
+	hover.border_color = Color.WHITE
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = fill.darkened(0.12)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", hover)
 
 
 static func apply_setup_prompt(label: Label, ready: bool = false) -> void:
