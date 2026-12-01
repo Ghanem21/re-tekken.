@@ -2,6 +2,7 @@
 ##
 ## Stand / block / crouch-block / jump / simple-CPU handoff. Does not change
 ## combat rules; only emits the same action keys as a human pad.
+## Phone labels: short HUD glance text + clearer select-chip names.
 class_name TrainingDummy
 extends RefCounted
 
@@ -20,20 +21,65 @@ const MODE_ORDER: Array[StringName] = [
 ]
 
 
+## Full label (logs / legacy). Prefer hud_label_for / select_label_for on UI.
 static func label_for(mode: StringName) -> String:
+	return "Dummy: %s" % hud_label_for(mode)
+
+
+## Glanceable HUD cycle-button text (phone thumb + OLED noon).
+static func hud_label_for(mode: StringName) -> String:
 	match mode:
 		MODE_STAND:
-			return "Dummy: Stand"
+			return "Idle"
 		MODE_STAND_BLOCK:
-			return "Dummy: Stand Block"
+			return "Block High"
 		MODE_CROUCH_BLOCK:
-			return "Dummy: Crouch Block"
+			return "Block Low"
 		MODE_JUMP:
-			return "Dummy: Jump"
+			return "Hop"
 		MODE_CPU:
-			return "Dummy: Simple CPU"
+			return "Simple CPU"
 		_:
-			return "Dummy: Stand"
+			return "Idle"
+
+
+## Character-select practice chips — short but explicit.
+static func select_label_for(mode: StringName) -> String:
+	match mode:
+		MODE_STAND:
+			return "Idle"
+		MODE_STAND_BLOCK:
+			return "Block↑"
+		MODE_CROUCH_BLOCK:
+			return "Block↓"
+		MODE_JUMP:
+			return "Hop"
+		MODE_CPU:
+			return "CPU"
+		_:
+			return "Idle"
+
+
+## Tooltip / status hint under the dummy row.
+static func hint_for(mode: StringName) -> String:
+	match mode:
+		MODE_STAND:
+			return "Dummy stands still — free punish practice"
+		MODE_STAND_BLOCK:
+			return "Dummy holds standing block"
+		MODE_CROUCH_BLOCK:
+			return "Dummy crouch-blocks lows"
+		MODE_JUMP:
+			return "Dummy hops on a readable timer"
+		MODE_CPU:
+			return "Simple CPU brain takes the dummy slot"
+		_:
+			return "Practice dummy"
+
+
+## Two-line HUD button caption: DUMMY + mode.
+static func hud_button_text(mode: StringName) -> String:
+	return "DUMMY\n%s" % hud_label_for(mode)
 
 
 static func next_mode(current: StringName) -> StringName:

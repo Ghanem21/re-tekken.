@@ -56,7 +56,7 @@ func cycle_dummy_mode() -> void:
 	MatchSetup.cycle_dummy_mode()
 	_apply_control_mode()
 	if hud != null and hud.has_method("set_dummy_label"):
-		hud.set_dummy_label(TrainingDummy.label_for(MatchSetup.dummy_mode))
+		hud.set_dummy_label(TrainingDummy.hud_button_text(MatchSetup.dummy_mode))
 
 
 func _apply_control_mode() -> void:
@@ -66,7 +66,7 @@ func _apply_control_mode() -> void:
 		_configure_dummy(not use_cpu)
 		if hud != null and hud.has_method("bind_training_dummy"):
 			hud.bind_training_dummy(
-				TrainingDummy.label_for(MatchSetup.dummy_mode),
+				TrainingDummy.hud_button_text(MatchSetup.dummy_mode),
 				Callable(self, "cycle_dummy_mode")
 			)
 	else:

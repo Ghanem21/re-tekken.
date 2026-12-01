@@ -107,7 +107,9 @@ func bind_training_dummy(label: String, callback: Callable) -> void:
 		cpu_toggle.visible = false
 	if dummy_button != null:
 		dummy_button.visible = true
+		_apply_dummy_button_chrome()
 		dummy_button.text = label
+		dummy_button.tooltip_text = "Tap to cycle practice dummy mode"
 	_refresh_p2_label()
 	if round_label != null:
 		round_label.text = "TRAINING"
@@ -115,7 +117,18 @@ func bind_training_dummy(label: String, callback: Callable) -> void:
 
 func set_dummy_label(label: String) -> void:
 	if dummy_button != null:
+		_apply_dummy_button_chrome()
 		dummy_button.text = label
+
+
+func _apply_dummy_button_chrome() -> void:
+	if dummy_button == null:
+		return
+	# Taller two-line target so "DUMMY / Block Low" reads on phones.
+	dummy_button.custom_minimum_size = Vector2(168, 64)
+	dummy_button.add_theme_font_size_override("font_size", 17)
+	HudStyle.apply_button(dummy_button)
+	dummy_button.add_theme_font_size_override("font_size", 17)
 
 
 func _unhandled_input(event: InputEvent) -> void:

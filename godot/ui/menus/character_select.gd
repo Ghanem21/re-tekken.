@@ -19,6 +19,7 @@ extends Control
 @onready var cpu_toggle: CheckButton = %CpuToggle
 @onready var subtitle: Label = %Subtitle
 @onready var dummy_row: HBoxContainer = %DummyRow
+@onready var dummy_hint: Label = %DummyHint
 
 var _roster: Array[CharacterDef] = []
 var _stages: Array[StageDef] = []
@@ -113,13 +114,17 @@ func _build_dummy_row() -> void:
 	_dummy_buttons.clear()
 	for mode in TrainingDummy.MODE_ORDER:
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(150, 44)
+		btn.custom_minimum_size = Vector2(118, 52)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.toggle_mode = true
-		btn.text = TrainingDummy.label_for(mode).replace("Dummy: ", "")
+		btn.text = TrainingDummy.select_label_for(mode)
+		btn.tooltip_text = TrainingDummy.hint_for(mode)
 		btn.focus_mode = Control.FOCUS_ALL
+		btn.add_theme_font_size_override("font_size", 16)
 		btn.pressed.connect(_on_dummy_mode_pressed.bind(mode))
 		dummy_row.add_child(btn)
 		_dummy_buttons.append(btn)
+	_refresh_dummy_hint()
 
 
 func _on_stage_pressed(stage: StageDef) -> void:
@@ -132,6 +137,12 @@ func _on_dummy_mode_pressed(mode: StringName) -> void:
 	MatchSetup.p2_is_cpu = TrainingDummy.is_cpu_mode(mode)
 	_refresh_dummy_buttons()
 	_refresh_panels()
+
+
+func _refresh_dummy_hint() -> void:
+	if dummy_hint == null:
+		return
+	dummy_hint.text = "Practice dummy — %s" % TrainingDummy.hint_for(MatchSetup.dummy_mode)
 
 
 func _refresh_stage_buttons() -> void:
@@ -158,6 +169,8 @@ func _refresh_dummy_buttons() -> void:
 		var mode: StringName = TrainingDummy.MODE_ORDER[i]
 		var selected := mode == MatchSetup.dummy_mode
 		_dummy_buttons[i].button_pressed = selected
+		_dummy_buttons[i].text = TrainingDummy.select_label_for(mode)
+	_refresh_dummy_hint()
 
 
 func _on_fighter_pressed(def: CharacterDef) -> void:

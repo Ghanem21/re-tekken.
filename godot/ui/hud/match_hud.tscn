@@ -145,17 +145,19 @@ text = "CPU: ON"
 
 [node name="DummyButton" type="Button" parent="."]
 visible = false
+custom_minimum_size = Vector2(168, 64)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -230.0
-offset_top = 96.0
+offset_left = -220.0
+offset_top = 92.0
 offset_right = -24.0
-offset_bottom = 140.0
+offset_bottom = 160.0
 grow_horizontal = 0
-theme_override_font_sizes/font_size = 18
-text = "Dummy: Stand"
+theme_override_font_sizes/font_size = 17
+text = "DUMMY
+Idle"
 
 [node name="RematchButton" type="Button" parent="."]
 visible = false
