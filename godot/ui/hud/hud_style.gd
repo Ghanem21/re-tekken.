@@ -38,7 +38,7 @@ const BANNER_SCALE_PUNCH := 1.42
 const BANNER_PLATE_MIN := Vector2(760, 132)
 const BUTTON_SIZE := 18
 ## Life-bar floors — thicker chrome so kids can track HP on phones.
-const BAR_HEIGHT := 40
+const BAR_HEIGHT := 44
 const BAR_BORDER_WIDTH := 3
 const BAR_CORNER := 8
 
@@ -65,8 +65,8 @@ const BANNER_DRAW := Color(0.75, 0.85, 1.0, 1.0)
 const BANNER_PLATE := Color(0.01, 0.02, 0.04, 0.86)
 const BANNER_PLATE_TINT := 0.26
 ## Quiet life-bar wash — denser strip under names + bars on busy stages.
-const HEALTH_PLATE_MIN := Vector2(0, 96)
-const HEALTH_PLATE := Color(0.02, 0.03, 0.05, 0.84)
+const HEALTH_PLATE_MIN := Vector2(0, 104)
+const HEALTH_PLATE := Color(0.02, 0.03, 0.05, 0.86)
 ## Low-HP / danger edge floors — deepened coral cue α ≤ ~0.34, distinct from KO wash.
 const DANGER_LABEL_SIZE := 30
 const DANGER_LABEL_OUTLINE := 8
