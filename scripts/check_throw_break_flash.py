@@ -40,6 +40,8 @@ def main() -> int:
         "func apply_throw_plate",
         "KD_FLASH_ALPHA",
         "JUMP_FLASH_ALPHA",
+        "RESULTS_CTA_PLATE",
+        "CONTINUE_CAPTION",
     ):
         if needle not in style:
             errors.append(f"hud_style.gd missing {needle}")
@@ -131,7 +133,7 @@ def main() -> int:
         return 1
     print(
         "check_throw_break_flash: OK "
-        "(deepened soft BREAK throw-tech ≤0.34; THROW + KD + JUMP floors coexist)"
+        "(deepened soft BREAK throw-tech ≤0.34; THROW + KD + JUMP + RESULTS_CTA floors coexist)"
     )
     return 0
 
