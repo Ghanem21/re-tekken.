@@ -21,6 +21,7 @@ GD_MARKERS = [
     r"%ModeHint",
     r"apply_mode_tile",
     r"apply_mode_hint",
+    r"apply_mode_hint_plate",
     r'text = "FIGHT"',
     r'text = "TRAINING"',
     r'text = "OPTIONS"',
@@ -35,20 +36,33 @@ TSCN_MARKERS = [
     r'name="TrainingButton"',
     r'name="OptionsButton"',
     r'name="ModeHint"',
+    r'name="ModeHintPlate"',
     r'text = "FIGHT"',
     r'text = "TRAINING"',
     r'text = "OPTIONS"',
-    r"Vector2\(0,\s*92\)",
+    r"Vector2\(0,\s*104\)",
+    r"Vector2\(0,\s*80\)",
+    r"font_size = 36",
+    r"font_size = 26",
 ]
 
 STYLE_MARKERS = [
     r"MODE_TILE_MIN",
     r"MODE_TILE_FONT",
+    r"MODE_TILE_OUTLINE",
     r"MODE_FIGHT_FILL",
     r"MODE_TRAIN_FILL",
     r"MODE_OPTIONS_FILL",
+    r"MODE_HINT_SIZE",
+    r"MODE_HINT_PLATE_MIN",
+    r"MODE_HINT_PLATE",
     r"apply_mode_tile",
     r"apply_mode_hint",
+    r"apply_mode_hint_plate",
+    # Shared floors stay co-present when mode select touches hud_style.
+    r"THROW_BREAK_FLASH_ALPHA",
+    r"LAUNCH_FLASH_ALPHA",
+    r"JUGGLE_FLASH_ALPHA",
 ]
 
 
@@ -73,11 +87,26 @@ def main() -> int:
             errors.append(f"hud_style.gd missing /{pat}/")
 
     m = re.search(r"MODE_TILE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(2)) < 88.0:
-        errors.append("hud_style.gd: MODE_TILE_MIN height must be >= 88")
+    if m is None or float(m.group(2)) < 104.0:
+        errors.append("hud_style.gd: MODE_TILE_MIN height must be >= 104")
     m = re.search(r"MODE_TILE_FONT\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 30:
-        errors.append("hud_style.gd: MODE_TILE_FONT must be >= 30")
+    if m is None or int(m.group(1)) < 36:
+        errors.append("hud_style.gd: MODE_TILE_FONT must be >= 36")
+    m = re.search(r"MODE_TILE_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: MODE_TILE_OUTLINE must be >= 7")
+    m = re.search(r"MODE_HINT_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 26:
+        errors.append("hud_style.gd: MODE_HINT_SIZE must be >= 26")
+    m = re.search(r"MODE_HINT_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
+    if m is None or float(m.group(2)) < 80.0:
+        errors.append("hud_style.gd: MODE_HINT_PLATE_MIN height must be >= 80")
+    alpha = re.search(
+        r"MODE_HINT_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if alpha is None or float(alpha.group(1)) < 0.86:
+        errors.append("hud_style.gd: MODE_HINT_PLATE alpha must be >= 0.86")
 
     # Kid-readable mode labels present; avoid opaque VERSUS-only chrome.
     if re.search(r'text = "VERSUS"', tscn) is not None:
@@ -95,7 +124,7 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_mode_select_chrome: OK (FIGHT/TRAINING/OPTIONS mode tiles)")
+    print("check_mode_select_chrome: OK (mode tiles 104h / tip 80h; LAUNCH+JUGGLE coexist)")
     return 0
 
 
