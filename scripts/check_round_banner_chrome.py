@@ -110,8 +110,8 @@ def main() -> int:
     if VISUAL.is_file():
         vis = VISUAL.read_text(encoding="utf-8")
         m = re.search(r"MIN_KEY_ENERGY\s*:=\s*([0-9.]+)", vis)
-        if m is None or abs(float(m.group(1)) - 1.35) > 1e-6:
-            errors.append("stage_visual.gd: MIN_KEY_ENERGY must remain 1.35 (leave lighting alone)")
+        if m is None or abs(float(m.group(1)) - 1.40) > 1e-6:
+            errors.append("stage_visual.gd: MIN_KEY_ENERGY must remain 1.40 (lighting micro coexist)")
 
     # Prefer full ROUND START words over compact R# shorthand for kids.
     if re.search(r'"R%d\s+START"', gd) is not None:

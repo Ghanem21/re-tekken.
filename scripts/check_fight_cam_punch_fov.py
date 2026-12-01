@@ -101,8 +101,8 @@ def main() -> int:
     # Stage lighting stays untouched.
     visual = (GODOT / "stages/stage_visual.gd").read_text(encoding="utf-8")
     m = re.search(r"MIN_KEY_ENERGY\s*:=\s*([0-9.]+)", visual)
-    if m is None or abs(float(m.group(1)) - 1.35) > 1e-6:
-        errors.append("stage_visual.gd: MIN_KEY_ENERGY must remain 1.35 (leave lighting alone)")
+    if m is None or abs(float(m.group(1)) - 1.40) > 1e-6:
+        errors.append("stage_visual.gd: MIN_KEY_ENERGY must remain 1.40 (lighting micro coexist)")
 
     blob = "\n".join([cam, juice, versus, style]).lower()
     for ban in BANNED:

@@ -10,10 +10,10 @@ const BACKDROP_NAME := "BackdropPlane"
 const ATMOSPHERE_NAME := "Atmosphere"
 ## Fight-rig floors so faces/hands stay lit on mid-tier phone LCD/OLED.
 ## Higher key vs fill ratio = readable volume without glow spam (Mobile-safe).
-const MIN_KEY_ENERGY := 1.35
+const MIN_KEY_ENERGY := 1.40
 const MIN_FILL_ENERGY := 0.42
-const MIN_RIM_ENERGY := 0.65
-const MIN_AMBIENT_ENERGY := 0.26
+const MIN_RIM_ENERGY := 0.70
+const MIN_AMBIENT_ENERGY := 0.28
 const MIN_KEY_FILL_RATIO := 2.4
 const MAX_TONEMAP_EXPOSURE := 1.08
 
