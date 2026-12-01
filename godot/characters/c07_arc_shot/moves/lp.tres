@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"lp"
+display_name = "Disc Tip"
+startup = 4
+active = 2
+recovery = 8
+damage = 38.0
+chip_damage = 3.8
+hitstun = 12
+blockstun = 8
+knockback = 2.4
+launch_force = 0.0
+hit_height = 1
+hitbox_center = Vector3(0.72, 1.15, 0)
+hitbox_half_extents = Vector3(0.35, 0.28, 0.26)

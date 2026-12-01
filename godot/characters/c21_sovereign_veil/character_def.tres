@@ -1,7 +1,12 @@
-[gd_resource type="Resource" script_class="CharacterDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://combat/character_def.gd" id="1_cd"]
-[ext_resource type="Resource" path="res://characters/c21_sovereign_veil/moves/lp_stub.tres" id="2_lp"]
+[ext_resource type="Resource" path="res://characters/c21_sovereign_veil/moves/lp.tres" id="2_lp"]
+[ext_resource type="Resource" path="res://characters/c21_sovereign_veil/moves/rp.tres" id="3_rp"]
+[ext_resource type="Resource" path="res://characters/c21_sovereign_veil/moves/lk.tres" id="4_lk"]
+[ext_resource type="Resource" path="res://characters/c21_sovereign_veil/moves/rk.tres" id="5_rk"]
+[ext_resource type="Resource" path="res://characters/c21_sovereign_veil/moves/launcher.tres" id="6_ln"]
+[ext_resource type="Resource" path="res://characters/c21_sovereign_veil/moves/special.tres" id="7_sp"]
 
 [resource]
 script = ExtResource("1_cd")
@@ -22,8 +27,8 @@ base_roughness = 0.70
 accent_roughness = 0.25
 accent_metallic = 0.55
 punch_emissive = 0.00
-max_health = 1000.0
-walk_speed = 3.5
-dash_speed = 8.0
+max_health = 1200.0
+walk_speed = 3.1
+dash_speed = 7.2
 jump_velocity = 7.0
-moves = Array[MoveDef]([ExtResource("2_lp")])
+moves = Array[MoveDef]([ExtResource("2_lp"), ExtResource("3_rp"), ExtResource("4_lk"), ExtResource("5_rk"), ExtResource("6_ln"), ExtResource("7_sp")])

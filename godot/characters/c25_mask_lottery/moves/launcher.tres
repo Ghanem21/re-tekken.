@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"launcher"
+display_name = "Curtain Call"
+startup = 9
+active = 3
+recovery = 21
+damage = 99.0
+chip_damage = 11.0
+hitstun = 20
+blockstun = 14
+knockback = 1.68
+launch_force = 8.5
+is_launcher = true
+juggle_ok = true
+hit_height = 1
+hitbox_center = Vector3(0.6, 1.05, 0)
+hitbox_half_extents = Vector3(0.38, 0.45, 0.26)

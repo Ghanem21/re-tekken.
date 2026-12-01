@@ -1,7 +1,12 @@
-[gd_resource type="Resource" script_class="CharacterDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://combat/character_def.gd" id="1_cd"]
-[ext_resource type="Resource" path="res://characters/c25_mask_lottery/moves/lp_stub.tres" id="2_lp"]
+[ext_resource type="Resource" path="res://characters/c25_mask_lottery/moves/lp.tres" id="2_lp"]
+[ext_resource type="Resource" path="res://characters/c25_mask_lottery/moves/rp.tres" id="3_rp"]
+[ext_resource type="Resource" path="res://characters/c25_mask_lottery/moves/lk.tres" id="4_lk"]
+[ext_resource type="Resource" path="res://characters/c25_mask_lottery/moves/rk.tres" id="5_rk"]
+[ext_resource type="Resource" path="res://characters/c25_mask_lottery/moves/launcher.tres" id="6_ln"]
+[ext_resource type="Resource" path="res://characters/c25_mask_lottery/moves/special.tres" id="7_sp"]
 
 [resource]
 script = ExtResource("1_cd")
@@ -24,6 +29,6 @@ accent_metallic = 0.15
 punch_emissive = 0.00
 max_health = 1000.0
 walk_speed = 3.5
-dash_speed = 8.0
-jump_velocity = 7.0
-moves = Array[MoveDef]([ExtResource("2_lp")])
+dash_speed = 8.3
+jump_velocity = 7.2
+moves = Array[MoveDef]([ExtResource("2_lp"), ExtResource("3_rp"), ExtResource("4_lk"), ExtResource("5_rk"), ExtResource("6_ln"), ExtResource("7_sp")])

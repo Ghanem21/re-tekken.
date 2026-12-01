@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"rk"
+display_name = "Hull Kick"
+startup = 10
+active = 3
+recovery = 20
+damage = 100.0
+chip_damage = 11.2
+hitstun = 18
+blockstun = 12
+knockback = 4.14
+launch_force = 0.0
+hit_height = 1
+hitbox_center = Vector3(0.65, 0.95, 0)
+hitbox_half_extents = Vector3(0.43, 0.34, 0.26)

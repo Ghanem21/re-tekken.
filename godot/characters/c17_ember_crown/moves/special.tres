@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"special"
+display_name = "Ember March"
+startup = 11
+active = 4
+recovery = 20
+damage = 115.9
+chip_damage = 14.6
+hitstun = 18
+blockstun = 13
+knockback = 4.58
+launch_force = 0.0
+hit_height = 1
+causes_knockdown = true
+active_forward_boost = 4.2
+hitbox_center = Vector3(0.73, 1.0, 0)
+hitbox_half_extents = Vector3(0.48, 0.4, 0.26)
