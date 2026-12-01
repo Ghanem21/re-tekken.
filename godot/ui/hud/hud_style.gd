@@ -245,14 +245,15 @@ const TIME_FLASH_ALPHA := 0.28
 const ROUND_END_FLASH_ALPHA_MAX := 0.34
 const ROUND_END_FLASH_HOLD := 0.34
 const ROUND_END_FLASH_DECAY := 0.14
-## Throw / grab telegraph floors — soft plate + flash α, no wash.
-const THROW_LABEL_SIZE := 28
-const THROW_LABEL_OUTLINE := 7
+## Throw / grab telegraph floors — deepened rose cue α ≤ ~0.34, distinct from BREAK, no wash.
+const THROW_LABEL_SIZE := 30
+const THROW_LABEL_OUTLINE := 8
 const THROW_FG := Color(0.98, 0.58, 0.76, 1.0)
-const THROW_PLATE := Color(0.14, 0.04, 0.1, 0.82)
-const THROW_FLASH_ALPHA := 0.26
+const THROW_PLATE := Color(0.14, 0.04, 0.1, 0.86)
+const THROW_PLATE_MIN := Vector2(224, 48)
+const THROW_FLASH_ALPHA := 0.32
 const THROW_FLASH_ALPHA_MAX := 0.34
-const THROW_FLASH_HOLD := 0.12
+const THROW_FLASH_HOLD := 0.2
 const THROW_FLASH_DECAY := 0.18
 ## Throw-break / throw-tech floors — deepened mint cue α ≤ ~0.34, distinct from THROW, no wash.
 const THROW_BREAK_LABEL_SIZE := 30
@@ -757,9 +758,10 @@ static func apply_perfect_label(label: Label) -> void:
 
 
 static func apply_throw_plate(plate: ColorRect) -> void:
-	## Soft grab telegraph plate — distinct from STUN / BLOCK, no glow.
+	## Deepened THROW plate — grab telegraph for kids on phone, no glow.
 	if plate == null:
 		return
+	plate.custom_minimum_size = THROW_PLATE_MIN
 	plate.color = THROW_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
