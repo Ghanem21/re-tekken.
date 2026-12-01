@@ -31,6 +31,9 @@ extends Control
 @onready var cpu_toggle: Button = $CpuToggle
 @onready var dummy_button: Button = $DummyButton
 @onready var dummy_plate: ColorRect = $DummyPlate
+@onready var dummy_state_plate: PanelContainer = $DummyStatePlate
+@onready var dummy_state_label: Label = $DummyStatePlate/DummyStateVBox/DummyStateLabel
+@onready var dummy_state_sub: Label = $DummyStatePlate/DummyStateVBox/DummyStateSub
 @onready var pause_button: Button = $PauseButton
 @onready var health_plate: ColorRect = $HealthPlate
 @onready var timer_plate: ColorRect = $TimerPlate
@@ -96,6 +99,7 @@ func _ready() -> void:
 		dummy_button.pressed.connect(_on_dummy_pressed)
 	if dummy_plate != null:
 		dummy_plate.visible = false
+	_show_dummy_state(false)
 	_set_combo_hint_visible(false)
 	MatchDirector.timer_changed.connect(_on_timer_changed)
 	MatchDirector.round_started.connect(_on_round_started)
@@ -120,6 +124,9 @@ func _apply_readability() -> void:
 	HudStyle.apply_button(cpu_toggle)
 	HudStyle.apply_dummy_cta(dummy_button)
 	HudStyle.apply_dummy_plate(dummy_plate)
+	HudStyle.apply_dummy_state_plate(dummy_state_plate)
+	HudStyle.apply_dummy_state(dummy_state_label)
+	HudStyle.apply_dummy_state_sub(dummy_state_sub)
 	HudStyle.apply_button(pause_button)
 	HudStyle.apply_results_scrim(results_scrim)
 	HudStyle.apply_results_plate(results_plate)
@@ -195,6 +202,7 @@ func bind_cpu_toggle(is_cpu: bool, callback: Callable) -> void:
 		dummy_button.visible = false
 	if dummy_plate != null:
 		dummy_plate.visible = false
+	_show_dummy_state(false)
 	_set_combo_hint_visible(false)
 	_refresh_cpu_toggle()
 	_refresh_p2_label()
@@ -207,9 +215,7 @@ func bind_training_dummy(label: String, callback: Callable) -> void:
 	if cpu_toggle != null:
 		cpu_toggle.visible = false
 	_show_dummy_chrome(true)
-	_apply_dummy_button_chrome()
-	if dummy_button != null:
-		dummy_button.text = label
+	_refresh_dummy_state(label)
 	_set_combo_hint_visible(true)
 	_refresh_combo_hint(true)
 	_refresh_p2_label()
@@ -225,9 +231,7 @@ func bind_combo_fighter(fighter: FighterController) -> void:
 
 
 func set_dummy_label(label: String) -> void:
-	_apply_dummy_button_chrome()
-	if dummy_button != null:
-		dummy_button.text = label
+	_refresh_dummy_state(label)
 
 
 func _show_dummy_chrome(is_visible: bool) -> void:
@@ -235,14 +239,35 @@ func _show_dummy_chrome(is_visible: bool) -> void:
 		dummy_plate.visible = is_visible
 	if dummy_button != null:
 		dummy_button.visible = is_visible
+	_show_dummy_state(is_visible)
+
+
+func _show_dummy_state(is_visible: bool) -> void:
+	if dummy_state_plate != null:
+		dummy_state_plate.visible = is_visible
 
 
 func _apply_dummy_button_chrome() -> void:
-	## Quiet plate + teal CTA so DUMMY / mode stays glanceable on phones.
+	## Quiet plate + teal cycle CTA under the STATE plate.
 	HudStyle.apply_dummy_plate(dummy_plate)
 	HudStyle.apply_dummy_cta(dummy_button)
 	if dummy_button != null:
+		dummy_button.text = TrainingDummy.hud_button_text(MatchSetup.dummy_mode)
 		dummy_button.tooltip_text = "Tap to cycle practice dummy mode"
+
+
+func _refresh_dummy_state(_label: String = "") -> void:
+	## Large STATE name + short kid status; CTA stays TAP TO CYCLE.
+	_apply_dummy_button_chrome()
+	HudStyle.apply_dummy_state_plate(dummy_state_plate)
+	HudStyle.apply_dummy_state(dummy_state_label)
+	HudStyle.apply_dummy_state_sub(dummy_state_sub)
+	var mode: StringName = MatchSetup.dummy_mode
+	if dummy_state_label != null:
+		dummy_state_label.text = TrainingDummy.hud_label_for(mode)
+	if dummy_state_sub != null:
+		dummy_state_sub.text = TrainingDummy.hud_state_detail(mode)
+	_show_dummy_state(_training_ui)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Smoke: kid-readable practice dummy STATE plate on the training HUD."""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GODOT = ROOT / "godot"
+DUMMY = GODOT / "training/training_dummy.gd"
+HUD_GD = GODOT / "ui/hud/match_hud.gd"
+HUD_TSCN = GODOT / "ui/hud/match_hud.tscn"
+HUD_STYLE = GODOT / "ui/hud/hud_style.gd"
+
+BANNED = ("kazuya", "heihachi", "mishima", "jin kazama", "nina williams")
+
+DUMMY_MARKERS = [
+    r"func hud_state_detail",
+    r"TAP TO CYCLE",
+    r"Free hits · stands still",
+    r"Standing guard · highs",
+    r"Crouch guard · lows",
+    r"Stand Still",
+    r"Block High",
+]
+
+GD_MARKERS = [
+    r"DummyStatePlate",
+    r"DummyStateLabel",
+    r"DummyStateSub",
+    r"apply_dummy_state_plate",
+    r"apply_dummy_state",
+    r"apply_dummy_state_sub",
+    r"_refresh_dummy_state",
+    r"hud_state_detail",
+    r"hud_label_for",
+]
+
+TSCN_MARKERS = [
+    r'name="DummyStatePlate"',
+    r'name="DummyStateLabel"',
+    r'name="DummyStateSub"',
+    r"Vector2\(240,\s*72\)",
+    r"font_size = 24",
+    r"font_size = 18",
+    r"TAP TO CYCLE",
+]
+
+STYLE_MARKERS = [
+    r"DUMMY_STATE_SIZE",
+    r"DUMMY_STATE_OUTLINE",
+    r"DUMMY_STATE_SUB_SIZE",
+    r"DUMMY_STATE_PLATE",
+    r"DUMMY_STATE_PLATE_MIN",
+    r"apply_dummy_state",
+    r"apply_dummy_state_sub",
+    r"apply_dummy_state_plate",
+]
+
+
+def main() -> int:
+    errors: list[str] = []
+    for path in (DUMMY, HUD_GD, HUD_TSCN, HUD_STYLE):
+        if not path.is_file():
+            errors.append(f"missing {path.relative_to(ROOT)}")
+
+    dummy = DUMMY.read_text(encoding="utf-8") if DUMMY.is_file() else ""
+    gd = HUD_GD.read_text(encoding="utf-8") if HUD_GD.is_file() else ""
+    tscn = HUD_TSCN.read_text(encoding="utf-8") if HUD_TSCN.is_file() else ""
+    style = HUD_STYLE.read_text(encoding="utf-8") if HUD_STYLE.is_file() else ""
+
+    for pat in DUMMY_MARKERS:
+        if re.search(pat, dummy) is None:
+            errors.append(f"training_dummy.gd missing /{pat}/")
+    for pat in GD_MARKERS:
+        if re.search(pat, gd) is None:
+            errors.append(f"match_hud.gd missing /{pat}/")
+    for pat in TSCN_MARKERS:
+        if re.search(pat, tscn) is None:
+            errors.append(f"match_hud.tscn missing /{pat}/")
+    for pat in STYLE_MARKERS:
+        if re.search(pat, style) is None:
+            errors.append(f"hud_style.gd missing /{pat}/")
+
+    m = re.search(r"DUMMY_STATE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 24:
+        errors.append("hud_style.gd: DUMMY_STATE_SIZE must be >= 24")
+    m = re.search(r"DUMMY_STATE_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: DUMMY_STATE_OUTLINE must be >= 7")
+    m = re.search(r"DUMMY_STATE_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
+    if m is None or float(m.group(1)) < 240.0 or float(m.group(2)) < 64.0:
+        errors.append("hud_style.gd: DUMMY_STATE_PLATE_MIN must be at least 240x64")
+
+    # No glyph clutter on kid-facing state labels / details.
+    for lit in ('"Block↑"', '"Block↓"', "return \"Hop\"", "return \"Idle\""):
+        if lit in dummy:
+            errors.append(f"legacy glyph/short dummy label still present: {lit}")
+    if "hud_state_detail" in dummy:
+        detail_block = dummy.split("func hud_state_detail", 1)[-1].split("static func", 1)[0]
+        if "↑" in detail_block or "↓" in detail_block:
+            errors.append("hud_state_detail still uses glyph/arrow notation")
+
+    blob = (dummy + "\n" + gd + "\n" + tscn).lower().replace("re-tekken", "").replace("retekken", "")
+    for ban in BANNED:
+        if ban in blob:
+            errors.append(f"banned IP string: {ban!r}")
+    if "tekken" in blob:
+        errors.append("banned IP token 'tekken'")
+
+    if errors:
+        print("check_training_dummy_state: FAIL")
+        for e in errors:
+            print(f" - {e}")
+        return 1
+    print("check_training_dummy_state: OK (practice dummy STATE readability)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

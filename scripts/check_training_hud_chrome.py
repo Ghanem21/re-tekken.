@@ -17,18 +17,22 @@ BANNED = ("kazuya", "heihachi", "mishima", "jin kazama", "nina williams")
 
 GD_MARKERS = [
     r"DummyPlate",
+    r"DummyStatePlate",
     r"apply_dummy_cta",
     r"apply_dummy_plate",
+    r"apply_dummy_state",
     r"apply_training_round",
     r"_show_dummy_chrome",
-    r"_apply_dummy_button_chrome",
+    r"_refresh_dummy_state",
     r"· Dummy",
 ]
 
 TSCN_MARKERS = [
     r'name="DummyPlate"',
+    r'name="DummyStatePlate"',
     r'name="DummyButton"',
-    r"Vector2\(220,\s*80\)",
+    r"Vector2\(240,\s*72\)",
+    r"TAP TO CYCLE",
 ]
 
 STYLE_MARKERS = [
@@ -36,14 +40,18 @@ STYLE_MARKERS = [
     r"DUMMY_CTA_FONT",
     r"DUMMY_PLATE",
     r"DUMMY_FILL",
+    r"DUMMY_STATE_SIZE",
+    r"DUMMY_STATE_PLATE",
     r"TRAIN_ROUND_FG",
     r"apply_dummy_cta",
     r"apply_dummy_plate",
+    r"apply_dummy_state_plate",
     r"apply_training_round",
 ]
 
 DUMMY_MARKERS = [
-    r"DUMMY MODE",
+    r"TAP TO CYCLE",
+    r"hud_state_detail",
     r"Stand Still",
     r"Block High",
     r"Block Low",
@@ -76,11 +84,14 @@ def main() -> int:
             errors.append(f"training_dummy.gd missing /{pat}/")
 
     m = re.search(r"DUMMY_CTA_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(1)) < 220.0 or float(m.group(2)) < 80.0:
-        errors.append("hud_style.gd: DUMMY_CTA_MIN must be at least 220x80")
+    if m is None or float(m.group(1)) < 240.0 or float(m.group(2)) < 72.0:
+        errors.append("hud_style.gd: DUMMY_CTA_MIN must be at least 240x72")
     m = re.search(r"DUMMY_CTA_FONT\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 20:
         errors.append("hud_style.gd: DUMMY_CTA_FONT must be >= 20")
+    m = re.search(r"DUMMY_STATE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 24:
+        errors.append("hud_style.gd: DUMMY_STATE_SIZE must be >= 24")
 
     blob = (gd + "\n" + tscn + "\n" + dummy).lower().replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:

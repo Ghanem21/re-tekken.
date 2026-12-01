@@ -192,14 +192,24 @@ const DAMAGE_BLOCK_OUTLINE := 8
 const DAMAGE_HIT_FG := Color(1.0, 0.9, 0.32, 1.0)
 const DAMAGE_BLOCK_FG := Color(0.68, 0.9, 1.0, 1.0)
 const DAMAGE_POP_MIN := Vector2(148, 48)
-## Training HUD dummy chrome — large two-line CTA + quiet plate, no clutter.
-const DUMMY_CTA_MIN := Vector2(220, 80)
+## Training HUD dummy chrome — quiet state plate + large cycle CTA, no clutter.
+const DUMMY_CTA_MIN := Vector2(240, 72)
 const DUMMY_CTA_FONT := 20
 const DUMMY_CTA_OUTLINE := 6
 const DUMMY_FILL := Color(0.12, 0.38, 0.44, 0.94)
 const DUMMY_BORDER := Color(0.45, 0.9, 0.92, 0.7)
 const DUMMY_TEXT := Color(0.95, 0.99, 0.98, 1.0)
 const DUMMY_PLATE := Color(0.02, 0.1, 0.12, 0.72)
+## Kid-readable practice dummy STATE strip — mode name + short status.
+const DUMMY_STATE_SIZE := 24
+const DUMMY_STATE_OUTLINE := 7
+const DUMMY_STATE_SUB_SIZE := 18
+const DUMMY_STATE_SUB_OUTLINE := 5
+const DUMMY_STATE_PLATE_MIN := Vector2(240, 72)
+const DUMMY_STATE_FG := Color(0.95, 0.99, 0.98, 1.0)
+const DUMMY_STATE_SUB_FG := Color(0.78, 0.94, 0.92, 1.0)
+const DUMMY_STATE_PLATE := Color(0.03, 0.1, 0.12, 0.84)
+const DUMMY_STATE_PLATE_BORDER := Color(0.45, 0.9, 0.92, 0.45)
 const TRAIN_ROUND_FG := Color(0.55, 0.95, 0.9, 1.0)
 ## Pause menu CTA floors — oversized RESUME / QUIT, quiet scrim, no clutter.
 const PAUSE_RESUME_MIN := Vector2(340, 88)
@@ -408,7 +418,7 @@ static func apply_damage_pop(label: Label, blocked: bool) -> void:
 
 
 static func apply_dummy_plate(plate: ColorRect) -> void:
-	## Quiet strip under the dummy CTA — keeps mode text readable on busy stages.
+	## Quiet strip behind dummy chrome — keeps state/CTA readable on busy stages.
 	if plate == null:
 		return
 	plate.color = DUMMY_PLATE
@@ -416,7 +426,7 @@ static func apply_dummy_plate(plate: ColorRect) -> void:
 
 
 static func apply_dummy_cta(button: Button) -> void:
-	## Two-line DUMMY / mode tile — thumb-tall, teal, outlined for noon OLED.
+	## Tap-to-cycle CTA under the state plate — thumb-tall, teal, outlined.
 	if button == null:
 		return
 	button.custom_minimum_size = DUMMY_CTA_MIN
@@ -442,6 +452,34 @@ static func apply_dummy_cta(button: Button) -> void:
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_stylebox_override("focus", hover)
+
+
+static func apply_dummy_state(label: Label) -> void:
+	## Large practice-dummy STATE name — Stand Still / Block High / …
+	apply_outlined_label(label, DUMMY_STATE_SIZE, DUMMY_STATE_FG, DUMMY_STATE_OUTLINE)
+
+
+static func apply_dummy_state_sub(label: Label) -> void:
+	## Short kid status under the state name — one quiet coaching line.
+	apply_outlined_label(label, DUMMY_STATE_SUB_SIZE, DUMMY_STATE_SUB_FG, DUMMY_STATE_SUB_OUTLINE)
+
+
+static func apply_dummy_state_plate(panel: PanelContainer) -> void:
+	## Quiet dummy STATE plate — glanceable over stage art, no card clutter.
+	if panel == null:
+		return
+	panel.custom_minimum_size = DUMMY_STATE_PLATE_MIN
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = DUMMY_STATE_PLATE
+	box.border_color = DUMMY_STATE_PLATE_BORDER
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(12)
+	box.content_margin_left = 12
+	box.content_margin_right = 12
+	box.content_margin_top = 8
+	box.content_margin_bottom = 8
+	panel.add_theme_stylebox_override("panel", box)
 
 
 static func apply_training_round(label: Label) -> void:

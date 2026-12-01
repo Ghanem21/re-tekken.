@@ -20,6 +20,7 @@ REQUIRED_FUNCS = [
     r"func hud_label_for",
     r"func select_label_for",
     r"func hint_for",
+    r"func hud_state_detail",
     r"func hud_button_text",
 ]
 
@@ -56,12 +57,16 @@ def main() -> int:
         errors.append("local_versus.gd should bind TrainingDummy.hud_button_text")
 
     hud = HUD.read_text(encoding="utf-8") if HUD.is_file() else ""
-    if "_apply_dummy_button_chrome" not in hud:
-        errors.append("match_hud.gd missing dummy button chrome helper")
-    if "apply_dummy_cta" not in hud and "Vector2(220, 80)" not in hud:
-        errors.append("match_hud.gd dummy CTA should use HudStyle floors (>=220x80)")
+    if "_refresh_dummy_state" not in hud:
+        errors.append("match_hud.gd missing dummy state refresh helper")
+    if "apply_dummy_cta" not in hud and "Vector2(240, 72)" not in hud:
+        errors.append("match_hud.gd dummy CTA should use HudStyle floors (>=240x72)")
     if "DummyPlate" not in hud:
         errors.append("match_hud.gd should wire DummyPlate chrome")
+    if "DummyStatePlate" not in hud:
+        errors.append("match_hud.gd should wire DummyStatePlate chrome")
+    if "TAP TO CYCLE" not in dummy:
+        errors.append("training_dummy.gd hud_button_text should be TAP TO CYCLE")
 
     select = SELECT.read_text(encoding="utf-8") if SELECT.is_file() else ""
     if "select_label_for" not in select or "hint_for" not in select:
