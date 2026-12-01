@@ -13,6 +13,7 @@ extends Control
 @onready var p1_name: Label = $HealthRow/P1NamePlate/P1Name
 @onready var p2_name: Label = $HealthRow/P2NamePlate/P2Name
 @onready var timer_label: Label = $TimerLabel
+@onready var round_plate: ColorRect = $RoundPlate
 @onready var round_label: Label = $RoundLabel
 @onready var banner: Label = $Banner
 @onready var banner_plate: ColorRect = $BannerPlate
@@ -130,6 +131,7 @@ func _apply_readability() -> void:
 	HudStyle.apply_name_label(p1_name)
 	HudStyle.apply_name_label(p2_name)
 	HudStyle.apply_timer_label(timer_label, false)
+	HudStyle.apply_round_plate(round_plate)
 	HudStyle.apply_round_label(round_label)
 	HudStyle.apply_outlined_label(stage_label, HudStyle.STAGE_SIZE, HudStyle.STAGE_FG)
 	HudStyle.apply_banner(banner, &"round")
@@ -976,10 +978,14 @@ func _on_dummy_pressed() -> void:
 
 
 func _refresh_wins() -> void:
+	HudStyle.apply_round_plate(round_plate)
 	if MatchDirector.training_mode:
 		round_label.text = "TRAINING"
 		HudStyle.apply_training_round(round_label)
 	else:
-		# Compact score under the clock — less chrome, same glance info.
-		round_label.text = "%d  —  %d" % [MatchDirector.p1_wins, MatchDirector.p2_wins]
+		# Kid-readable ●/○ pips under the clock — filled = round wins.
+		var needed := MatchDirector.rounds_to_win
+		var p1 := HudStyle.format_win_pips(MatchDirector.p1_wins, needed)
+		var p2 := HudStyle.format_win_pips(MatchDirector.p2_wins, needed)
+		round_label.text = "%s  —  %s" % [p1, p2]
 		HudStyle.apply_round_label(round_label)

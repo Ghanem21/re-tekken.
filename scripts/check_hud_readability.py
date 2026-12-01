@@ -86,8 +86,10 @@ def main() -> int:
     if "HEALTH_PLATE_MIN" not in hud_style or "BAR_BORDER_WIDTH" not in hud_style:
         errors.append("hud_style.gd: missing HEALTH_PLATE_MIN / BAR_BORDER_WIDTH for quiet life wash")
     m = re.search(r"ROUND_SIZE\s*:=\s*(\d+)", hud_style)
-    if m is None or int(m.group(1)) < 20:
-        errors.append("hud_style.gd: ROUND_SIZE must be >= 20")
+    if m is None or int(m.group(1)) < 24:
+        errors.append("hud_style.gd: ROUND_SIZE must be >= 24 for phone round-win pips")
+    if "ROUND_PLATE_MIN" not in hud_style or "format_win_pips" not in hud_style:
+        errors.append("hud_style.gd: missing ROUND_PLATE_MIN / format_win_pips for pip chrome")
     errors += must_contain(
         GODOT / "ui" / "hud" / "damage_pop.gd",
         [r"class_name DamagePop", r"func spawn", r"apply_damage_pop"],
