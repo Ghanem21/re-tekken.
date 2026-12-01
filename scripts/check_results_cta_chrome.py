@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: results hint deepen + FREEZE/HIT α_min + PAUSE_SCRIM coexist."""
+"""Smoke: rematch CTA outline deepen + BANNER_PLATE_TINT / SETUP_BADGE coexist."""
 from __future__ import annotations
 
 import re
@@ -37,10 +37,10 @@ STYLE_MARKERS = [
     r"_apply_pause_cta",
     r"PAUSE_RESUME_MIN",
     r"PAUSE_QUIT_MIN",
-    # Shared floors stay co-present when results hint deepen touches hud_style.
-    r"HIT_FLASH_ALPHA_MIN",
-    r"FREEZE_FLASH_ALPHA_MIN",
-    r"PAUSE_SCRIM",
+    # Shared floors stay co-present when rematch CTA outline deepen touches hud_style.
+    r"BANNER_PLATE_TINT",
+    r"SETUP_BADGE_SIZE",
+    r"PAUSE_CTA_OUTLINE",
 ]
 
 TSCN_MARKERS = [
@@ -109,8 +109,11 @@ def main() -> int:
     if scrim is None or float(scrim.group(1)) < 0.86:
         errors.append("hud_style.gd: RESULTS_SCRIM alpha must be >= 0.86")
     m = re.search(r"REMATCH_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 6:
-        errors.append("hud_style.gd: REMATCH_OUTLINE must be >= 6")
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: REMATCH_OUTLINE must be >= 7")
+    m = re.search(r"PAUSE_CTA_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: PAUSE_CTA_OUTLINE must be >= 7")
     m = re.search(r"RESULT_HINT_SIZE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 20:
         errors.append("hud_style.gd: RESULT_HINT_SIZE must be >= 20")
@@ -143,19 +146,13 @@ def main() -> int:
         if fs is None or int(fs.group(1)) < 20:
             errors.append("match_hud.tscn: ResultsHint font_size must be >= 20")
 
-    # #123 FREEZE/HIT α_min + #122 PAUSE_SCRIM coexistence floors.
-    m = re.search(r"HIT_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) < 0.32:
-        errors.append("hud_style.gd: HIT_FLASH_ALPHA_MIN must remain >= 0.32 (coexist)")
-    m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) < 0.32:
-        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.32 (coexist)")
-    pause_a = re.search(
-        r"PAUSE_SCRIM\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
-        style,
-    )
-    if pause_a is None or float(pause_a.group(1)) < 0.86:
-        errors.append("hud_style.gd: PAUSE_SCRIM alpha must remain >= 0.86 (coexist)")
+    # #129 BANNER tint + #128 SETUP_BADGE coexistence floors.
+    m = re.search(r"BANNER_PLATE_TINT\s*:=\s*([0-9.]+)", style)
+    if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
+        errors.append("hud_style.gd: BANNER_PLATE_TINT must remain 0.32 (coexist)")
+    m = re.search(r"SETUP_BADGE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: SETUP_BADGE_SIZE must remain >= 20 (coexist)")
 
     blob = (style + "\n" + tscn + "\n" + gd).lower().replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
@@ -171,7 +168,7 @@ def main() -> int:
         return 1
     print(
         "check_results_cta_chrome: OK "
-        "(result hint 20/7; FREEZE/HIT α_min≥0.32 + PAUSE_SCRIM α0.86 coexist)"
+        "(CTA outlines 7; BANNER_PLATE_TINT 0.32 + SETUP_BADGE 20 coexist)"
     )
     return 0
 
