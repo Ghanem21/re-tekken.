@@ -319,15 +319,16 @@ const JUGGLE_FLASH_HOLD := 0.2
 const JUGGLE_FLASH_DECAY := 0.18
 ## Feet height band where airborne juggle reads on phone fight-cam.
 const JUGGLE_HEIGHT_Y := 0.65
-## Wakeup / getup floors — soft amber cue α ≤ ~0.34, distinct from WALL/STUN, no wash.
-const WAKE_LABEL_SIZE := 28
-const WAKE_LABEL_OUTLINE := 7
+## Wakeup / getup floors — deepened amber cue α ≤ ~0.34, distinct from WALL/STUN, no wash.
+const WAKE_LABEL_SIZE := 30
+const WAKE_LABEL_OUTLINE := 8
 const WAKE_FG := Color(0.98, 0.84, 0.55, 1.0)
-const WAKE_PLATE := Color(0.12, 0.08, 0.03, 0.82)
-const WAKE_FLASH_ALPHA := 0.26
+const WAKE_PLATE := Color(0.12, 0.08, 0.03, 0.86)
+const WAKE_PLATE_MIN := Vector2(224, 48)
+const WAKE_FLASH_ALPHA := 0.32
 const WAKE_FLASH_ALPHA_MAX := 0.34
-const WAKE_FLASH_HOLD := 0.16
-const WAKE_FLASH_DECAY := 0.16
+const WAKE_FLASH_HOLD := 0.2
+const WAKE_FLASH_DECAY := 0.18
 ## Sidestep / dash trail floors — soft mint cue α ≤ ~0.34, distinct from AIR/WAKE, no wash.
 const SIDE_LABEL_SIZE := 28
 const SIDE_LABEL_OUTLINE := 7
@@ -877,9 +878,10 @@ static func is_juggle_height(world_y: float) -> bool:
 
 
 static func apply_wake_plate(plate: ColorRect) -> void:
-	## Soft WAKE plate — getup cue for kids on phone, no glow spam.
+	## Deepened WAKE plate — getup cue for kids on phone, no glow spam.
 	if plate == null:
 		return
+	plate.custom_minimum_size = WAKE_PLATE_MIN
 	plate.color = WAKE_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true

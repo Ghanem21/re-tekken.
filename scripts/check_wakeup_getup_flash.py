@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: wakeup / getup WAKE cue — soft α ≤ ~0.34, HudStyle floors, COMBO coexistence."""
+"""Smoke: wakeup / getup WAKE cue — deepened soft α ≤ ~0.34, HudStyle floors."""
 from __future__ import annotations
 
 import re
@@ -13,7 +13,7 @@ JUICE = GODOT / "vfx/combat_juice.gd"
 HUD = GODOT / "ui/hud/match_hud.gd"
 HUD_SCENE = GODOT / "ui/hud/match_hud.tscn"
 
-BANNED = ("kazuya", "heihachi", "mishima", "electric wind")
+BANNED = ("kazuya", "heihachi", "mishima", "electric wind", "tekken")
 
 
 def main() -> int:
@@ -28,13 +28,27 @@ def main() -> int:
         "WAKE_LABEL_OUTLINE",
         "WAKE_FG",
         "WAKE_PLATE",
+        "WAKE_PLATE_MIN",
         "WAKE_FLASH_ALPHA",
         "WAKE_FLASH_ALPHA_MAX",
         "WAKE_FLASH_HOLD",
         "WAKE_FLASH_DECAY",
         "func apply_wake_plate",
         "func apply_wake_label",
-        # Prefer #75 combo merge floors stay present when both touch hud_style.
+        # Prefer shared floors stay present when UI + visual both touch hud_style.
+        "RESULT_NAME_SIZE",
+        "RESULT_QUOTE_SIZE",
+        "RESULT_NAME_PLATE",
+        "RESULT_NAME_PLATE_MIN",
+        "STAGE_TILE_MIN_HEIGHT",
+        "STAGE_TILE_PLATE",
+        "STAGE_TITLE_SIZE",
+        "SELECT_SIDE_NAME_SIZE",
+        "SELECT_NAME_PLATE",
+        "DANGER_FLASH_ALPHA",
+        "DANGER_PLATE_MIN",
+        "THROW_FLASH_ALPHA",
+        "THROW_PLATE_MIN",
         "COMBO_COUNT_SIZE",
         "COMBO_COUNT_OUTLINE",
         "COMBO_COUNT_FG",
@@ -48,12 +62,12 @@ def main() -> int:
             errors.append(f"hud_style.gd missing {needle}")
 
     floors = {
-        "WAKE_FLASH_ALPHA": (0.18, 0.34),
-        "WAKE_FLASH_ALPHA_MAX": (0.2, 0.34),
-        "WAKE_FLASH_HOLD": (0.1, 0.28),
-        "WAKE_FLASH_DECAY": (0.1, 0.25),
-        "WAKE_LABEL_SIZE": (24, 34),
-        "WAKE_LABEL_OUTLINE": (5, 9),
+        "WAKE_FLASH_ALPHA": (0.3, 0.34),
+        "WAKE_FLASH_ALPHA_MAX": (0.3, 0.34),
+        "WAKE_FLASH_HOLD": (0.16, 0.28),
+        "WAKE_FLASH_DECAY": (0.12, 0.25),
+        "WAKE_LABEL_SIZE": (28, 34),
+        "WAKE_LABEL_OUTLINE": (7, 9),
     }
     for key, (lo, hi) in floors.items():
         m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style)
@@ -62,14 +76,81 @@ def main() -> int:
             continue
         val = float(m.group(1))
         if val < lo or val > hi + 1e-6:
-            errors.append(f"{key}={val} outside soft phone band [{lo}, {hi}]")
+            errors.append(f"{key}={val} outside deepened phone band [{lo}, {hi}]")
 
-    m = re.search(r"WAKE_FLASH_ALPHA_MAX\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) > 0.34 + 1e-6:
-        errors.append("WAKE_FLASH_ALPHA_MAX must be <= 0.34 (no wash)")
-    m = re.search(r"WAKE_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) > 0.34 + 1e-6:
-        errors.append("WAKE_FLASH_ALPHA must be <= 0.34 (no wash)")
+    for key in ("WAKE_FLASH_ALPHA", "WAKE_FLASH_ALPHA_MAX"):
+        m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style)
+        if m is None or float(m.group(1)) > 0.34 + 1e-6:
+            errors.append(f"{key} must be <= 0.34 (no wash)")
+
+    m = re.search(
+        r"WAKE_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)",
+        style,
+    )
+    if m is None or float(m.group(1)) < 200.0 or float(m.group(2)) < 44.0:
+        errors.append("WAKE_PLATE_MIN must be at least 200x44")
+    alpha = re.search(
+        r"WAKE_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if alpha is None or float(alpha.group(1)) < 0.84:
+        errors.append("WAKE_PLATE alpha must be >= 0.84")
+
+    # RESULT_* (#100) + STAGE_TILE (#98) + DANGER (#99) + THROW (#97) + SELECT (#96).
+    m = re.search(r"RESULT_NAME_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 28:
+        errors.append("RESULT_NAME_SIZE must be >= 28 (#100)")
+    m = re.search(r"RESULT_QUOTE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 22:
+        errors.append("RESULT_QUOTE_SIZE must be >= 22 (#100)")
+    m = re.search(r"RESULT_QUOTE_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("RESULT_QUOTE_OUTLINE must be >= 7 (#100)")
+    m = re.search(
+        r"RESULT_NAME_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)",
+        style,
+    )
+    if m is None or float(m.group(2)) < 96.0:
+        errors.append("RESULT_NAME_PLATE_MIN height must be >= 96 (#100)")
+    result_alpha = re.search(
+        r"RESULT_NAME_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if result_alpha is None or float(result_alpha.group(1)) < 0.86:
+        errors.append("RESULT_NAME_PLATE alpha must be >= 0.86 (#100)")
+    m = re.search(r"STAGE_TILE_MIN_HEIGHT\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 144.0:
+        errors.append("STAGE_TILE_MIN_HEIGHT must be >= 144 (#98)")
+    stage_alpha = re.search(
+        r"STAGE_TILE_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if stage_alpha is None or float(stage_alpha.group(1)) < 0.86:
+        errors.append("STAGE_TILE_PLATE alpha must be >= 0.86 (#98)")
+    m = re.search(r"STAGE_TITLE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 24:
+        errors.append("STAGE_TITLE_SIZE must be >= 24 (#98)")
+    m = re.search(r"SELECT_SIDE_NAME_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 32:
+        errors.append("SELECT_SIDE_NAME_SIZE must be >= 32 (#96)")
+    m = re.search(r"DANGER_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 0.3:
+        errors.append("DANGER_FLASH_ALPHA must be >= 0.3 (#99 deepen)")
+    m = re.search(
+        r"DANGER_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)",
+        style,
+    )
+    if m is None or float(m.group(1)) < 200.0 or float(m.group(2)) < 44.0:
+        errors.append("DANGER_PLATE_MIN must be at least 200x44 (#99)")
+    m = re.search(r"THROW_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 0.3:
+        errors.append("THROW_FLASH_ALPHA must be >= 0.3 (#97 deepen)")
+    m = re.search(
+        r"THROW_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)",
+        style,
+    )
+    if m is None or float(m.group(1)) < 200.0 or float(m.group(2)) < 44.0:
+        errors.append("THROW_PLATE_MIN must be at least 200x44 (#97)")
 
     m = re.search(r"COMBO_COUNT_SIZE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 36:
@@ -130,7 +211,9 @@ def main() -> int:
         if needle not in scene:
             errors.append(f"match_hud.tscn missing {needle}")
 
-    blob = "\n".join([style, juice, hud]).lower()
+    blob = "\n".join([style, juice, hud]).lower().replace(
+        "re-tekken", ""
+    ).replace("retekken", "")
     for ban in BANNED:
         if ban in blob:
             errors.append(f"banned IP string {ban!r}")
@@ -140,7 +223,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_wakeup_getup_flash: OK (soft WAKE getup ≤0.34; COMBO floors coexist)")
+    print(
+        "check_wakeup_getup_flash: OK "
+        "(deepened soft WAKE ≤0.34; RESULT + STAGE_TILE + DANGER + THROW + SELECT coexist)"
+    )
     return 0
 
 
