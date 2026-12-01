@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: fight-cam punch FOV micro — band top 2.6; STAGE_SIZE + peer-tie α coexist."""
+"""Smoke: block punch FOV deepen 1.0; CTA outlines 7 + peer flash/FOV/tint coexist."""
 from __future__ import annotations
 
 import re
@@ -29,6 +29,7 @@ def main() -> int:
         "PUNCH_TIME_MAX",
         "PUNCH_FOV_LERP",
         "BLOCK_PUNCH_FOV",
+        "BLOCK_PUNCH_AMOUNT",
         "clamp_punch_offset",
     ):
         if needle not in cam:
@@ -40,6 +41,8 @@ def main() -> int:
         "PUNCH_FOV_MAX": (2.6, 2.6),
         "PUNCH_TIME_MAX": (0.16, 0.26),
         "PUNCH_FOV_LERP": (0.15, 0.3),
+        "BLOCK_PUNCH_FOV": (1.0, 1.0),
+        "BLOCK_PUNCH_AMOUNT": (0.12, 0.12),
     }
     for key, (lo, hi) in floors.items():
         m = re.search(rf"{key}\s*:=\s*([0-9.]+)", cam)
@@ -56,6 +59,8 @@ def main() -> int:
         "FightCamera.PUNCH_AMOUNT_MAX",
         "FightCamera.PUNCH_TIME_MAX",
         "FightCamera.PUNCH_FOV_LERP",
+        "FightCamera.BLOCK_PUNCH_FOV",
+        "FightCamera.BLOCK_PUNCH_AMOUNT",
         "clamp_punch_offset",
         "_trigger_camera_punch",
         "HudStyle.FREEZE_FLASH_FOV_MAX",
@@ -67,29 +72,31 @@ def main() -> int:
     if "clamp_punch_offset" not in versus or "FightCamera.apply" not in versus:
         errors.append("local_versus.gd must clamp punch then FightCamera.apply")
 
-    # Leave FREEZE FOV alone; punch micro must not raise freeze wash.
     style = STYLE.read_text(encoding="utf-8") if STYLE.is_file() else ""
+
+    # Leave FREEZE FOV / hit punch FOV / named flash α / banner tint alone.
     m = re.search(r"FREEZE_FLASH_FOV_MAX\s*:=\s*([0-9.]+)", style)
     if m is None or abs(float(m.group(1)) - 3.6) > 1e-6:
         errors.append("hud_style.gd: FREEZE_FLASH_FOV_MAX must remain 3.6 (leave alone)")
-
-    # #126 STAGE caption + #125 peer-tie α coexistence.
-    m = re.search(r"STAGE_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 18:
-        errors.append("hud_style.gd: STAGE_SIZE must remain >= 18 (#126 coexist)")
-    m = re.search(r"STAGE_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 6:
-        errors.append("hud_style.gd: STAGE_OUTLINE must remain >= 6 (#126 coexist)")
-    m = re.search(r"HIT_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
+    m = re.search(r"BANNER_PLATE_TINT\s*:=\s*([0-9.]+)", style)
     if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
-        errors.append("hud_style.gd: HIT_FLASH_ALPHA_MIN must remain 0.32 (peer-tie coexist)")
-    m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
-    if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
-        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain 0.32 (peer-tie coexist)")
-    for key in ("BLOCK_FLASH_ALPHA", "STUN_FLASH_ALPHA", "KO_FLASH_ALPHA"):
+        errors.append("hud_style.gd: BANNER_PLATE_TINT must remain 0.32 (leave alone)")
+    for key in (
+        "HIT_FLASH_ALPHA_MIN",
+        "FREEZE_FLASH_ALPHA_MIN",
+        "BLOCK_FLASH_ALPHA",
+        "STUN_FLASH_ALPHA",
+        "KO_FLASH_ALPHA",
+    ):
         m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style)
         if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
-            errors.append(f"hud_style.gd: {key} must remain 0.32 (named flashes leave alone)")
+            errors.append(f"hud_style.gd: {key} must remain 0.32 (leave alone)")
+
+    # #130 CTA outline coexistence.
+    for key in ("SETUP_CTA_OUTLINE", "REMATCH_OUTLINE", "PAUSE_CTA_OUTLINE"):
+        m = re.search(rf"{key}\s*:=\s*(\d+)", style)
+        if m is None or int(m.group(1)) < 7:
+            errors.append(f"hud_style.gd: {key} must remain >= 7 (#130 coexist)")
 
     # Stage lighting stays untouched.
     visual = (GODOT / "stages/stage_visual.gd").read_text(encoding="utf-8")
@@ -109,7 +116,7 @@ def main() -> int:
         return 1
     print(
         "check_fight_cam_punch_fov: OK "
-        "(PUNCH_FOV_MAX=2.6 AMOUNT=0.32; STAGE 18/6 + peer-tie α0.32 coexist)"
+        "(BLOCK_PUNCH_FOV=1.0 AMOUNT=0.12; CTA outlines≥7 + peer floors coexist)"
     )
     return 0
 
