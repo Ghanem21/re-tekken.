@@ -51,6 +51,16 @@ const RESULT_TITLE_SIZE := 52
 const RESULT_TITLE_OUTLINE := 11
 const RESULT_SCORE_SIZE := 28
 const RESULT_HINT_SIZE := 18
+## Quiet win-quote nameplate under P1/P2 WINS — kid glanceable on phones.
+const RESULT_NAME_SIZE := 26
+const RESULT_NAME_OUTLINE := 7
+const RESULT_QUOTE_SIZE := 20
+const RESULT_QUOTE_OUTLINE := 6
+const RESULT_NAME_PLATE_MIN := Vector2(0, 88)
+const RESULT_NAME_FG := Color(0.98, 0.98, 0.96, 1.0)
+const RESULT_QUOTE_FG := Color(0.9, 0.95, 0.98, 1.0)
+const RESULT_NAME_PLATE := Color(0.03, 0.06, 0.1, 0.84)
+const RESULT_NAME_PLATE_BORDER := Color(0.95, 0.88, 0.4, 0.45)
 ## Match pause CTA floors (340×88 / 340×80) so rematch/quit feel identical on phones.
 const REMATCH_MIN := Vector2(340, 88)
 const QUIT_MIN := Vector2(340, 80)
@@ -735,6 +745,34 @@ static func apply_results_hint(label: Label) -> void:
 	apply_outlined_label(label, RESULT_HINT_SIZE, STAGE_FG, 5)
 	if label != null:
 		label.text = "Tap REMATCH to fight again"
+
+
+static func apply_results_name(label: Label) -> void:
+	## Winner public name on the quiet results nameplate.
+	apply_outlined_label(label, RESULT_NAME_SIZE, RESULT_NAME_FG, RESULT_NAME_OUTLINE)
+
+
+static func apply_results_quote(label: Label) -> void:
+	## Kid-readable win quote under the name — one glance strip.
+	apply_outlined_label(label, RESULT_QUOTE_SIZE, RESULT_QUOTE_FG, RESULT_QUOTE_OUTLINE)
+
+
+static func apply_results_name_plate(panel: PanelContainer) -> void:
+	## Quiet win-quote plate — readable over scrim, not a card stack.
+	if panel == null:
+		return
+	panel.custom_minimum_size = RESULT_NAME_PLATE_MIN
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = RESULT_NAME_PLATE
+	box.border_color = RESULT_NAME_PLATE_BORDER
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(12)
+	box.content_margin_left = 14
+	box.content_margin_right = 14
+	box.content_margin_top = 10
+	box.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel", box)
 
 
 static func apply_rematch_cta(button: Button) -> void:
