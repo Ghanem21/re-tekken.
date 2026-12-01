@@ -36,6 +36,13 @@ func _wire_button(button: Button, action: StringName) -> void:
 
 
 func _on_stick_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if not event.pressed:
+			_clear_stick()
+			return
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_clear_stick()
+		return
 	if event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouseButton or event is InputEventMouseMotion:
 		var local := stick_area.get_local_mouse_position()
 		var center := stick_area.size * 0.5
@@ -49,3 +56,9 @@ func _on_stick_input(event: InputEvent) -> void:
 		InputAdapter.set_virtual_axis(player_slot, &"horizontal", dir.x)
 		InputAdapter.set_virtual_action(player_slot, &"up", dir.y < -0.45)
 		InputAdapter.set_virtual_action(player_slot, &"down", dir.y > 0.45)
+
+
+func _clear_stick() -> void:
+	InputAdapter.set_virtual_axis(player_slot, &"horizontal", 0.0)
+	InputAdapter.set_virtual_action(player_slot, &"up", false)
+	InputAdapter.set_virtual_action(player_slot, &"down", false)

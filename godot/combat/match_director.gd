@@ -9,8 +9,18 @@ signal round_started(round_index: int)
 signal round_ended(winner_slot: int)
 signal match_ended(winner_slot: int)
 signal tick_advanced(tick: int)
+signal timer_changed(seconds_left: int)
+signal hit_connected(attacker_slot: int, defender_slot: int, damage: float, blocked: bool)
+signal rematch_ready()
 
 enum MatchPhase { IDLE, INTRO, FIGHTING, ROUND_END, MATCH_END }
+
+const ROUND_TIME_SECONDS: int = 99
+const ROUND_END_DELAY_TICKS: int = 90
+const INTRO_DELAY_TICKS: int = 45
+const HITSTOP_TICKS: int = 4
+const P1_SPAWN := Vector3(-2.5, 0.0, 0.0)
+const P2_SPAWN := Vector3(2.5, 0.0, 0.0)
 
 ## Logical tick counter for the active match (resets on match start).
 var tick: int = 0
@@ -23,16 +33,21 @@ var round_index: int = 0
 var rounds_to_win: int = 2
 var p1_wins: int = 0
 var p2_wins: int = 0
+var round_ticks_left: int = ROUND_TIME_SECONDS * FixedTick.FIXED_TICK_HZ
+var _phase_delay: int = 0
+var _hitstop_left: int = 0
+var _pending_round_winner: int = -1
 
 ## Bound fighters (slot 0 = P1, slot 1 = P2). Set by versus / training scenes.
 var fighters: Array = []
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _physics_process(delta: float) -> void:
-	if phase != MatchPhase.FIGHTING:
+	if phase == MatchPhase.IDLE:
 		return
 	_sim_accum += delta
 	while _sim_accum >= FixedTick.FIXED_DELTA:
@@ -47,37 +62,230 @@ func start_match(fighter_nodes: Array) -> void:
 	p2_wins = 0
 	tick = 0
 	_sim_accum = 0.0
-	_start_round()
+	_hitstop_left = 0
+	_wire_opponents()
+	_begin_intro_round()
 
 
-func _start_round() -> void:
-	phase = MatchPhase.FIGHTING
+func rematch() -> void:
+	if fighters.is_empty():
+		return
+	start_match(fighters)
+
+
+func get_seconds_left() -> int:
+	return maxi(0, int(ceil(float(round_ticks_left) / float(FixedTick.FIXED_TICK_HZ))))
+
+
+func _wire_opponents() -> void:
+	if fighters.size() < 2:
+		return
+	var a: FighterController = fighters[0]
+	var b: FighterController = fighters[1]
+	if a != null and b != null:
+		a.opponent = b
+		b.opponent = a
+		a.player_slot = 0
+		b.player_slot = 1
+
+
+func _begin_intro_round() -> void:
+	phase = MatchPhase.INTRO
+	_phase_delay = INTRO_DELAY_TICKS
+	_reset_fighters_for_round()
+	_set_fighters_input(false)
+	round_ticks_left = ROUND_TIME_SECONDS * FixedTick.FIXED_TICK_HZ
+	timer_changed.emit(get_seconds_left())
 	round_started.emit(round_index)
+
+
+func _start_fighting() -> void:
+	phase = MatchPhase.FIGHTING
+	_set_fighters_input(true)
+
+
+func _reset_fighters_for_round() -> void:
+	if fighters.size() < 2:
+		return
+	var p1: FighterController = fighters[0]
+	var p2: FighterController = fighters[1]
+	if p1 != null:
+		p1.reset_for_round(P1_SPAWN, 1.0)
+	if p2 != null:
+		p2.reset_for_round(P2_SPAWN, -1.0)
+
+
+func _set_fighters_input(enabled: bool) -> void:
+	for fighter in fighters:
+		if fighter != null:
+			fighter.input_enabled = enabled
 
 
 func _advance_tick() -> void:
 	tick += 1
-	# Stub: poll InputAdapter, feed FighterControllers, resolve hits later.
-	for fighter in fighters:
-		if fighter != null and fighter.has_method("sim_tick"):
-			fighter.sim_tick(tick)
+
+	match phase:
+		MatchPhase.INTRO:
+			_phase_delay -= 1
+			if _phase_delay <= 0:
+				_start_fighting()
+		MatchPhase.FIGHTING:
+			_tick_fight()
+		MatchPhase.ROUND_END:
+			_phase_delay -= 1
+			_set_fighters_input(false)
+			if _phase_delay <= 0:
+				_after_round_end()
+		MatchPhase.MATCH_END:
+			_set_fighters_input(false)
+		_:
+			pass
+
 	tick_advanced.emit(tick)
 
 
-## Placeholder win check — real damage / KO wiring lands in Phase 2.
-func report_ko(winner_slot: int) -> void:
+func _tick_fight() -> void:
+	if _hitstop_left > 0:
+		_hitstop_left -= 1
+		return
+
+	for fighter in fighters:
+		if fighter != null and fighter.has_method("sim_tick"):
+			fighter.sim_tick(tick)
+
+	_resolve_pushboxes()
+	_resolve_hits()
+
+	for fighter in fighters:
+		if fighter != null and fighter.has_method("finalize_sim_tick"):
+			fighter.finalize_sim_tick()
+
+	_tick_round_timer()
+	_check_ko()
+
+
+func _tick_round_timer() -> void:
+	var prev_sec := get_seconds_left()
+	round_ticks_left = maxi(0, round_ticks_left - 1)
+	var sec := get_seconds_left()
+	if sec != prev_sec:
+		timer_changed.emit(sec)
+	if round_ticks_left <= 0:
+		_resolve_timeout()
+
+
+func _resolve_timeout() -> void:
+	if fighters.size() < 2:
+		return
+	var p1: FighterController = fighters[0]
+	var p2: FighterController = fighters[1]
+	var winner := -1
+	if p1.health > p2.health:
+		winner = 0
+	elif p2.health > p1.health:
+		winner = 1
+	# Draw timeout: no round win awarded; still advance for playability.
+	_end_round(winner)
+
+
+func _check_ko() -> void:
+	if fighters.size() < 2:
+		return
+	var p1: FighterController = fighters[0]
+	var p2: FighterController = fighters[1]
+	var p1_dead := p1 != null and p1.health <= 0.0
+	var p2_dead := p2 != null and p2.health <= 0.0
+	if p1_dead and p2_dead:
+		_end_round(-1)
+	elif p1_dead:
+		_end_round(1)
+	elif p2_dead:
+		_end_round(0)
+
+
+func _end_round(winner_slot: int) -> void:
 	if phase != MatchPhase.FIGHTING:
 		return
 	phase = MatchPhase.ROUND_END
+	_pending_round_winner = winner_slot
+	_phase_delay = ROUND_END_DELAY_TICKS
+	_set_fighters_input(false)
 	if winner_slot == 0:
 		p1_wins += 1
 	elif winner_slot == 1:
 		p2_wins += 1
 	round_ended.emit(winner_slot)
-	if p1_wins >= rounds_to_win or p2_wins >= rounds_to_win:
+
+
+func _after_round_end() -> void:
+	if _pending_round_winner == 0 and p1_wins >= rounds_to_win:
 		phase = MatchPhase.MATCH_END
-		match_ended.emit(winner_slot)
+		match_ended.emit(0)
+		rematch_ready.emit()
+		return
+	if _pending_round_winner == 1 and p2_wins >= rounds_to_win:
+		phase = MatchPhase.MATCH_END
+		match_ended.emit(1)
+		rematch_ready.emit()
+		return
+	# Draw or unfinished match — continue.
+	if p1_wins >= rounds_to_win:
+		phase = MatchPhase.MATCH_END
+		match_ended.emit(0)
+		rematch_ready.emit()
+		return
+	if p2_wins >= rounds_to_win:
+		phase = MatchPhase.MATCH_END
+		match_ended.emit(1)
+		rematch_ready.emit()
+		return
+	round_index += 1
+	_begin_intro_round()
+
+
+func _resolve_pushboxes() -> void:
+	if fighters.size() < 2:
+		return
+	var a: FighterController = fighters[0]
+	var b: FighterController = fighters[1]
+	if a == null or b == null:
+		return
+	var box_a := a.get_pushbox_aabb()
+	var box_b := b.get_pushbox_aabb()
+	var depth := CombatBoxes.overlap_depth_x(box_a, box_b)
+	if depth <= 0.0:
+		return
+	var split := depth * 0.5 + 0.01
+	if a.global_position.x <= b.global_position.x:
+		a.global_position.x -= split
+		b.global_position.x += split
 	else:
-		round_index += 1
-		# Real flow would play round-end VO then call _start_round().
-		_start_round()
+		a.global_position.x += split
+		b.global_position.x -= split
+
+
+func _resolve_hits() -> void:
+	if fighters.size() < 2:
+		return
+	_try_hit(fighters[0], fighters[1], 0, 1)
+	_try_hit(fighters[1], fighters[0], 1, 0)
+
+
+func _try_hit(attacker: FighterController, defender: FighterController, atk_slot: int, def_slot: int) -> void:
+	if attacker == null or defender == null:
+		return
+	if not defender.can_be_hit():
+		return
+	var hitbox := attacker.get_active_hitbox_aabb()
+	if hitbox.size == Vector3.ZERO:
+		return
+	var hurt := defender.get_hurtbox_aabb()
+	if not CombatBoxes.overlaps(hitbox, hurt):
+		return
+	var move: MoveDef = attacker.current_move
+	if move == null:
+		return
+	attacker.mark_move_hit()
+	var result: Dictionary = defender.apply_hit(move, attacker.facing)
+	_hitstop_left = HITSTOP_TICKS
+	hit_connected.emit(atk_slot, def_slot, float(result.get("damage", 0.0)), bool(result.get("blocked", false)))

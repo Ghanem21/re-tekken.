@@ -1,7 +1,12 @@
-[gd_resource type="Resource" script_class="CharacterDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://combat/character_def.gd" id="1_cd"]
-[ext_resource type="Resource" path="res://characters/c02_rush_fox/moves/lp_stub.tres" id="2_lp"]
+[ext_resource type="Resource" path="res://characters/c02_rush_fox/moves/lp.tres" id="2_lp"]
+[ext_resource type="Resource" path="res://characters/c02_rush_fox/moves/rp.tres" id="3_rp"]
+[ext_resource type="Resource" path="res://characters/c02_rush_fox/moves/lk.tres" id="4_lk"]
+[ext_resource type="Resource" path="res://characters/c02_rush_fox/moves/rk.tres" id="5_rk"]
+[ext_resource type="Resource" path="res://characters/c02_rush_fox/moves/launcher.tres" id="6_ln"]
+[ext_resource type="Resource" path="res://characters/c02_rush_fox/moves/special.tres" id="7_sp"]
 
 [resource]
 script = ExtResource("1_cd")
@@ -10,9 +15,13 @@ public_name = "Nix Marrow"
 codename = "Rush-Fox"
 archetype = "Rushdown / poke"
 hero_color_family = "Copper + ink"
+placeholder_color = Color(0.55, 0.28, 0.16, 1)
 visual_mandate_notes = "VISUAL MANDATE (new/child-gen): Capsule/PrimitiveMesh is temporary graybox only. Ship phone-readable silhouette, 2–3 color blocks, material contrast, select idle + portrait, and fight-camera triad readability before public builds. See docs/re-tekken-roster-bible.md §2. Silhouette brief: Lean forward-lean idle, slim limbs, copper hair streak as motion arrow."
 max_health = 1000.0
-walk_speed = 3.5
-dash_speed = 8.0
-jump_velocity = 7.0
-moves = Array[MoveDef]([ExtResource("2_lp")])
+walk_speed = 4.1
+dash_speed = 9.2
+jump_velocity = 7.2
+hurtbox_center = Vector3(0, 0.88, 0)
+hurtbox_half_extents = Vector3(0.3, 0.88, 0.26)
+pushbox_half_extents = Vector3(0.36, 0.88, 0.26)
+moves = Array[MoveDef]([ExtResource("2_lp"), ExtResource("3_rp"), ExtResource("4_lk"), ExtResource("5_rk"), ExtResource("6_ln"), ExtResource("7_sp")])

@@ -8,7 +8,7 @@ config_version=5
 
 config/name="Re-Tekken"
 config/description="Original 3D arena fighter for iOS and Android. Genre feel only — original IP."
-config/version="0.1.0-scaffold"
+config/version="0.2.0-combat-loop"
 run/main_scene="res://app/boot.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.svg"

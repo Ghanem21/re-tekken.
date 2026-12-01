@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"launcher"
+display_name = "Pier Launcher"
+startup = 9
+active = 3
+recovery = 22
+damage = 90.0
+chip_damage = 10.0
+hitstun = 20
+blockstun = 14
+knockback = 1.5
+launch_force = 8.5
+hit_height = 1
+is_launcher = true
+juggle_ok = true
+hitbox_center = Vector3(0.7, 1.05, 0)
+hitbox_half_extents = Vector3(0.36, 0.45, 0.28)
