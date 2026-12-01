@@ -1,8 +1,8 @@
-## Local versus — graybox stage shell, fixed-tick combat, virtual pad.
+## Local versus / training — graybox stage shell, fixed-tick combat, virtual pad.
 ##
 ## CharacterDefs + StageDef come from MatchSetup (select screen). Scene defaults
 ## remain C01/C02 + Saltglass Pier only as editor fallback when MatchSetup is empty.
-## Optional SimpleCpuController drives P2 through InputAdapter when enabled.
+## Versus: optional SimpleCpuController. Training: TrainingDummyController recipes.
 ## CombatJuice adds phone-readable hit sparks + camera punch (presentation only).
 extends Node3D
 
@@ -12,6 +12,7 @@ extends Node3D
 @onready var camera: Camera3D = $Camera3D
 @onready var hud = $UI/MatchHUD
 @onready var cpu: SimpleCpuController = $SimpleCpu
+@onready var dummy: TrainingDummyController = $TrainingDummy
 @onready var juice: CombatJuice = $CombatJuice
 @onready var spark_pool: HitSparkPool = $HitSparkPool
 
@@ -27,9 +28,7 @@ func _ready() -> void:
 		hud.bind_fighters(p1, p2)
 	if hud != null and hud.has_method("set_stage_name") and stage_def != null:
 		hud.set_stage_name(stage_def.public_name)
-	_configure_cpu(MatchSetup.p2_is_cpu)
-	if hud != null and hud.has_method("bind_cpu_toggle"):
-		hud.bind_cpu_toggle(MatchSetup.p2_is_cpu, Callable(self, "set_cpu_enabled"))
+	_apply_control_mode()
 	_wire_juice()
 	MatchDirector.start_match([p1, p2])
 
@@ -42,14 +41,51 @@ func _wire_juice() -> void:
 
 
 func set_cpu_enabled(is_enabled: bool) -> void:
+	## Versus HUD CPU toggle.
+	if MatchSetup.is_training():
+		return
 	MatchSetup.p2_is_cpu = is_enabled
 	_configure_cpu(is_enabled)
+	_configure_dummy(false)
+
+
+func cycle_dummy_mode() -> void:
+	## Training HUD cycles stand / block / crouch-block / jump / simple CPU.
+	if not MatchSetup.is_training():
+		return
+	MatchSetup.cycle_dummy_mode()
+	_apply_control_mode()
+	if hud != null and hud.has_method("set_dummy_label"):
+		hud.set_dummy_label(TrainingDummy.label_for(MatchSetup.dummy_mode))
+
+
+func _apply_control_mode() -> void:
+	if MatchSetup.is_training():
+		var use_cpu := TrainingDummy.is_cpu_mode(MatchSetup.dummy_mode)
+		_configure_cpu(use_cpu)
+		_configure_dummy(not use_cpu)
+		if hud != null and hud.has_method("bind_training_dummy"):
+			hud.bind_training_dummy(
+				TrainingDummy.label_for(MatchSetup.dummy_mode),
+				Callable(self, "cycle_dummy_mode")
+			)
+	else:
+		_configure_dummy(false)
+		_configure_cpu(MatchSetup.p2_is_cpu)
+		if hud != null and hud.has_method("bind_cpu_toggle"):
+			hud.bind_cpu_toggle(MatchSetup.p2_is_cpu, Callable(self, "set_cpu_enabled"))
 
 
 func _configure_cpu(is_enabled: bool) -> void:
 	if cpu == null:
 		return
 	cpu.configure(1, p2, p1, is_enabled)
+
+
+func _configure_dummy(is_enabled: bool) -> void:
+	if dummy == null:
+		return
+	dummy.configure(1, is_enabled, MatchSetup.dummy_mode)
 
 
 func _exit_tree() -> void:

@@ -18,17 +18,19 @@ Exact minor version may be tightened after the first Android/iOS export smoke.
 
 1. Install [Godot 4.3 or newer](https://godotengine.org/download) (standard build is enough for this scaffold).
 2. **Import** → select `godot/project.godot` (or open the `godot/` folder).
-3. Press **F5** / Play. Boot opens **character select** (`ui/menus/character_select.tscn`) with all **25** roster entries (bible public names + color-block portrait stubs) and **arena pick** (**Saltglass Pier** / **Quarry Lamp Bowl**). Pick P1 then P2, choose a stage, tap **FIGHT** to load **local versus** with those `CharacterDef`s + stage look, fixed-tick combat (health, timer, KO, rematch), and a phone-oriented virtual pad (left stick + 4 buttons + block). **P2 defaults to a simple CPU** (approach / block / poke / occasional special via `InputAdapter`); toggle on select or the versus HUD.
-4. Keyboard (P1): **WASD** move, **U/I/J/K** = LP/RP/LK/RK, **O** block, **L** dash. **Down+U** = special stub, **Down+K** = launcher. Arrow keys + numpad for P2 when CPU is off (see Input Map in Project Settings). After a match, **R** / **Enter** rematches. Touch uses the same action stream via `InputAdapter` with mobile leniency / simplified specials — see [`docs/control-schemes.md`](docs/control-schemes.md).
+3. Press **F5** / Play. Boot opens the **main menu** (`ui/menus/main_menu.tscn`) with **VERSUS** and **TRAINING**. Both paths open **character select** (25 roster entries + arena pick). Versus uses **FIGHT** (P2 defaults to simple CPU). Training uses **PRACTICE** with dummy options (Stand / Stand Block / Crouch Block / Jump / Simple CPU), infinite timer, and KO soft-reset.
+4. Keyboard (P1): **WASD** move, **U/I/J/K** = LP/RP/LK/RK, **O** block, **L** dash. **Down+U** = special stub, **Down+K** = launcher. Arrow keys + numpad for P2 when CPU/dummy is off (see Input Map in Project Settings). After a versus match, **R** / **Enter** rematches. Esc/cancel on select returns to the main menu. Touch uses the same action stream via `InputAdapter` with mobile leniency / simplified specials — see [`docs/control-schemes.md`](docs/control-schemes.md).
 5. Headless / CI smoke:
    - `python3 scripts/check_mobile_controls.py`
    - `python3 scripts/check_simple_cpu.py`
+   - `python3 scripts/check_training_mode.py`
    - `python3 scripts/check_roster_move_kits.py`
    - `python3 scripts/check_character_select_roster.py`
    - `python3 scripts/check_stages.py`
    - `python3 scripts/check_hit_vfx.py`
    - `godot --headless --path godot -s res://ai/tests/simple_cpu_smoke.gd`
    - `godot --headless --path godot -s res://vfx/tests/hit_vfx_smoke.gd`
+   - `godot --headless --path godot -s res://tools/validate_training.gd`
    - `godot --headless --path godot -s res://input/tests/input_mobile_smoke.gd`
    - `godot --headless --path godot -s res://combat/tests/combat_smoke.gd`
    - `godot --headless --path godot -s res://combat/tests/combat_loop_sim.gd`

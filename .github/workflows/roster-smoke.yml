@@ -27,5 +27,7 @@ jobs:
         run: python3 scripts/check_simple_cpu.py
       - name: Verify hit VFX / camera juice wiring
         run: python3 scripts/check_hit_vfx.py
+      - name: Verify training mode + dummy options
+        run: python3 scripts/check_training_mode.py
       - name: Verify Godot project file
-        run: test -f godot/project.godot && grep -q 'config/name="Re-Tekken"' godot/project.godot && grep -q 'MatchSetup=' godot/project.godot
+        run: test -f godot/project.godot && grep -q 'config/name="Re-Tekken"' godot/project.godot && grep -q 'MatchSetup=' godot/project.godot && grep -q 'main_menu.tscn' godot/app/boot.gd
