@@ -13,5 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify C01–C25 CharacterDef stubs
         run: bash scripts/check_roster_folders.sh
+      - name: Verify character select roster + visuals
+        run: python3 scripts/check_character_select_roster.py
       - name: Verify Godot project file
-        run: test -f godot/project.godot && grep -q 'config/name="Re-Tekken"' godot/project.godot
+        run: test -f godot/project.godot && grep -q 'config/name="Re-Tekken"' godot/project.godot && grep -q 'MatchSetup=' godot/project.godot

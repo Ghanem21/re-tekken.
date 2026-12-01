@@ -18,11 +18,13 @@ Exact minor version may be tightened after the first Android/iOS export smoke.
 
 1. Install [Godot 4.3 or newer](https://godotengine.org/download) (standard build is enough for this scaffold).
 2. **Import** → select `godot/project.godot` (or open the `godot/` folder).
-3. Press **F5** / Play. Boot loads the graybox **local versus** scene (`stages/local_versus.tscn`) with a playable **C01 vs C02** fixed-tick match (health, timer, KO, rematch) and an on-screen virtual pad stub.
+3. Press **F5** / Play. Boot opens **character select** (`ui/menus/character_select.tscn`) with all **25** roster entries (bible public names + color-block portrait stubs). Pick P1 then P2, tap **FIGHT** to load graybox **local versus** with those `CharacterDef`s, fixed-tick combat (health, timer, KO, rematch), and the virtual pad stub.
 4. Keyboard (P1): **WASD** move, **U/I/J/K** = LP/RP/LK/RK, **O** block, **L** dash. **Down+U** = special stub, **Down+K** = launcher. Arrow keys + numpad for P2 (see Input Map in Project Settings). After a match, **R** / **Enter** rematches.
-5. Headless combat smoke:
+5. Headless smoke:
    - `godot --headless --path godot -s res://combat/tests/combat_smoke.gd`
    - `godot --headless --path godot -s res://combat/tests/combat_loop_sim.gd`
+   - `godot --headless --path godot -s res://tools/validate_select_visuals.gd`
+   - `python3 scripts/check_character_select_roster.py`
 
 ## Repo layout
 
@@ -33,7 +35,7 @@ godot/         Godot 4 project (combat, input, characters c01–c25, stages, UI)
 scripts/       CI / helper scripts
 ```
 
-Character content lives under `godot/characters/cXX_*` with `CharacterDef` resources; meshes/textures under `godot/assets/characters/`. Capsule placeholders are temporary — art must meet the roster **visual mandate** (silhouette, color blocks, select-screen presence).
+Character content lives under `godot/characters/cXX_*` with `CharacterDef` resources; meshes/textures under `godot/assets/characters/`. Placeholders use **silhouette + hero color materials** (not muddy gray capsules) and select portrait stubs — still temporary vs final meshes, but must stay phone-readable per the roster **visual mandate**.
 
 ## Android export (notes)
 

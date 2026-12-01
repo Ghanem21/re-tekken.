@@ -48,43 +48,40 @@ var _prev_buttons: Dictionary = {}
 var _jump_started: bool = false
 var _active_boost_applied: bool = false
 
-## Visual root — capsule placeholder until art lands.
-@onready var visual: MeshInstance3D = $Visual
+## Visual root — color-block silhouette placeholder until authored meshes land.
+@onready var visual_root: Node3D = $Visual
 @onready var collision: CollisionShape3D = $CollisionShape3D
 
 
 func _ready() -> void:
 	spawn_position = global_position
+	apply_character_def(character_def)
+
+
+## Used by versus after MatchSetup selection (and by _ready for scene defaults).
+func apply_character_def(def: CharacterDef) -> void:
+	character_def = def
 	if character_def != null:
 		health = character_def.max_health
-	_ensure_placeholder_mesh()
-	_apply_placeholder_material()
+	_apply_collision_shape()
+	if visual_root != null:
+		SilhouetteVisual.build(visual_root, character_def)
 	health_changed.emit(health, get_max_health())
 
 
-func _ensure_placeholder_mesh() -> void:
-	# Temporary graybox. Replace with authored mesh/rig per roster visual mandate.
-	if visual.mesh == null:
-		var capsule := CapsuleMesh.new()
-		capsule.radius = 0.35
-		capsule.height = 1.8
-		visual.mesh = capsule
-	if collision.shape == null:
-		var shape := CapsuleShape3D.new()
-		shape.radius = 0.35
-		shape.height = 1.8
-		collision.shape = shape
-
-
-func _apply_placeholder_material() -> void:
-	if visual == null:
+func _apply_collision_shape() -> void:
+	if collision == null:
 		return
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.5, 0.5, 0.55)
+	var shape := CapsuleShape3D.new()
+	var h := 1.8
+	var r := 0.35
 	if character_def != null:
-		mat.albedo_color = character_def.placeholder_color
-	mat.roughness = 0.65
-	visual.material_override = mat
+		h = maxf(character_def.body_height, 1.2)
+		r = maxf(character_def.body_radius, 0.22) * maxf(character_def.bulk, 0.75)
+	shape.height = h
+	shape.radius = r
+	collision.shape = shape
+	collision.position = Vector3(0, h * 0.5, 0)
 
 
 func get_max_health() -> float:
@@ -157,9 +154,9 @@ func _face_opponent_if_free() -> void:
 
 
 func _update_visual_facing() -> void:
-	if visual == null:
+	if visual_root == null:
 		return
-	visual.scale.x = 1.0 if facing >= 0.0 else -1.0
+	visual_root.scale.x = 1.0 if facing >= 0.0 else -1.0
 
 
 func _set_state(next: FighterState) -> void:
