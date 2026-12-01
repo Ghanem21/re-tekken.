@@ -42,6 +42,7 @@ const BANNER_PLATE_MIN := Vector2(760, 132)
 const BUTTON_SIZE := 20
 ## Generic match-button rim — catch up to edge-tint peers (not a soft wash).
 const BUTTON_BORDER := Color(1.0, 1.0, 1.0, 0.55)
+const BUTTON_BORDER_WIDTH := 3
 ## Life-bar floors — thicker chrome so kids can track HP on phones.
 const BAR_HEIGHT := 44
 const BAR_BORDER_WIDTH := 4
@@ -1370,7 +1371,7 @@ static func apply_button(button: Button) -> void:
 	normal.set_corner_radius_all(8)
 	normal.set_content_margin_all(8)
 	normal.border_color = BUTTON_BORDER
-	normal.set_border_width_all(2)
+	normal.set_border_width_all(BUTTON_BORDER_WIDTH)
 	button.add_theme_stylebox_override("normal", normal)
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = Color(0.16, 0.2, 0.26, 0.92)
