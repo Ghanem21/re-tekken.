@@ -1,6 +1,7 @@
 ## One roster cell on the select grid — large touch target, bible public name.
 ##
 ## Forwards hover/focus to the portrait so idle vs focus motion stays readable.
+## Size / focus chrome floors live on HudStyle (phone glance, no clutter).
 extends Button
 
 signal fighter_pressed(def: CharacterDef)
@@ -11,9 +12,8 @@ var _portrait: CharacterPortraitStub
 
 func setup(def: CharacterDef) -> void:
 	character_def = def
-	# Phone-thumb friendly: bigger than prior 112×132 stub cells.
-	custom_minimum_size = Vector2(124, 148)
-	focus_mode = Control.FOCUS_ALL
+	# Phone-thumb friendly grid tile — HudStyle.SELECT_CELL_MIN floor.
+	HudStyle.apply_select_cell(self)
 	flat = true
 	tooltip_text = "%s — %s" % [def.public_name, def.codename]
 	_ensure_portrait()

@@ -48,6 +48,7 @@ func _ready() -> void:
 	_build_grid()
 	_build_stage_row()
 	_build_dummy_row()
+	_apply_select_readability()
 	fight_button.pressed.connect(_on_fight_pressed)
 	fight_button.disabled = true
 	if cpu_toggle != null:
@@ -68,6 +69,19 @@ func _ready() -> void:
 			"Character select expected %d stages, got %d"
 			% [StageCatalog.expected_count(), _stages.size()]
 		)
+
+
+func _apply_select_readability() -> void:
+	## HudStyle floors: larger side names/portraits + grid spacing, no extra widgets.
+	if grid != null:
+		grid.add_theme_constant_override("h_separation", HudStyle.SELECT_GRID_SEP)
+		grid.add_theme_constant_override("v_separation", HudStyle.SELECT_GRID_SEP)
+	HudStyle.apply_select_side_name(p1_name)
+	HudStyle.apply_select_side_name(p2_name)
+	if p1_portrait != null:
+		p1_portrait.custom_minimum_size = HudStyle.SELECT_SIDE_MIN
+	if p2_portrait != null:
+		p2_portrait.custom_minimum_size = HudStyle.SELECT_SIDE_MIN
 
 
 func _apply_mode_chrome() -> void:

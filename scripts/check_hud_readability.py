@@ -55,6 +55,8 @@ def main() -> int:
             r"TIMER_SIZE",
             r"NAME_SIZE",
             r"outline_size",
+            r"SELECT_CELL_MIN",
+            r"apply_select_cell",
         ],
     )
     hud_style = (GODOT / "ui" / "hud" / "hud_style.gd").read_text(encoding="utf-8")

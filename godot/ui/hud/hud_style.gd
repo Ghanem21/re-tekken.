@@ -60,6 +60,16 @@ const REMATCH_FILL := Color(0.92, 0.74, 0.22, 0.96)
 const REMATCH_TEXT := Color(0.08, 0.09, 0.1, 1.0)
 const QUIT_FILL := Color(0.12, 0.16, 0.22, 0.94)
 const QUIT_BORDER := Color(0.85, 0.9, 0.96, 0.45)
+## Character-select grid floors — larger tiles/labels, clearer focus, no clutter.
+const SELECT_CELL_MIN := Vector2(140, 168)
+const SELECT_SIDE_MIN := Vector2(228, 288)
+const SELECT_NAME_MIN := 14
+const SELECT_NAME_MAX := 22
+const SELECT_SIDE_NAME_SIZE := 24
+const SELECT_SIDE_NAME_OUTLINE := 6
+const SELECT_FOCUS_BORDER := 3
+const SELECT_GRID_SEP := 10
+const SELECT_FOCUS_HALO := 2.5
 
 
 static func apply_outlined_label(label: Label, size: int, fg: Color = LABEL_FG, outline: int = 6) -> void:
@@ -151,6 +161,30 @@ static func apply_combo_hint(label: Label) -> void:
 
 static func apply_combo_hint_sub(label: Label) -> void:
 	apply_outlined_label(label, COMBO_HINT_SUB_SIZE, COMBO_HINT_SUB_FG, COMBO_HINT_SUB_OUTLINE)
+
+
+static func apply_select_side_name(label: Label) -> void:
+	apply_outlined_label(label, SELECT_SIDE_NAME_SIZE, LABEL_FG, SELECT_SIDE_NAME_OUTLINE)
+
+
+static func apply_select_cell(button: Button) -> void:
+	## Quiet cell chrome: thumb-sized hit target + bright focus ring only.
+	if button == null:
+		return
+	button.custom_minimum_size = SELECT_CELL_MIN
+	button.focus_mode = Control.FOCUS_ALL
+	var empty := StyleBoxEmpty.new()
+	button.add_theme_stylebox_override("normal", empty)
+	button.add_theme_stylebox_override("hover", empty)
+	button.add_theme_stylebox_override("pressed", empty)
+	button.add_theme_stylebox_override("disabled", empty)
+	var focus := StyleBoxFlat.new()
+	focus.bg_color = Color(0, 0, 0, 0)
+	focus.border_color = Color(1.0, 0.96, 0.72, 0.98)
+	focus.set_border_width_all(SELECT_FOCUS_BORDER)
+	focus.set_corner_radius_all(6)
+	focus.set_content_margin_all(2)
+	button.add_theme_stylebox_override("focus", focus)
 
 
 static func apply_health_bar(bar: ProgressBar, fill_color: Color) -> void:
