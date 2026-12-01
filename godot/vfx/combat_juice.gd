@@ -715,7 +715,7 @@ func _trigger_flash(
 		counter_a = minf(counter_a, HudStyle.HIT_FLASH_ALPHA_MAX)
 		var tint := HudStyle.COUNTER_FG
 		c = Color(tint.r, tint.g, tint.b, counter_a)
-		_flash_decay = 0.18
+		_flash_decay = HudStyle.COUNTER_FLASH_DECAY
 	elif is_launcher:
 		var launch_a := minf(HudStyle.LAUNCH_FLASH_ALPHA, HudStyle.LAUNCH_FLASH_ALPHA_MAX)
 		launch_a = minf(launch_a, HudStyle.HIT_FLASH_ALPHA_MAX)
@@ -736,6 +736,9 @@ func _trigger_flash(
 	if blocked and is_perfect:
 		## Deepened just-guard flash hold — phone glance beyond base hitstop.
 		_freeze_hold = HudStyle.PERFECT_FLASH_HOLD
+	elif is_counter and not blocked:
+		## Deepened counter-hit flash hold — phone glance for lime COUNTER cue.
+		_freeze_hold = HudStyle.COUNTER_FLASH_HOLD
 	elif is_launcher and not blocked:
 		## Deepened launch flash hold — phone glance for lift cue.
 		_freeze_hold = HudStyle.LAUNCH_FLASH_HOLD

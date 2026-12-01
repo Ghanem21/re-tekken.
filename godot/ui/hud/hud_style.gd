@@ -264,13 +264,16 @@ const THROW_BREAK_FLASH_ALPHA := 0.32
 const THROW_BREAK_FLASH_ALPHA_MAX := 0.34
 const THROW_BREAK_FLASH_HOLD := 0.2
 const THROW_BREAK_FLASH_DECAY := 0.18
-## Counter-hit flash floors — soft lime cue α ≤ ~0.34, distinct from HIT/BLOCK, no wash.
-const COUNTER_LABEL_SIZE := 28
-const COUNTER_LABEL_OUTLINE := 7
-const COUNTER_FG := Color(0.62, 1.0, 0.48, 1.0)
-const COUNTER_PLATE := Color(0.04, 0.12, 0.05, 0.82)
-const COUNTER_FLASH_ALPHA := 0.3
+## Counter-hit flash floors — deepened lime cue α ≤ ~0.34, distinct from HIT/BLOCK, no wash.
+const COUNTER_LABEL_SIZE := 30
+const COUNTER_LABEL_OUTLINE := 8
+const COUNTER_FG := Color(0.68, 1.0, 0.52, 1.0)
+const COUNTER_PLATE := Color(0.04, 0.12, 0.05, 0.86)
+const COUNTER_PLATE_MIN := Vector2(224, 48)
+const COUNTER_FLASH_ALPHA := 0.32
 const COUNTER_FLASH_ALPHA_MAX := 0.34
+const COUNTER_FLASH_HOLD := 0.2
+const COUNTER_FLASH_DECAY := 0.18
 ## Launcher / launch flash floors — deepened violet cue α ≤ ~0.34, distinct from AIR/HIT, no wash.
 const LAUNCH_LABEL_SIZE := 30
 const LAUNCH_LABEL_OUTLINE := 8
@@ -783,15 +786,17 @@ static func apply_throw_break_label(label: Label) -> void:
 
 
 static func apply_counter_plate(plate: ColorRect) -> void:
-	## Soft COUNTER plate — glanceable on phones, no glow spam.
+	## Deepened COUNTER plate — kid-readable lime cue, no glow spam.
 	if plate == null:
 		return
+	plate.custom_minimum_size = COUNTER_PLATE_MIN
 	plate.color = COUNTER_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
 
 
 static func apply_counter_label(label: Label) -> void:
+	## Deepened outlined lime COUNTER — phone glance beyond first-pass floors.
 	if label == null:
 		return
 	apply_outlined_label(label, COUNTER_LABEL_SIZE, COUNTER_FG, COUNTER_LABEL_OUTLINE)
