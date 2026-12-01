@@ -329,17 +329,18 @@ const WAKE_FLASH_ALPHA := 0.32
 const WAKE_FLASH_ALPHA_MAX := 0.34
 const WAKE_FLASH_HOLD := 0.2
 const WAKE_FLASH_DECAY := 0.18
-## Sidestep / dash trail floors — soft mint cue α ≤ ~0.34, distinct from AIR/WAKE, no wash.
-const SIDE_LABEL_SIZE := 28
-const SIDE_LABEL_OUTLINE := 7
+## Sidestep / dash trail floors — deepened mint cue α ≤ ~0.34, distinct from AIR/WAKE, no wash.
+const SIDE_LABEL_SIZE := 30
+const SIDE_LABEL_OUTLINE := 8
 const SIDE_FG := Color(0.55, 0.95, 0.78, 1.0)
-const SIDE_PLATE := Color(0.03, 0.1, 0.08, 0.82)
-const SIDE_FLASH_ALPHA := 0.24
+const SIDE_PLATE := Color(0.03, 0.1, 0.08, 0.86)
+const SIDE_PLATE_MIN := Vector2(224, 48)
+const SIDE_FLASH_ALPHA := 0.32
 const SIDE_FLASH_ALPHA_MAX := 0.34
-const SIDE_TRAIL_ALPHA := 0.28
+const SIDE_TRAIL_ALPHA := 0.32
 const SIDE_TRAIL_ALPHA_MAX := 0.34
-const SIDE_FLASH_HOLD := 0.14
-const SIDE_FLASH_DECAY := 0.16
+const SIDE_FLASH_HOLD := 0.2
+const SIDE_FLASH_DECAY := 0.18
 const SIDE_TRAIL_HOLD := 0.22
 ## Crouch / duck floors — soft steel cue α ≤ ~0.34, distinct from SIDE/BLOCK, no wash.
 const CROUCH_LABEL_SIZE := 28
@@ -894,9 +895,10 @@ static func apply_wake_label(label: Label) -> void:
 
 
 static func apply_side_plate(plate: ColorRect) -> void:
-	## Soft SIDE plate — dash / lateral-dodge cue for kids on phone, no glow spam.
+	## Deepened SIDE plate — dash / lateral-dodge cue for kids on phone, no glow spam.
 	if plate == null:
 		return
+	plate.custom_minimum_size = SIDE_PLATE_MIN
 	plate.color = SIDE_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
