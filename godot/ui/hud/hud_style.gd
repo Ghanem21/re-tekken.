@@ -37,7 +37,7 @@ const BANNER_SIZE := 64
 const BANNER_OUTLINE := 14
 const BANNER_SCALE_PUNCH := 1.42
 const BANNER_PLATE_MIN := Vector2(760, 132)
-const BUTTON_SIZE := 18
+const BUTTON_SIZE := 20
 ## Life-bar floors — thicker chrome so kids can track HP on phones.
 const BAR_HEIGHT := 44
 const BAR_BORDER_WIDTH := 3
