@@ -730,6 +730,8 @@ func _trigger_flash(
 		)
 		# Keep literal soft ceiling for check_hit_vfx: lerpf(0.2, 0.34, …)
 		hit_a = minf(hit_a, lerpf(0.2, 0.34, clampf(strength, 0.0, 1.0)))
+		## Soft STUN peer cap — FREEZE_* floors stay unchanged.
+		hit_a = minf(hit_a, HudStyle.STUN_FLASH_ALPHA)
 		c = Color(1.0, 0.72, 0.28, hit_a)
 		_flash_decay = 0.2
 	_freeze_alpha = c.a

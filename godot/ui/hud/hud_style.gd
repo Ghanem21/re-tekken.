@@ -222,16 +222,18 @@ const MOVE_LIST_TITLE_FG := Color(0.98, 0.92, 0.55, 1.0)
 const MOVE_LIST_ROW_FG := Color(0.94, 0.97, 0.99, 1.0)
 const MOVE_LIST_PLATE := Color(0.03, 0.06, 0.1, 0.86)
 const MOVE_LIST_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.48)
-## Block / stun HUD cue floors — deepened ice BLOCK beside STUN amber, no glow spam.
-const STUN_LABEL_SIZE := 28
-const STUN_LABEL_OUTLINE := 7
+## Block / stun HUD cue floors — deepened ice BLOCK + amber STUN peers, no glow spam.
+const STUN_LABEL_SIZE := 30
+const STUN_LABEL_OUTLINE := 8
 const BLOCK_LABEL_SIZE := 30
 const BLOCK_LABEL_OUTLINE := 8
 const STUN_FG := Color(1.0, 0.82, 0.35, 1.0)
 const BLOCK_FG := Color(0.7, 0.92, 1.0, 1.0)
-const STUN_PLATE := Color(0.12, 0.06, 0.02, 0.82)
+const STUN_PLATE := Color(0.12, 0.06, 0.02, 0.86)
 const BLOCK_PLATE := Color(0.04, 0.12, 0.18, 0.86)
+const STUN_PLATE_MIN := Vector2(224, 48)
 const BLOCK_PLATE_MIN := Vector2(224, 48)
+const STUN_FLASH_ALPHA := 0.32
 const BLOCK_FLASH_ALPHA := 0.32
 const HIT_FLASH_ALPHA_MAX := 0.34
 ## Perfect / just-guard floors — deepened ice-white cue α ≤ ~0.34, distinct from BLOCK, no wash.
@@ -744,13 +746,14 @@ static func apply_select_name_plate(plate: ColorRect) -> void:
 
 
 static func apply_stun_plate(plate: ColorRect, blocked: bool) -> void:
-	## Deepened BLOCK plate when guarding; STUN amber wash stays first-pass.
+	## Deepened BLOCK ice / STUN amber plates — peer floors for phone glance.
 	if plate == null:
 		return
 	if blocked:
 		plate.custom_minimum_size = BLOCK_PLATE_MIN
 		plate.color = BLOCK_PLATE
 	else:
+		plate.custom_minimum_size = STUN_PLATE_MIN
 		plate.color = STUN_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
