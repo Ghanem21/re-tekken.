@@ -74,6 +74,30 @@ def main() -> int:
             errors.append(f"StageCatalog missing {folder}")
     if '_build_rail' not in visual or '"rail"' not in visual:
         errors.append("StageVisual missing rail backdrop recipe")
+    for needle in (
+        "_apply_atmosphere",
+        "ATMOSPHERE_NAME",
+        "MIN_KEY_ENERGY",
+        "MIN_FILL_ENERGY",
+        "MIN_RIM_ENERGY",
+        "MIN_AMBIENT_ENERGY",
+        "BG_COLOR",
+        "AMBIENT_SOURCE_COLOR",
+    ):
+        if needle not in visual:
+            errors.append(f"StageVisual missing phone atmosphere wiring: {needle}")
+    m = re.search(r"MIN_KEY_ENERGY\s*:=\s*([0-9.]+)", visual)
+    if m is None or float(m.group(1)) < 1.1:
+        errors.append("StageVisual: MIN_KEY_ENERGY must be >= 1.1")
+    m = re.search(r"MIN_FILL_ENERGY\s*:=\s*([0-9.]+)", visual)
+    if m is None or float(m.group(1)) < 0.4:
+        errors.append("StageVisual: MIN_FILL_ENERGY must be >= 0.4")
+    m = re.search(r"MIN_RIM_ENERGY\s*:=\s*([0-9.]+)", visual)
+    if m is None or float(m.group(1)) < 0.55:
+        errors.append("StageVisual: MIN_RIM_ENERGY must be >= 0.55")
+    m = re.search(r"MIN_AMBIENT_ENERGY\s*:=\s*([0-9.]+)", visual)
+    if m is None or float(m.group(1)) < 0.25:
+        errors.append("StageVisual: MIN_AMBIENT_ENERGY must be >= 0.25")
 
     select = (GODOT / "ui/menus/character_select.gd").read_text(encoding="utf-8")
     if "StageCatalog" not in select or "_build_stage_row" not in select:
@@ -93,6 +117,7 @@ def main() -> int:
         errors.append("MatchSetup missing stage field")
 
     floors: dict[str, tuple[float, float, float]] = {}
+    skies: dict[str, tuple[float, float, float]] = {}
     kinds: set[str] = set()
     names: set[str] = set()
     blobs: list[str] = [catalog]
@@ -119,6 +144,27 @@ def main() -> int:
             errors.append(f"{folder}: missing floor_color")
         else:
             floors[folder] = rgb
+        sky = color_rgb(field(text, "sky_color"))
+        if sky is None:
+            errors.append(f"{folder}: missing sky_color for atmosphere")
+        else:
+            skies[folder] = sky
+        for energy_key, floor in (
+            ("key_energy", 1.1),
+            ("fill_energy", 0.45),
+            ("rim_energy", 0.55),
+        ):
+            raw = field(text, energy_key)
+            if raw is None:
+                errors.append(f"{folder}: missing {energy_key}")
+                continue
+            try:
+                val = float(raw)
+            except ValueError:
+                errors.append(f"{folder}: bad {energy_key} {raw!r}")
+                continue
+            if val < floor:
+                errors.append(f"{folder}: {energy_key} {val} < phone floor {floor}")
 
     if len(kinds) < 3:
         errors.append(f"expected 3 distinct backdrop_kind values, got {sorted(kinds)}")
@@ -137,6 +183,14 @@ def main() -> int:
                 errors.append(
                     f"floor colors too similar: {folders[i]} vs {folders[j]} (phone-readable stage swap)"
                 )
+    sky_folders = list(skies.keys())
+    for i in range(len(sky_folders)):
+        for j in range(i + 1, len(sky_folders)):
+            a, b = skies[sky_folders[i]], skies[sky_folders[j]]
+            if dist(a, b) < 0.4:
+                errors.append(
+                    f"sky colors too similar: {sky_folders[i]} vs {sky_folders[j]} (atmosphere swap)"
+                )
 
     blob = "\n".join(blobs).lower()
     for ban in BANNED:
@@ -148,7 +202,7 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("OK: stage catalog smoke passed (3 original arenas, distinct looks)")
+    print("OK: stage catalog smoke passed (3 original arenas, atmosphere floors)")
     return 0
 
 

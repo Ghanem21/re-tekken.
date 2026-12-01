@@ -1,11 +1,18 @@
 ## StageVisual — applies StageDef materials, backdrop props, and light triad.
 ##
 ## Keeps combat collision bounds intact; only presentation/lighting swap.
+## Phone atmosphere: clear sky fill + ambient + energy floors (no clutter props).
 class_name StageVisual
 extends RefCounted
 
 const DECOR_NAME := "Decor"
 const BACKDROP_NAME := "BackdropPlane"
+const ATMOSPHERE_NAME := "Atmosphere"
+## Fight-rig floors so faces/hands stay lit on mid-tier phone LCD/OLED.
+const MIN_KEY_ENERGY := 1.15
+const MIN_FILL_ENERGY := 0.45
+const MIN_RIM_ENERGY := 0.6
+const MIN_AMBIENT_ENERGY := 0.28
 
 
 static func apply(stage_root: Node3D, def: StageDef) -> void:
@@ -13,13 +20,15 @@ static func apply(stage_root: Node3D, def: StageDef) -> void:
 		return
 	_apply_bounds_materials(stage_root, def)
 	_apply_lights(stage_root, def)
+	_apply_atmosphere(stage_root, def)
 	_rebuild_decor(stage_root, def)
 
 
 static func _apply_bounds_materials(stage_root: Node3D, def: StageDef) -> void:
-	_tint_mesh(stage_root.get_node_or_null("Floor/MeshInstance3D"), def.floor_color, 0.88)
-	_tint_mesh(stage_root.get_node_or_null("WallL/MeshInstance3D"), def.wall_color, 0.9)
-	_tint_mesh(stage_root.get_node_or_null("WallR/MeshInstance3D"), def.wall_color, 0.9)
+	# Slightly lifted floor / darker walls so the arena plate reads under glare.
+	_tint_mesh(stage_root.get_node_or_null("Floor/MeshInstance3D"), def.floor_color.lightened(0.04), 0.86)
+	_tint_mesh(stage_root.get_node_or_null("WallL/MeshInstance3D"), def.wall_color.darkened(0.04), 0.92)
+	_tint_mesh(stage_root.get_node_or_null("WallR/MeshInstance3D"), def.wall_color.darkened(0.04), 0.92)
 
 
 static func _tint_mesh(mi: MeshInstance3D, albedo: Color, roughness: float) -> void:
@@ -32,9 +41,21 @@ static func _tint_mesh(mi: MeshInstance3D, albedo: Color, roughness: float) -> v
 
 
 static func _apply_lights(stage_root: Node3D, def: StageDef) -> void:
-	_tune_light(stage_root.get_node_or_null("Sun") as DirectionalLight3D, def.key_color, def.key_energy)
-	_tune_light(stage_root.get_node_or_null("Fill") as DirectionalLight3D, def.fill_color, def.fill_energy)
-	_tune_light(stage_root.get_node_or_null("Rim") as DirectionalLight3D, def.rim_color, def.rim_energy)
+	_tune_light(
+		stage_root.get_node_or_null("Sun") as DirectionalLight3D,
+		def.key_color,
+		maxf(def.key_energy, MIN_KEY_ENERGY)
+	)
+	_tune_light(
+		stage_root.get_node_or_null("Fill") as DirectionalLight3D,
+		def.fill_color,
+		maxf(def.fill_energy, MIN_FILL_ENERGY)
+	)
+	_tune_light(
+		stage_root.get_node_or_null("Rim") as DirectionalLight3D,
+		def.rim_color,
+		maxf(def.rim_energy, MIN_RIM_ENERGY)
+	)
 
 
 static func _tune_light(light: DirectionalLight3D, color: Color, energy: float) -> void:
@@ -42,6 +63,28 @@ static func _tune_light(light: DirectionalLight3D, color: Color, energy: float) 
 		return
 	light.light_color = color
 	light.light_energy = energy
+	# Soft shadows stay off on fill/rim in the scene; keep energy readable.
+
+
+static func _apply_atmosphere(stage_root: Node3D, def: StageDef) -> void:
+	## Clear sky_color + soft ambient so arenas differ at a glance without fog clutter.
+	var node := stage_root.get_node_or_null(ATMOSPHERE_NAME) as WorldEnvironment
+	if node == null:
+		node = WorldEnvironment.new()
+		node.name = ATMOSPHERE_NAME
+		stage_root.add_child(node)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = def.sky_color
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = def.fill_color.lerp(def.sky_color, 0.4)
+	env.ambient_light_energy = maxf(def.fill_energy * 0.6, MIN_AMBIENT_ENERGY)
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.05
+	# No fog/glow — keeps Mobile perf and avoids muddy clutter.
+	env.fog_enabled = false
+	env.glow_enabled = false
+	node.environment = env
 
 
 static func _rebuild_decor(stage_root: Node3D, def: StageDef) -> void:
@@ -108,14 +151,14 @@ static func _build_pier(decor: Node3D, def: StageDef) -> void:
 		decor.add_child(_mesh(
 			"Banner_%d" % int(x),
 			_box(Vector3(1.2, 3.2, 0.18)),
-			_mat(def.accent_color, 0.4, 0.1, 0.08),
+			_mat(def.accent_color, 0.4, 0.1, 0.28),
 			Transform3D(Basis(), Vector3(x, 2.0, -7.2))
 		))
 	# Teal edge rails along floor front.
 	decor.add_child(_mesh(
 		"RailF",
 		_box(Vector3(22, 0.18, 0.25)),
-		_mat(def.trim_color, 0.35, 0.2, 0.05),
+		_mat(def.trim_color, 0.35, 0.2, 0.18),
 		Transform3D(Basis(), Vector3(0, 0.15, 5.6))
 	))
 
@@ -162,7 +205,7 @@ static func _build_quarry(decor: Node3D, def: StageDef) -> void:
 		decor.add_child(_mesh(
 			"LampGlow_%d" % int(x),
 			lamp,
-			_mat(def.accent_color.lightened(0.15), 0.3, 0.1, 0.85),
+			_mat(def.accent_color.lightened(0.15), 0.3, 0.1, 1.15),
 			Transform3D(Basis(), Vector3(x, 3.7, -6.5))
 		))
 
@@ -188,13 +231,13 @@ static func _build_rail(decor: Node3D, def: StageDef) -> void:
 	decor.add_child(_mesh(
 		"RailL",
 		_box(Vector3(22, 0.12, 0.22)),
-		_mat(def.trim_color, 0.25, 0.35, 0.7),
+		_mat(def.trim_color, 0.25, 0.35, 0.95),
 		Transform3D(Basis(), Vector3(0, 0.12, 4.8))
 	))
 	decor.add_child(_mesh(
 		"RailR",
 		_box(Vector3(22, 0.12, 0.22)),
-		_mat(def.trim_color, 0.25, 0.35, 0.7),
+		_mat(def.trim_color, 0.25, 0.35, 0.95),
 		Transform3D(Basis(), Vector3(0, 0.12, -4.2))
 	))
 	# Magenta Circuit sign boards (tall kid-readable blocks).
@@ -202,6 +245,6 @@ static func _build_rail(decor: Node3D, def: StageDef) -> void:
 		decor.add_child(_mesh(
 			"Sign_%d" % int(x),
 			_box(Vector3(1.6, 2.4, 0.2)),
-			_mat(def.accent_color, 0.35, 0.05, 0.55),
+			_mat(def.accent_color, 0.35, 0.05, 0.8),
 			Transform3D(Basis(), Vector3(x, 2.4, -6.8))
 		))
