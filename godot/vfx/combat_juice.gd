@@ -1,7 +1,7 @@
-## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / launch / perfect / wall / air / danger / wake / side flash.
+## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / launch / perfect / wall / air / danger / wake / side / crouch flash.
 ##
 ## Listens to MatchDirector.hit_connected + round_ended. Does not change combat rules.
-## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / launch / perfect / wall / air / danger / wake / side without wash.
+## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / launch / perfect / wall / air / danger / wake / side / crouch without wash.
 class_name CombatJuice
 extends Node
 
@@ -33,6 +33,7 @@ var _juggle_flash_armed: bool = false
 var _danger_flash_armed: bool = false
 var _wake_flash_armed: bool = false
 var _side_flash_armed: bool = false
+var _crouch_flash_armed: bool = false
 ## Soft mint dash ghosts — presentation trail only (α ≤ SIDE_TRAIL_ALPHA_MAX).
 var _side_trails: Array[MeshInstance3D] = []
 var _side_trail_hold: float = 0.0
@@ -504,6 +505,44 @@ func _tick_side_trails(delta: float) -> void:
 	_clear_side_trails()
 
 
+func _poll_crouch() -> void:
+	## Soft steel flash once when a fighter enters presentation crouch — no rule change.
+	var ducking := _any_crouch()
+	if ducking and not _crouch_flash_armed:
+		_trigger_crouch_flash()
+		_crouch_flash_armed = true
+	elif not ducking:
+		_crouch_flash_armed = false
+
+
+func _any_crouch() -> bool:
+	var director := _match_director()
+	if director == null:
+		return false
+	var fighters: Array = director.get("fighters")
+	if fighters == null or fighters.is_empty():
+		return false
+	for f in fighters:
+		if f == null or not (f is FighterController):
+			continue
+		if (f as FighterController).is_presentation_crouch():
+			return true
+	return false
+
+
+func _trigger_crouch_flash() -> void:
+	if _flash == null:
+		return
+	var tint := HudStyle.CROUCH_FG
+	var alpha := minf(HudStyle.CROUCH_FLASH_ALPHA, HudStyle.CROUCH_FLASH_ALPHA_MAX)
+	alpha = minf(alpha, HudStyle.HIT_FLASH_ALPHA_MAX)
+	_freeze_alpha = alpha
+	_freeze_hold = HudStyle.CROUCH_FLASH_HOLD
+	_flash_decay = HudStyle.CROUCH_FLASH_DECAY
+	_flash.color = Color(tint.r, tint.g, tint.b, 1.0)
+	_flash.modulate.a = alpha
+
+
 func _on_hit_connected(
 	attacker_slot: int,
 	defender_slot: int,
@@ -642,6 +681,7 @@ func _process(delta: float) -> void:
 	_poll_danger_hp()
 	_poll_wakeup()
 	_poll_sidestep()
+	_poll_crouch()
 	_tick_side_trails(delta)
 	if _punch_time > 0.0:
 		_punch_time = maxf(0.0, _punch_time - delta)
@@ -679,7 +719,10 @@ func _process(delta: float) -> void:
 												HudStyle.LAUNCH_FLASH_ALPHA_MAX,
 												minf(
 													HudStyle.PERFECT_FLASH_ALPHA_MAX,
-													minf(HudStyle.WAKE_FLASH_ALPHA_MAX, HudStyle.SIDE_FLASH_ALPHA_MAX)
+													minf(
+														HudStyle.WAKE_FLASH_ALPHA_MAX,
+														minf(HudStyle.SIDE_FLASH_ALPHA_MAX, HudStyle.CROUCH_FLASH_ALPHA_MAX)
+													)
 												)
 											)
 										)
