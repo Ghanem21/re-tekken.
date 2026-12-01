@@ -134,8 +134,8 @@ def main() -> int:
     if cam.is_file():
         cam_text = cam.read_text(encoding="utf-8")
         m = re.search(r"PUNCH_FOV_MAX\s*:=\s*([0-9.]+)", cam_text)
-        if m is None or abs(float(m.group(1)) - 2.55) > 1e-6:
-            errors.append("fight_camera.gd: PUNCH_FOV_MAX must remain 2.55 (leave alone)")
+        if m is None or not (2.55 <= float(m.group(1)) <= 2.6 + 1e-6):
+            errors.append("fight_camera.gd: PUNCH_FOV_MAX must stay soft in [2.55, 2.6] (coexist)")
 
     feel_text = feel.read_text(encoding="utf-8") if feel.is_file() else ""
     for needle in ("BASE_HITSTOP", "BLOCK_HITSTOP", "MAX_HITSTOP", "hitstop_ticks"):

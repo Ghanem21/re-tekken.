@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: fight-cam hit punch / FOV deepen — soft caps, no nausea; SETUP_META + micro VFX coexist."""
+"""Smoke: fight-cam punch FOV micro — band top 2.6; STAGE_SIZE + peer-tie α coexist."""
 from __future__ import annotations
 
 import re
@@ -36,8 +36,8 @@ def main() -> int:
 
     floors = {
         "PUNCH_OFFSET_MAX": (0.25, 0.4),
-        "PUNCH_AMOUNT_MAX": (0.30, 0.32),
-        "PUNCH_FOV_MAX": (2.55, 2.6),
+        "PUNCH_AMOUNT_MAX": (0.32, 0.32),
+        "PUNCH_FOV_MAX": (2.6, 2.6),
         "PUNCH_TIME_MAX": (0.16, 0.26),
         "PUNCH_FOV_LERP": (0.15, 0.3),
     }
@@ -67,35 +67,31 @@ def main() -> int:
     if "clamp_punch_offset" not in versus or "FightCamera.apply" not in versus:
         errors.append("local_versus.gd must clamp punch then FightCamera.apply")
 
-    # Leave FREEZE FOV alone; punch deepen must not raise freeze wash.
+    # Leave FREEZE FOV alone; punch micro must not raise freeze wash.
     style = STYLE.read_text(encoding="utf-8") if STYLE.is_file() else ""
     m = re.search(r"FREEZE_FLASH_FOV_MAX\s*:=\s*([0-9.]+)", style)
     if m is None or abs(float(m.group(1)) - 3.6) > 1e-6:
         errors.append("hud_style.gd: FREEZE_FLASH_FOV_MAX must remain 3.6 (leave alone)")
 
-    # #120 SETUP_META + #119 micro VFX coexistence floors.
-    m = re.search(r"SETUP_META_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 20:
-        errors.append("hud_style.gd: SETUP_META_SIZE must remain >= 20 (coexist)")
-    m = re.search(r"SETUP_META_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 7:
-        errors.append("hud_style.gd: SETUP_META_OUTLINE must remain >= 7 (coexist)")
-    m = re.search(r"BLOCK_FLASH_DECAY\s*:=\s*([0-9.]+)", style)
-    if m is None or abs(float(m.group(1)) - 0.18) > 1e-6:
-        errors.append("hud_style.gd: BLOCK_FLASH_DECAY must remain 0.18 (coexist)")
-    m = re.search(r"BANNER_PLATE_TINT\s*:=\s*([0-9.]+)", style)
-    if m is None or not (0.28 <= float(m.group(1)) <= 0.34):
-        errors.append("hud_style.gd: BANNER_PLATE_TINT must stay soft in [0.28, 0.34] (coexist)")
+    # #126 STAGE caption + #125 peer-tie α coexistence.
+    m = re.search(r"STAGE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 18:
+        errors.append("hud_style.gd: STAGE_SIZE must remain >= 18 (#126 coexist)")
+    m = re.search(r"STAGE_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 6:
+        errors.append("hud_style.gd: STAGE_OUTLINE must remain >= 6 (#126 coexist)")
+    m = re.search(r"HIT_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
+    if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
+        errors.append("hud_style.gd: HIT_FLASH_ALPHA_MIN must remain 0.32 (peer-tie coexist)")
+    m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
+    if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
+        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain 0.32 (peer-tie coexist)")
+    for key in ("BLOCK_FLASH_ALPHA", "STUN_FLASH_ALPHA", "KO_FLASH_ALPHA"):
+        m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style)
+        if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
+            errors.append(f"hud_style.gd: {key} must remain 0.32 (named flashes leave alone)")
 
-    # Named flash floors + stage lighting stay untouched by this deepen.
-    for needle in (
-        "BLOCK_FLASH_ALPHA",
-        "STUN_FLASH_ALPHA",
-        "MIN_KEY_ENERGY",
-    ):
-        # Only assert flash alphas still present on HudStyle; lighting lives on StageVisual.
-        if needle.endswith("ALPHA") and needle not in style:
-            errors.append(f"hud_style.gd missing {needle} (named flashes leave alone)")
+    # Stage lighting stays untouched.
     visual = (GODOT / "stages/stage_visual.gd").read_text(encoding="utf-8")
     m = re.search(r"MIN_KEY_ENERGY\s*:=\s*([0-9.]+)", visual)
     if m is None or abs(float(m.group(1)) - 1.35) > 1e-6:
@@ -113,7 +109,7 @@ def main() -> int:
         return 1
     print(
         "check_fight_cam_punch_fov: OK "
-        "(PUNCH_FOV_MAX≥2.55 AMOUNT≥0.30; SETUP_META + micro VFX coexist; FREEZE FOV left)"
+        "(PUNCH_FOV_MAX=2.6 AMOUNT=0.32; STAGE 18/6 + peer-tie α0.32 coexist)"
     )
     return 0
 
