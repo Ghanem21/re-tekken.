@@ -25,7 +25,8 @@ func setup(stage: StageDef) -> void:
 	text = ""  # Drawn manually for kid-readable blocks.
 	# Clear default button chrome so venue color blocks read on phone.
 	var empty := StyleBoxEmpty.new()
-	for key in ("normal", "hover", "pressed", "focus", "disabled"):
+	# Godot 4.3: use Array, not parenthesized tuple (parse error on `for .. in (...)`).
+	for key in ["normal", "hover", "pressed", "focus", "disabled"]:
 		add_theme_stylebox_override(key, empty)
 	pressed.connect(_on_pressed)
 	_phase = randf() * TAU
