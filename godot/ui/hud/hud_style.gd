@@ -277,6 +277,18 @@ const WAKE_FLASH_ALPHA := 0.26
 const WAKE_FLASH_ALPHA_MAX := 0.34
 const WAKE_FLASH_HOLD := 0.16
 const WAKE_FLASH_DECAY := 0.16
+## Sidestep / dash trail floors — soft mint cue α ≤ ~0.34, distinct from AIR/WAKE, no wash.
+const SIDE_LABEL_SIZE := 28
+const SIDE_LABEL_OUTLINE := 7
+const SIDE_FG := Color(0.55, 0.95, 0.78, 1.0)
+const SIDE_PLATE := Color(0.03, 0.1, 0.08, 0.82)
+const SIDE_FLASH_ALPHA := 0.24
+const SIDE_FLASH_ALPHA_MAX := 0.34
+const SIDE_TRAIL_ALPHA := 0.28
+const SIDE_TRAIL_ALPHA_MAX := 0.34
+const SIDE_FLASH_HOLD := 0.14
+const SIDE_FLASH_DECAY := 0.16
+const SIDE_TRAIL_HOLD := 0.22
 ## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
 const DAMAGE_HIT_SIZE := 40
 const DAMAGE_HIT_OUTLINE := 8
@@ -729,6 +741,21 @@ static func apply_wake_label(label: Label) -> void:
 	if label == null:
 		return
 	apply_outlined_label(label, WAKE_LABEL_SIZE, WAKE_FG, WAKE_LABEL_OUTLINE)
+
+
+static func apply_side_plate(plate: ColorRect) -> void:
+	## Soft SIDE plate — dash / lateral-dodge cue for kids on phone, no glow spam.
+	if plate == null:
+		return
+	plate.color = SIDE_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_side_label(label: Label) -> void:
+	if label == null:
+		return
+	apply_outlined_label(label, SIDE_LABEL_SIZE, SIDE_FG, SIDE_LABEL_OUTLINE)
 
 
 static func apply_damage_pop(label: Label, blocked: bool) -> void:

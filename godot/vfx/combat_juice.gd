@@ -1,7 +1,7 @@
-## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / launch / perfect / wall / air / danger / wake flash.
+## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / launch / perfect / wall / air / danger / wake / side flash.
 ##
 ## Listens to MatchDirector.hit_connected + round_ended. Does not change combat rules.
-## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / launch / perfect / wall / air / danger / wake without wash.
+## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / launch / perfect / wall / air / danger / wake / side without wash.
 class_name CombatJuice
 extends Node
 
@@ -32,6 +32,10 @@ var _wall_flash_armed: bool = false
 var _juggle_flash_armed: bool = false
 var _danger_flash_armed: bool = false
 var _wake_flash_armed: bool = false
+var _side_flash_armed: bool = false
+## Soft mint dash ghosts — presentation trail only (α ≤ SIDE_TRAIL_ALPHA_MAX).
+var _side_trails: Array[MeshInstance3D] = []
+var _side_trail_hold: float = 0.0
 
 
 func _ready() -> void:
@@ -388,6 +392,118 @@ func _trigger_wake_flash() -> void:
 	_flash.modulate.a = alpha
 
 
+func _poll_sidestep() -> void:
+	## Soft mint flash + trail once when a fighter enters DASH — presentation only.
+	var stepping := _any_sidestep()
+	if stepping and not _side_flash_armed:
+		_trigger_side_flash()
+		_spawn_side_trails()
+		_side_flash_armed = true
+	elif not stepping:
+		_side_flash_armed = false
+
+
+func _any_sidestep() -> bool:
+	var director := _match_director()
+	if director == null:
+		return false
+	var fighters: Array = director.get("fighters")
+	if fighters == null or fighters.is_empty():
+		return false
+	for f in fighters:
+		if f == null or not (f is FighterController):
+			continue
+		if (f as FighterController).state == FighterController.FighterState.DASH:
+			return true
+	return false
+
+
+func _trigger_side_flash() -> void:
+	if _flash == null:
+		return
+	var tint := HudStyle.SIDE_FG
+	var alpha := minf(HudStyle.SIDE_FLASH_ALPHA, HudStyle.SIDE_FLASH_ALPHA_MAX)
+	alpha = minf(alpha, HudStyle.HIT_FLASH_ALPHA_MAX)
+	_freeze_alpha = alpha
+	_freeze_hold = HudStyle.SIDE_FLASH_HOLD
+	_flash_decay = HudStyle.SIDE_FLASH_DECAY
+	_flash.color = Color(tint.r, tint.g, tint.b, 1.0)
+	_flash.modulate.a = alpha
+
+
+func _spawn_side_trails() -> void:
+	## Soft capsule ghosts behind dashers — trail α ≤ ~0.34, no emission glow.
+	_clear_side_trails()
+	var director := _match_director()
+	if director == null:
+		return
+	var fighters: Array = director.get("fighters")
+	if fighters == null or fighters.is_empty():
+		return
+	var host: Node = get_parent()
+	if host == null:
+		host = self
+	var base_a := minf(HudStyle.SIDE_TRAIL_ALPHA, HudStyle.SIDE_TRAIL_ALPHA_MAX)
+	base_a = minf(base_a, HudStyle.HIT_FLASH_ALPHA_MAX)
+	var tint := HudStyle.SIDE_FG
+	for f in fighters:
+		if f == null or not (f is FighterController):
+			continue
+		var fighter := f as FighterController
+		if fighter.state != FighterController.FighterState.DASH:
+			continue
+		var dash_dir := fighter.facing
+		if absf(fighter.velocity.x) > 0.05:
+			dash_dir = signf(fighter.velocity.x)
+		for i in 2:
+			var ghost := MeshInstance3D.new()
+			ghost.name = "SideTrail_%d_%d" % [fighter.player_slot, i]
+			var mesh := CapsuleMesh.new()
+			mesh.radius = 0.26
+			mesh.height = 1.35
+			ghost.mesh = mesh
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color = Color(tint.r, tint.g, tint.b, base_a * (1.0 - float(i) * 0.35))
+			mat.emission_enabled = false
+			ghost.material_override = mat
+			ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			host.add_child(ghost)
+			ghost.global_position = fighter.global_position \
+				- Vector3(dash_dir * (0.38 + float(i) * 0.42), -0.05, 0.0)
+			_side_trails.append(ghost)
+	_side_trail_hold = HudStyle.SIDE_TRAIL_HOLD
+
+
+func _clear_side_trails() -> void:
+	for ghost in _side_trails:
+		if ghost != null and is_instance_valid(ghost):
+			ghost.queue_free()
+	_side_trails.clear()
+	_side_trail_hold = 0.0
+
+
+func _tick_side_trails(delta: float) -> void:
+	if _side_trails.is_empty():
+		return
+	if _side_trail_hold > 0.0:
+		_side_trail_hold = maxf(0.0, _side_trail_hold - delta)
+		var fade := clampf(_side_trail_hold / maxf(HudStyle.SIDE_TRAIL_HOLD, 0.01), 0.0, 1.0)
+		var peak := minf(HudStyle.SIDE_TRAIL_ALPHA, HudStyle.SIDE_TRAIL_ALPHA_MAX)
+		for i in _side_trails.size():
+			var ghost := _side_trails[i]
+			if ghost == null or not is_instance_valid(ghost):
+				continue
+			var mat := ghost.material_override as StandardMaterial3D
+			if mat == null:
+				continue
+			var layer := 1.0 - float(i % 2) * 0.35
+			mat.albedo_color.a = peak * layer * fade
+		return
+	_clear_side_trails()
+
+
 func _on_hit_connected(
 	attacker_slot: int,
 	defender_slot: int,
@@ -525,6 +641,8 @@ func _process(delta: float) -> void:
 	_poll_juggle_airborne()
 	_poll_danger_hp()
 	_poll_wakeup()
+	_poll_sidestep()
+	_tick_side_trails(delta)
 	if _punch_time > 0.0:
 		_punch_time = maxf(0.0, _punch_time - delta)
 		punch_offset = punch_offset.lerp(_punch_vel, 0.55)
@@ -559,7 +677,10 @@ func _process(delta: float) -> void:
 											HudStyle.DANGER_FLASH_ALPHA_MAX,
 											minf(
 												HudStyle.LAUNCH_FLASH_ALPHA_MAX,
-												minf(HudStyle.PERFECT_FLASH_ALPHA_MAX, HudStyle.WAKE_FLASH_ALPHA_MAX)
+												minf(
+													HudStyle.PERFECT_FLASH_ALPHA_MAX,
+													minf(HudStyle.WAKE_FLASH_ALPHA_MAX, HudStyle.SIDE_FLASH_ALPHA_MAX)
+												)
 											)
 										)
 									)
