@@ -19,64 +19,136 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.07, 0.1, 0.14, 1)
+color = Color(0.04, 0.07, 0.11, 1)
 
-[node name="Accent" type="ColorRect" parent="."]
+[node name="AtmosphereTop" type="ColorRect" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 180.0
+offset_bottom = 280.0
 grow_horizontal = 2
 mouse_filter = 2
-color = Color(0.14, 0.22, 0.28, 0.9)
+color = Color(0.16, 0.24, 0.32, 0.92)
 
-[node name="Center" type="VBoxContainer" parent="."]
+[node name="AtmosphereFloor" type="ColorRect" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -220.0
-offset_top = -160.0
-offset_right = 220.0
-offset_bottom = 160.0
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.1, 0.28, 0.3, 0.62)
+
+[node name="RailLeft" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_right = 10.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.78, 0.28, 0.85)
+
+[node name="RailSweep" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 118.0
+offset_bottom = 122.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.55, 0.85, 0.9, 0.35)
+
+[node name="ArenaBand" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -38.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.95, 0.78, 0.28, 0.22)
+
+[node name="RootMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
 
-[node name="Brand" type="Label" parent="Center"]
+[node name="Layout" type="VBoxContainer" parent="RootMargin"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
-theme_override_font_sizes/font_size = 42
+theme_override_constants/separation = 18
+
+[node name="BrandBlock" type="VBoxContainer" parent="RootMargin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Brand" type="Label" parent="RootMargin/Layout/BrandBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.82, 0.32, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.06, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 64
 text = "RE-TEKKEN"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Center"]
+[node name="CircuitTag" type="Label" parent="RootMargin/Layout/BrandBlock"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.86, 0.9, 1)
-theme_override_font_sizes/font_size = 18
-text = "Aegis Circuit — pick a mode"
+theme_override_colors/font_color = Color(0.78, 0.9, 0.94, 1)
+theme_override_font_sizes/font_size = 22
+text = "AEGIS CIRCUIT"
 horizontal_alignment = 1
 
-[node name="VersusButton" type="Button" parent="Center"]
+[node name="Tagline" type="Label" parent="RootMargin/Layout/BrandBlock"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.7, 0.8, 0.85, 1)
+theme_override_font_sizes/font_size = 16
+text = "Phone-first arena fights. Original cast. Pick a mode."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CTAGroup" type="VBoxContainer" parent="RootMargin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="VersusButton" type="Button" parent="RootMargin/Layout/CTAGroup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
 text = "VERSUS"
 
-[node name="TrainingButton" type="Button" parent="Center"]
+[node name="TrainingButton" type="Button" parent="RootMargin/Layout/CTAGroup"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
 text = "TRAINING"
 
-[node name="Hint" type="Label" parent="Center"]
+[node name="Hint" type="Label" parent="RootMargin/Layout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.7, 0.75, 1)
+theme_override_colors/font_color = Color(0.62, 0.72, 0.78, 1)
 theme_override_font_sizes/font_size = 14
 text = "Training: practice dummy with block / jump options"
 horizontal_alignment = 1
+autowrap_mode = 2
