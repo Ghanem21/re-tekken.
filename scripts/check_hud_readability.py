@@ -59,7 +59,7 @@ def main() -> int:
             r"apply_select_cell",
             r"BUTTON_SIZE",
             r"apply_button",
-            r"STAGE_TILE_CHIP_SIZE",
+            r"STAGE_OUTLINE",
             r"FREEZE_FLASH_FOV_MAX",
         ],
     )
@@ -98,15 +98,15 @@ def main() -> int:
     if m is None or int(m.group(1)) < 20:
         errors.append("hud_style.gd: STAGE_SIZE must be >= 20 for phone stage caption")
     m = re.search(r"STAGE_OUTLINE\s*:=\s*(\d+)", hud_style)
-    if m is None or int(m.group(1)) < 6:
-        errors.append("hud_style.gd: STAGE_OUTLINE must be >= 6")
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: STAGE_OUTLINE must be >= 7")
     m = re.search(r"BUTTON_SIZE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 20:
         errors.append("hud_style.gd: BUTTON_SIZE must be >= 20 for phone match buttons")
-    # #137 STAGE_TILE_CHIP + #136 FREEZE_FLASH_FOV_MAX coexistence floors.
-    m = re.search(r"STAGE_TILE_CHIP_SIZE\s*:=\s*(\d+)", hud_style)
-    if m is None or int(m.group(1)) < 16:
-        errors.append("hud_style.gd: STAGE_TILE_CHIP_SIZE must remain >= 16 (coexist)")
+    # #139 STAGE_SIZE + #136 FREEZE_FLASH_FOV_MAX coexistence floors.
+    m = re.search(r"STAGE_SIZE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: STAGE_SIZE must remain >= 20 (coexist)")
     m = re.search(r"FREEZE_FLASH_FOV_MAX\s*:=\s*([0-9.]+)", hud_style)
     if m is None or abs(float(m.group(1)) - 4.0) > 1e-6:
         errors.append("hud_style.gd: FREEZE_FLASH_FOV_MAX must remain 4.0 (coexist)")
@@ -171,6 +171,9 @@ def main() -> int:
         fs = re.search(r"font_size\s*=\s*(\d+)", stage_block.group(0))
         if fs is None or int(fs.group(1)) < 20:
             errors.append("match_hud.tscn: StageLabel font_size must be >= 20")
+        ol = re.search(r"outline_size\s*=\s*(\d+)", stage_block.group(0))
+        if ol is None or int(ol.group(1)) < 7:
+            errors.append("match_hud.tscn: StageLabel outline_size must be >= 7")
     for btn_name in ("PauseButton", "CpuToggle"):
         btn_block = re.search(
             rf'\[node name="{btn_name}"[^\]]*\].*?(?=\n\[node |\Z)',
@@ -204,7 +207,7 @@ def main() -> int:
         return 1
     print(
         "check_hud_readability: OK "
-        "(STAGE_SIZE 20; STAGE_TILE_CHIP 16 + FREEZE_FLASH_FOV_MAX 4.0 coexist)"
+        "(STAGE_OUTLINE 7; STAGE_SIZE 20 + FREEZE_FLASH_FOV_MAX 4.0 coexist)"
     )
     return 0
 
