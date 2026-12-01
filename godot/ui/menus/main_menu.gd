@@ -26,11 +26,13 @@ var _fight_focus: float = 0.0
 var _training_focus: float = 0.0
 var _options_focus: float = 0.0
 var _options_tip_index: int = 0
+var _hint_pulse: float = 0.0
 
 const _OPTIONS_TIPS := [
 	"OPTIONS · Pad ON · Easy touch · Locked landscape",
 	"OPTIONS · Big buttons for phones — tap FIGHT when ready",
 	"OPTIONS · Training uses a practice dummy with block / jump",
+	"OPTIONS · Rematch keeps the same fighters — Quit returns here",
 ]
 
 
@@ -95,6 +97,7 @@ func _process(delta: float) -> void:
 	_idle_brand_motion()
 	_idle_atmosphere_motion()
 	_focus_cta_motion(delta)
+	_tick_hint_pulse(delta)
 	# Keep pivots honest after first layout pass.
 	if brand != null and brand.pivot_offset == Vector2.ZERO and brand.size.x > 1.0:
 		_prepare_motion_pivots()
@@ -187,6 +190,21 @@ func _on_training() -> void:
 	_go_select()
 
 
+func _tick_hint_pulse(delta: float) -> void:
+	## Ease OPTIONS tip pulse back to rest after a cycle tap.
+	if _hint_pulse <= 0.0:
+		return
+	_hint_pulse = maxf(0.0, _hint_pulse - delta * 2.8)
+	var t := clampf(_hint_pulse, 0.0, 1.0)
+	if mode_hint != null:
+		mode_hint.modulate = Color.WHITE.lerp(
+			Color(1.0 + HudStyle.MODE_HINT_PULSE, 1.0 + HudStyle.MODE_HINT_PULSE * 0.5, 1.0, 1.0),
+			t
+		)
+	if mode_hint_plate != null:
+		mode_hint_plate.modulate = Color(1.0, 1.0, 1.0, 0.92 + 0.08 * t)
+
+
 func _on_options() -> void:
 	## No options panel yet — cycle kid-readable tips on the quiet tip plate.
 	HudStyle.apply_mode_hint_plate(mode_hint_plate)
@@ -195,6 +213,8 @@ func _on_options() -> void:
 	HudStyle.apply_mode_hint(mode_hint)
 	mode_hint.text = _OPTIONS_TIPS[_options_tip_index % _OPTIONS_TIPS.size()]
 	_options_tip_index = (_options_tip_index + 1) % _OPTIONS_TIPS.size()
+	HudStyle.pulse_mode_hint(mode_hint, mode_hint_plate)
+	_hint_pulse = 1.0
 
 
 func _go_select() -> void:
