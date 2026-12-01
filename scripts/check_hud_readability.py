@@ -90,6 +90,25 @@ def main() -> int:
         errors.append("hud_style.gd: ROUND_SIZE must be >= 24 for phone round-win pips")
     if "ROUND_PLATE_MIN" not in hud_style or "format_win_pips" not in hud_style:
         errors.append("hud_style.gd: missing ROUND_PLATE_MIN / format_win_pips for pip chrome")
+    m = re.search(r"STAGE_SIZE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 18:
+        errors.append("hud_style.gd: STAGE_SIZE must be >= 18 for phone stage caption")
+    m = re.search(r"STAGE_OUTLINE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 6:
+        errors.append("hud_style.gd: STAGE_OUTLINE must be >= 6")
+    # #125 FREEZE/HIT α_min + #124 RESULT_HINT coexistence floors.
+    m = re.search(r"HIT_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", hud_style)
+    if m is None or float(m.group(1)) < 0.32:
+        errors.append("hud_style.gd: HIT_FLASH_ALPHA_MIN must remain >= 0.32 (coexist)")
+    m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", hud_style)
+    if m is None or float(m.group(1)) < 0.32:
+        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.32 (coexist)")
+    m = re.search(r"RESULT_HINT_SIZE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: RESULT_HINT_SIZE must remain >= 20 (coexist)")
+    m = re.search(r"RESULT_HINT_OUTLINE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: RESULT_HINT_OUTLINE must remain >= 7 (coexist)")
     errors += must_contain(
         GODOT / "ui" / "hud" / "damage_pop.gd",
         [r"class_name DamagePop", r"func spawn", r"apply_damage_pop"],
@@ -127,6 +146,7 @@ def main() -> int:
         [
             r'name="HealthPlate"',
             r'name="TimerPlate"',
+            r'name="StageLabel"',
             r'name="BannerPlate"',
             r'name="StunPlate"',
             r'name="StunLabel"',
@@ -134,8 +154,24 @@ def main() -> int:
             r'name="RematchButton"',
             r'name="CombatSfx"',
             r"combat_sfx.gd",
+            r"font_size = 18",
         ],
     )
+    tscn = (GODOT / "ui" / "hud" / "match_hud.tscn").read_text(encoding="utf-8")
+    stage_block = re.search(
+        r'\[node name="StageLabel"[^\]]*\].*?(?=\n\[node |\Z)',
+        tscn,
+        re.S,
+    )
+    if stage_block is None:
+        errors.append("match_hud.tscn: StageLabel block missing")
+    else:
+        fs = re.search(r"font_size\s*=\s*(\d+)", stage_block.group(0))
+        if fs is None or int(fs.group(1)) < 18:
+            errors.append("match_hud.tscn: StageLabel font_size must be >= 18")
+    match_gd = (GODOT / "ui" / "hud" / "match_hud.gd").read_text(encoding="utf-8")
+    if "HudStyle.STAGE_OUTLINE" not in match_gd:
+        errors.append("match_hud.gd: stage caption must apply HudStyle.STAGE_OUTLINE")
     errors += must_contain(
         GODOT / "audio" / "combat_sfx.gd",
         [r"class_name CombatSfx", r"play_hit", r"cue_requested"],
@@ -152,7 +188,10 @@ def main() -> int:
             print(e, file=sys.stderr)
         print(f"check_hud_readability: {len(errors)} failure(s)", file=sys.stderr)
         return 1
-    print("check_hud_readability: OK")
+    print(
+        "check_hud_readability: OK "
+        "(stage caption 18/6; FREEZE/HIT α_min≥0.32 + RESULT_HINT 20/7 coexist)"
+    )
     return 0
 
 
