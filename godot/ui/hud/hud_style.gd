@@ -202,16 +202,16 @@ const LOAD_TIP_PLATE_MIN := Vector2(0, 80)
 const LOAD_TIP_FG := Color(0.94, 0.97, 0.99, 1.0)
 const LOAD_TIP_PLATE := Color(0.03, 0.06, 0.1, 0.86)
 const LOAD_TIP_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.48)
-## Pause command / move list floors — quiet plate, kid pad captions.
-const MOVE_LIST_TITLE_SIZE := 20
-const MOVE_LIST_TITLE_OUTLINE := 6
-const MOVE_LIST_ROW_SIZE := 20
-const MOVE_LIST_ROW_OUTLINE := 5
-const MOVE_LIST_PLATE_MIN := Vector2(0, 168)
+## Pause command / move list floors — denser quiet plate, kid pad captions.
+const MOVE_LIST_TITLE_SIZE := 24
+const MOVE_LIST_TITLE_OUTLINE := 7
+const MOVE_LIST_ROW_SIZE := 22
+const MOVE_LIST_ROW_OUTLINE := 7
+const MOVE_LIST_PLATE_MIN := Vector2(0, 188)
 const MOVE_LIST_TITLE_FG := Color(0.98, 0.92, 0.55, 1.0)
 const MOVE_LIST_ROW_FG := Color(0.94, 0.97, 0.99, 1.0)
-const MOVE_LIST_PLATE := Color(0.03, 0.06, 0.1, 0.84)
-const MOVE_LIST_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.4)
+const MOVE_LIST_PLATE := Color(0.03, 0.06, 0.1, 0.86)
+const MOVE_LIST_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.48)
 ## Block / stun HUD cue floors — distinct plate, no glow spam.
 const STUN_LABEL_SIZE := 28
 const STUN_LABEL_OUTLINE := 7
@@ -1207,7 +1207,7 @@ static func apply_load_tip_plate(panel: PanelContainer) -> void:
 
 
 static func apply_move_list_title(label: Label) -> void:
-	## Quiet "YOUR MOVES" header on the pause command plate.
+	## Quiet "YOUR MOVES" header on the pause command plate — heavy outline.
 	if label == null:
 		return
 	apply_outlined_label(label, MOVE_LIST_TITLE_SIZE, MOVE_LIST_TITLE_FG, MOVE_LIST_TITLE_OUTLINE)
@@ -1221,7 +1221,7 @@ static func apply_move_list_rows(label: Label) -> void:
 
 
 static func apply_move_list_plate(panel: PanelContainer) -> void:
-	## Quiet command-list plate — one glance strip under pause hint.
+	## Quiet command-list plate — denser wash, one glance strip under pause hint.
 	if panel == null:
 		return
 	panel.custom_minimum_size = MOVE_LIST_PLATE_MIN
@@ -1231,10 +1231,10 @@ static func apply_move_list_plate(panel: PanelContainer) -> void:
 	box.border_color = MOVE_LIST_PLATE_BORDER
 	box.set_border_width_all(2)
 	box.set_corner_radius_all(12)
-	box.content_margin_left = 14
-	box.content_margin_right = 14
-	box.content_margin_top = 10
-	box.content_margin_bottom = 10
+	box.content_margin_left = 18
+	box.content_margin_right = 18
+	box.content_margin_top = 14
+	box.content_margin_bottom = 14
 	panel.add_theme_stylebox_override("panel", box)
 
 
