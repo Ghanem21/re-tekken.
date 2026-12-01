@@ -572,7 +572,7 @@ offset_left = 20.0
 offset_top = 100.0
 offset_right = 140.0
 offset_bottom = 148.0
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "PAUSE"
 
 [node name="CpuToggle" type="Button" parent="."]
@@ -585,7 +585,7 @@ offset_top = 96.0
 offset_right = -24.0
 offset_bottom = 140.0
 grow_horizontal = 0
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "CPU: ON"
 
 [node name="DummyPlate" type="ColorRect" parent="."]

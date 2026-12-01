@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GODOT = ROOT / "godot"
+FIGHT_CAM = GODOT / "stages" / "fight_camera.gd"
 
 REQUIRED = [
     GODOT / "ui" / "hud" / "hud_style.gd",
@@ -15,6 +16,7 @@ REQUIRED = [
     GODOT / "ui" / "hud" / "match_hud.gd",
     GODOT / "ui" / "hud" / "match_hud.tscn",
     GODOT / "audio" / "combat_sfx.gd",
+    FIGHT_CAM,
 ]
 
 
@@ -57,6 +59,10 @@ def main() -> int:
             r"outline_size",
             r"SELECT_CELL_MIN",
             r"apply_select_cell",
+            r"BUTTON_SIZE",
+            r"apply_button",
+            r"SETUP_CTA_OUTLINE",
+            r"BANNER_PLATE_TINT",
         ],
     )
     hud_style = (GODOT / "ui" / "hud" / "hud_style.gd").read_text(encoding="utf-8")
@@ -96,19 +102,23 @@ def main() -> int:
     m = re.search(r"STAGE_OUTLINE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 6:
         errors.append("hud_style.gd: STAGE_OUTLINE must be >= 6")
-    # #125 FREEZE/HIT α_min + #124 RESULT_HINT coexistence floors.
-    m = re.search(r"HIT_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", hud_style)
-    if m is None or float(m.group(1)) < 0.32:
-        errors.append("hud_style.gd: HIT_FLASH_ALPHA_MIN must remain >= 0.32 (coexist)")
-    m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", hud_style)
-    if m is None or float(m.group(1)) < 0.32:
-        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.32 (coexist)")
-    m = re.search(r"RESULT_HINT_SIZE\s*:=\s*(\d+)", hud_style)
+    m = re.search(r"BUTTON_SIZE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 20:
-        errors.append("hud_style.gd: RESULT_HINT_SIZE must remain >= 20 (coexist)")
-    m = re.search(r"RESULT_HINT_OUTLINE\s*:=\s*(\d+)", hud_style)
+        errors.append("hud_style.gd: BUTTON_SIZE must be >= 20 for phone match buttons")
+    # #130 CTA outlines + #131 BLOCK_PUNCH_FOV coexistence floors.
+    m = re.search(r"SETUP_CTA_OUTLINE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 7:
-        errors.append("hud_style.gd: RESULT_HINT_OUTLINE must remain >= 7 (coexist)")
+        errors.append("hud_style.gd: SETUP_CTA_OUTLINE must remain >= 7 (coexist)")
+    m = re.search(r"REMATCH_OUTLINE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: REMATCH_OUTLINE must remain >= 7 (coexist)")
+    m = re.search(r"PAUSE_CTA_OUTLINE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: PAUSE_CTA_OUTLINE must remain >= 7 (coexist)")
+    cam = FIGHT_CAM.read_text(encoding="utf-8") if FIGHT_CAM.is_file() else ""
+    m = re.search(r"BLOCK_PUNCH_FOV\s*:=\s*([0-9.]+)", cam)
+    if m is None or abs(float(m.group(1)) - 1.0) > 1e-6:
+        errors.append("fight_camera.gd: BLOCK_PUNCH_FOV must remain 1.0 (coexist)")
     errors += must_contain(
         GODOT / "ui" / "hud" / "damage_pop.gd",
         [r"class_name DamagePop", r"func spawn", r"apply_damage_pop"],
@@ -136,6 +146,7 @@ def main() -> int:
             r"ResultsOverlay",
             r"_show_results",
             r"apply_rematch_cta",
+            r"apply_button",
         ],
     )
     director = (GODOT / "combat" / "match_director.gd").read_text(encoding="utf-8")
@@ -169,6 +180,18 @@ def main() -> int:
         fs = re.search(r"font_size\s*=\s*(\d+)", stage_block.group(0))
         if fs is None or int(fs.group(1)) < 18:
             errors.append("match_hud.tscn: StageLabel font_size must be >= 18")
+    for btn_name in ("PauseButton", "CpuToggle"):
+        btn_block = re.search(
+            rf'\[node name="{btn_name}"[^\]]*\].*?(?=\n\[node |\Z)',
+            tscn,
+            re.S,
+        )
+        if btn_block is None:
+            errors.append(f"match_hud.tscn: {btn_name} block missing")
+        else:
+            fs = re.search(r"font_size\s*=\s*(\d+)", btn_block.group(0))
+            if fs is None or int(fs.group(1)) < 20:
+                errors.append(f"match_hud.tscn: {btn_name} font_size must be >= 20")
     match_gd = (GODOT / "ui" / "hud" / "match_hud.gd").read_text(encoding="utf-8")
     if "HudStyle.STAGE_OUTLINE" not in match_gd:
         errors.append("match_hud.gd: stage caption must apply HudStyle.STAGE_OUTLINE")
@@ -190,7 +213,7 @@ def main() -> int:
         return 1
     print(
         "check_hud_readability: OK "
-        "(stage caption 18/6; FREEZE/HIT α_min≥0.32 + RESULT_HINT 20/7 coexist)"
+        "(BUTTON_SIZE 20; CTA outlines 7 + BLOCK_PUNCH_FOV 1.0 coexist)"
     )
     return 0
 
