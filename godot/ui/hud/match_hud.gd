@@ -31,6 +31,8 @@ extends Control
 @onready var combo_hint_plate: ColorRect = $ComboHintPlate
 @onready var combo_hint_label: Label = $ComboHintLabel
 @onready var combo_hint_sub: Label = $ComboHintSub
+@onready var stun_plate: ColorRect = $StunPlate
+@onready var stun_label: Label = $StunPlate/StunLabel
 @onready var sfx: CombatSfx = $CombatSfx
 
 var _banner_ticks: int = 0
@@ -44,6 +46,10 @@ var _pause_callback: Callable = Callable()
 var _training_ui: bool = false
 var _combo_fighter: FighterController = null
 var _combo_hint_key: String = ""
+var _p1_fighter: FighterController = null
+var _p2_fighter: FighterController = null
+var _stun_cue_ticks: int = 0
+var _stun_cue_blocked: bool = false
 
 
 func _ready() -> void:
@@ -102,6 +108,7 @@ func _apply_readability() -> void:
 	HudStyle.apply_combo_hint(combo_hint_label)
 	HudStyle.apply_combo_hint_sub(combo_hint_sub)
 	_hide_banner_plate()
+	_hide_stun_cue()
 
 
 func bind_pause(callback: Callable) -> void:
@@ -111,6 +118,8 @@ func bind_pause(callback: Callable) -> void:
 
 
 func bind_fighters(p1: FighterController, p2: FighterController) -> void:
+	_p1_fighter = p1
+	_p2_fighter = p2
 	if p1 != null:
 		p1_bar.max_value = p1.get_max_health()
 		p1_bar.value = p1.health
@@ -128,6 +137,7 @@ func bind_fighters(p1: FighterController, p2: FighterController) -> void:
 	_refresh_p2_label()
 	_on_timer_changed(MatchDirector.get_seconds_left())
 	_refresh_wins()
+	_hide_stun_cue()
 
 
 func set_stage_name(stage_name: String) -> void:
@@ -224,6 +234,7 @@ func _on_timer_changed(seconds_left: int) -> void:
 
 func _on_round_started(round_index: int) -> void:
 	_hide_results()
+	_hide_stun_cue()
 	if MatchDirector.training_mode:
 		_show_banner("PRACTICE", &"round", 50)
 	else:
@@ -244,6 +255,7 @@ func _physics_process(_delta: float) -> void:
 		banner.modulate = banner.modulate.lerp(Color.WHITE, 0.28)
 	if _training_ui:
 		_refresh_combo_hint(false)
+	_tick_stun_cue()
 	if _banner_ticks <= 0:
 		return
 	_banner_ticks -= 1
@@ -342,8 +354,56 @@ func _on_hit_connected(
 	if banner != null and banner.text == "":
 		banner.modulate = Color(0.7, 0.85, 1.0) if blocked else Color(1.0, 0.75, 0.55)
 	_spawn_damage_pop(defender_slot, damage, blocked)
+	_show_stun_cue(blocked, defender_slot)
 	if sfx != null:
 		sfx.play_hit(blocked, clampf(damage / 120.0, 0.35, 1.25))
+
+
+func _show_stun_cue(blocked: bool, _defender_slot: int = -1) -> void:
+	## Distinct ice BLOCK plate vs warm STUN plate — glanceable, no glow spam.
+	_stun_cue_blocked = blocked
+	_stun_cue_ticks = 36 if blocked else 48
+	if stun_label != null:
+		stun_label.text = "BLOCK" if blocked else "STUN"
+		HudStyle.apply_stun_label(stun_label, blocked)
+	HudStyle.apply_stun_plate(stun_plate, blocked)
+
+
+func _tick_stun_cue() -> void:
+	if _stun_cue_ticks > 0:
+		_stun_cue_ticks -= 1
+		if _stun_cue_ticks <= 0 and not _fighter_in_stun():
+			_hide_stun_cue()
+		return
+	# Hold plate while hitstun/blockstun remains after the shout window.
+	if _fighter_in_stun():
+		if stun_plate != null and not stun_plate.visible:
+			_show_stun_cue(_stun_cue_blocked)
+		return
+	_hide_stun_cue()
+
+
+func _fighter_in_stun() -> bool:
+	for f in [_p1_fighter, _p2_fighter]:
+		if f == null:
+			continue
+		if f.stun_frames <= 0:
+			continue
+		if f.state == FighterController.FighterState.HITSTUN:
+			_stun_cue_blocked = false
+			return true
+		if f.state == FighterController.FighterState.BLOCK:
+			_stun_cue_blocked = true
+			return true
+	return false
+
+
+func _hide_stun_cue() -> void:
+	_stun_cue_ticks = 0
+	if stun_plate != null:
+		stun_plate.visible = false
+	if stun_label != null:
+		stun_label.text = ""
 
 
 func _show_banner(text: String, kind: StringName, ticks: int) -> void:
@@ -399,6 +459,7 @@ func _on_pause_pressed() -> void:
 func _show_results(winner_slot: int) -> void:
 	## One plate: win title + score. Rematch/Quit CTAs unlock on rematch_ready.
 	_clear_banner()
+	_hide_stun_cue()
 	_result_kind = &"win"
 	var title := "MATCH OVER"
 	if winner_slot == 0:
