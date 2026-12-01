@@ -146,6 +146,13 @@ const THROW_FLASH_ALPHA := 0.26
 const THROW_FLASH_ALPHA_MAX := 0.34
 const THROW_FLASH_HOLD := 0.12
 const THROW_FLASH_DECAY := 0.18
+## Counter-hit flash floors — soft lime cue α ≤ ~0.34, distinct from HIT/BLOCK, no wash.
+const COUNTER_LABEL_SIZE := 28
+const COUNTER_LABEL_OUTLINE := 7
+const COUNTER_FG := Color(0.62, 1.0, 0.48, 1.0)
+const COUNTER_PLATE := Color(0.04, 0.12, 0.05, 0.82)
+const COUNTER_FLASH_ALPHA := 0.3
+const COUNTER_FLASH_ALPHA_MAX := 0.34
 ## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
 const DAMAGE_HIT_SIZE := 40
 const DAMAGE_HIT_OUTLINE := 8
@@ -321,6 +328,21 @@ static func apply_throw_label(label: Label) -> void:
 	if label == null:
 		return
 	apply_outlined_label(label, THROW_LABEL_SIZE, THROW_FG, THROW_LABEL_OUTLINE)
+
+
+static func apply_counter_plate(plate: ColorRect) -> void:
+	## Soft COUNTER plate — glanceable on phones, no glow spam.
+	if plate == null:
+		return
+	plate.color = COUNTER_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_counter_label(label: Label) -> void:
+	if label == null:
+		return
+	apply_outlined_label(label, COUNTER_LABEL_SIZE, COUNTER_FG, COUNTER_LABEL_OUTLINE)
 
 
 static func apply_damage_pop(label: Label, blocked: bool) -> void:
