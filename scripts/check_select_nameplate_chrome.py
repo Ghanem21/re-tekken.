@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: kid-readable select bio + FREEZE/FRAME_DATA_SUB coexist floors."""
+"""Smoke: select name min deepen + BUTTON_SIZE / BLOCK_PUNCH_FOV coexist."""
 from __future__ import annotations
 
 import re
@@ -12,6 +12,7 @@ STYLE = GODOT / "ui/hud/hud_style.gd"
 PORTRAIT = GODOT / "ui/menus/character_portrait_stub.gd"
 SELECT = GODOT / "ui/menus/character_select.gd"
 SELECT_SCENE = GODOT / "ui/menus/character_select.tscn"
+FIGHT_CAM = GODOT / "stages/fight_camera.gd"
 
 BANNED = ("kazuya", "heihachi", "mishima", "jin kazama", "nina williams")
 
@@ -28,11 +29,10 @@ STYLE_MARKERS = [
     r"apply_select_side_name",
     r"apply_select_bio",
     r"apply_select_name_plate",
-    # Shared floors stay co-present when select bio deepen touches hud_style.
-    r"FREEZE_FLASH_ALPHA_MIN",
-    r"FREEZE_FLASH_ALPHA_MAX",
-    r"FRAME_DATA_SUB_SIZE",
-    r"FRAME_DATA_SUB_OUTLINE",
+    # Shared floors stay co-present when select name min deepen touches hud_style.
+    r"BUTTON_SIZE",
+    r"SETUP_CTA_OUTLINE",
+    r"SELECT_BIO_SIZE",
 ]
 
 PORTRAIT_MARKERS = [
@@ -63,7 +63,7 @@ TSCN_MARKERS = [
 
 def main() -> int:
     errors: list[str] = []
-    for path in (STYLE, PORTRAIT, SELECT, SELECT_SCENE):
+    for path in (STYLE, PORTRAIT, SELECT, SELECT_SCENE, FIGHT_CAM):
         if not path.is_file():
             errors.append(f"missing {path.relative_to(ROOT)}")
 
@@ -71,6 +71,7 @@ def main() -> int:
     portrait = PORTRAIT.read_text(encoding="utf-8") if PORTRAIT.is_file() else ""
     select = SELECT.read_text(encoding="utf-8") if SELECT.is_file() else ""
     scene = SELECT_SCENE.read_text(encoding="utf-8") if SELECT_SCENE.is_file() else ""
+    cam = FIGHT_CAM.read_text(encoding="utf-8") if FIGHT_CAM.is_file() else ""
 
     for pat in STYLE_MARKERS:
         if re.search(pat, style) is None:
@@ -86,8 +87,8 @@ def main() -> int:
             errors.append(f"character_select.tscn missing /{pat}/")
 
     m = re.search(r"SELECT_NAME_MIN\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 18:
-        errors.append("hud_style.gd: SELECT_NAME_MIN must be >= 18")
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: SELECT_NAME_MIN must be >= 20")
     m = re.search(r"SELECT_SIDE_NAME_SIZE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 32:
         errors.append("hud_style.gd: SELECT_SIDE_NAME_SIZE must be >= 32")
@@ -124,25 +125,19 @@ def main() -> int:
         if fs is None or int(fs.group(1)) < 22:
             errors.append(f"character_select.tscn: {node} font_size must be >= 22")
 
-    # FREEZE_* (#117) + FRAME_DATA_SUB (#116) coexistence floors.
-    m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) < 0.30:
-        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.32 (coexist)")
-    m = re.search(r"FREEZE_FLASH_ALPHA_MAX\s*:=\s*([0-9.]+)", style)
-    if m is None or not (0.3 <= float(m.group(1)) <= 0.34):
-        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MAX must stay soft in [0.3, 0.34] (coexist)")
-    m = re.search(r"FRAME_DATA_SUB_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 22:
-        errors.append("hud_style.gd: FRAME_DATA_SUB_SIZE must remain >= 22 (coexist)")
-    m = re.search(r"FRAME_DATA_SUB_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 7:
-        errors.append("hud_style.gd: FRAME_DATA_SUB_OUTLINE must remain >= 7 (coexist)")
+    # #132 BUTTON_SIZE + #131 BLOCK_PUNCH_FOV coexistence floors.
+    m = re.search(r"BUTTON_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: BUTTON_SIZE must remain >= 20 (coexist)")
+    m = re.search(r"BLOCK_PUNCH_FOV\s*:=\s*([0-9.]+)", cam)
+    if m is None or abs(float(m.group(1)) - 1.0) > 1e-6:
+        errors.append("fight_camera.gd: BLOCK_PUNCH_FOV must remain 1.0 (coexist)")
 
     # No card-y StyleBox panels for name plates — quiet wash only.
     if "StyleBoxFlat" in portrait and "name_plate" in portrait.lower():
         errors.append("portrait name plate should stay a quiet rect, not StyleBox card chrome")
 
-    blob = (style + "\n" + portrait + "\n" + select + "\n" + scene).lower()
+    blob = (style + "\n" + portrait + "\n" + select + "\n" + scene + "\n" + cam).lower()
     blob = blob.replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
         if ban in blob:
@@ -157,7 +152,7 @@ def main() -> int:
         return 1
     print(
         "check_select_nameplate_chrome: OK "
-        "(select bio 22/7; FREEZE_* + FRAME_DATA_SUB coexist)"
+        "(SELECT_NAME_MIN 20; BUTTON_SIZE 20 + BLOCK_PUNCH_FOV 1.0 coexist)"
     )
     return 0
 
