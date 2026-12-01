@@ -73,21 +73,28 @@ theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
 theme_override_font_sizes/font_size = 36
 text = "RE-TEKKEN"
 
+[node name="ModeBadge" type="Label" parent="RootMargin/VBox/Header/BrandBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.1, 0.12, 1)
+theme_override_font_sizes/font_size = 15
+text = "  VERSUS SETUP  "
+
 [node name="Subtitle" type="Label" parent="RootMargin/VBox/Header/BrandBlock"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.86, 0.9, 1)
 theme_override_font_sizes/font_size = 16
-text = "Aegis Circuit — Character Select"
+text = "Aegis Circuit — Versus Setup"
 
 [node name="PromptLabel" type="Label" parent="RootMargin/VBox/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_colors/font_color = Color(0.92, 0.94, 0.96, 1)
-theme_override_font_sizes/font_size = 20
-text = "Pick Player 1"
+theme_override_colors/font_color = Color(0.98, 0.98, 0.96, 1)
+theme_override_font_sizes/font_size = 22
+text = "1 · Pick Player 1"
 horizontal_alignment = 2
 vertical_alignment = 1
 
@@ -180,6 +187,13 @@ autowrap_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 8
 
+[node name="StageTitle" type="Label" parent="RootMargin/VBox/StageBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.35, 1)
+theme_override_font_sizes/font_size = 18
+text = "2 · Pick venue"
+
 [node name="StageHint" type="Label" parent="RootMargin/VBox/StageBlock"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -198,6 +212,13 @@ size_flags_horizontal = 3
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 6
+
+[node name="DummyTitle" type="Label" parent="RootMargin/VBox/DummyBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.88, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "3 · Practice dummy"
 
 [node name="DummyHint" type="Label" parent="RootMargin/VBox/DummyBlock"]
 unique_name_in_owner = true
@@ -220,22 +241,23 @@ theme_override_constants/separation = 16
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.65, 0.75, 0.8, 1)
+theme_override_colors/font_color = Color(0.7, 0.8, 0.85, 1)
 theme_override_font_sizes/font_size = 14
-text = "25 fighters · 2 stages"
+text = "25 fighters · 3 venues · Back = menu"
 vertical_alignment = 1
 
 [node name="CpuToggle" type="CheckButton" parent="RootMargin/VBox/Footer"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 17
 button_pressed = true
 text = "P2: CPU Opponent"
 
 [node name="FightButton" type="Button" parent="RootMargin/VBox/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 56)
+custom_minimum_size = Vector2(240, 64)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 disabled = true
 text = "FIGHT"

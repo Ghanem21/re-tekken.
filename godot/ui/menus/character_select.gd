@@ -18,8 +18,13 @@ extends Control
 @onready var stage_hint: Label = %StageHint
 @onready var cpu_toggle: CheckButton = %CpuToggle
 @onready var subtitle: Label = %Subtitle
+@onready var mode_badge: Label = %ModeBadge
+@onready var stage_title: Label = %StageTitle
+@onready var dummy_title: Label = %DummyTitle
 @onready var dummy_row: HBoxContainer = %DummyRow
 @onready var dummy_hint: Label = %DummyHint
+@onready var atmosphere_top: ColorRect = $AtmosphereTop
+@onready var atmosphere_accent: ColorRect = $AtmosphereAccent
 
 var _roster: Array[CharacterDef] = []
 var _stages: Array[StageDef] = []
@@ -27,6 +32,9 @@ var _cells: Array[Button] = []
 var _stage_buttons: Array[Button] = []
 var _dummy_buttons: Array[Button] = []
 var _picking_slot: int = 0  # 0 = P1, 1 = P2
+
+const _VERSUS_GOLD := Color(0.95, 0.78, 0.28, 1.0)
+const _TRAIN_TEAL := Color(0.35, 0.82, 0.86, 1.0)
 
 
 func _ready() -> void:
@@ -47,7 +55,9 @@ func _ready() -> void:
 		cpu_toggle.toggled.connect(_on_cpu_toggled)
 	_apply_mode_chrome()
 	_refresh_panels()
-	status_label.text = "%d fighters · %d stages" % [_roster.size(), _stages.size()]
+	status_label.text = "%d fighters · %d venues · Back = menu" % [
+		_roster.size(), _stages.size()
+	]
 	if _roster.size() != RosterCatalog.expected_count():
 		push_warning(
 			"Character select expected %d fighters, got %d"
@@ -62,20 +72,77 @@ func _ready() -> void:
 
 func _apply_mode_chrome() -> void:
 	var training := MatchSetup.is_training()
+	var accent := _TRAIN_TEAL if training else _VERSUS_GOLD
+	if mode_badge != null:
+		mode_badge.text = "  TRAINING SETUP  " if training else "  VERSUS SETUP  "
+		mode_badge.add_theme_color_override("font_color", Color(0.06, 0.08, 0.1, 1))
+		_style_badge_label(mode_badge, accent)
 	if subtitle != null:
 		subtitle.text = (
 			"Aegis Circuit — Training Setup"
 			if training
-			else "Aegis Circuit — Character Select"
+			else "Aegis Circuit — Versus Setup"
 		)
+		subtitle.add_theme_color_override("font_color", accent.lightened(0.35))
+	if stage_title != null:
+		stage_title.text = "2 · Pick venue"
+		stage_title.add_theme_color_override("font_color", accent)
+	if dummy_title != null:
+		dummy_title.visible = training
+		dummy_title.text = "3 · Practice dummy"
 	fight_button.text = "PRACTICE" if training else "FIGHT"
+	_style_cta_button(fight_button, accent, training)
 	if cpu_toggle != null:
 		cpu_toggle.visible = not training
 	if dummy_row != null:
 		dummy_row.visible = training
 		dummy_row.get_parent().visible = training
+	if atmosphere_top != null:
+		atmosphere_top.color = (
+			Color(0.12, 0.28, 0.32, 0.92) if training else Color(0.22, 0.24, 0.3, 0.92)
+		)
+	if atmosphere_accent != null:
+		atmosphere_accent.color = (
+			Color(0.12, 0.36, 0.38, 0.65) if training else Color(0.28, 0.22, 0.12, 0.55)
+		)
 	_refresh_cpu_label()
 	_refresh_dummy_buttons()
+
+
+func _style_badge_label(label: Label, fill: Color) -> void:
+	# Approximate a pill with outline + solid fill via theme colors only.
+	label.add_theme_color_override("font_outline_color", fill)
+	label.add_theme_constant_override("outline_size", 10)
+	label.add_theme_color_override("font_color", Color(0.06, 0.08, 0.1, 1))
+	label.add_theme_font_size_override("font_size", 15)
+
+
+func _style_cta_button(btn: Button, fill: Color, training: bool) -> void:
+	if btn == null:
+		return
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = fill.darkened(0.08 if training else 0.05)
+	normal.set_corner_radius_all(12)
+	normal.set_border_width_all(2)
+	normal.border_color = fill.lightened(0.2)
+	normal.content_margin_left = 18
+	normal.content_margin_right = 18
+	normal.content_margin_top = 12
+	normal.content_margin_bottom = 12
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = fill.lightened(0.1)
+	var disabled := normal.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color(0.18, 0.2, 0.24, 0.85)
+	disabled.border_color = Color(0.4, 0.42, 0.46, 0.7)
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", hover)
+	btn.add_theme_stylebox_override("pressed", hover)
+	btn.add_theme_stylebox_override("disabled", disabled)
+	btn.add_theme_color_override("font_color", Color(0.08, 0.1, 0.12, 1))
+	btn.add_theme_color_override("font_hover_color", Color(0.08, 0.1, 0.12, 1))
+	btn.add_theme_color_override("font_disabled_color", Color(0.65, 0.68, 0.72, 1))
+	btn.add_theme_font_size_override("font_size", 26)
+	btn.custom_minimum_size = Vector2(240, 64)
 
 
 func _build_grid() -> void:
@@ -195,15 +262,28 @@ func _refresh_panels() -> void:
 	fight_button.disabled = not both
 	if both:
 		if MatchSetup.is_training():
-			prompt_label.text = "Ready — set dummy options, then PRACTICE"
+			prompt_label.text = "Ready · set dummy, then PRACTICE"
 		else:
-			prompt_label.text = "Ready — pick arena if needed, then FIGHT"
+			prompt_label.text = "Ready · check venue, then FIGHT"
 	elif MatchSetup.p1_character == null:
-		prompt_label.text = "Pick Player 1"
+		prompt_label.text = "1 · Pick Player 1"
 		_picking_slot = 0
 	else:
-		prompt_label.text = "Pick Dummy / Player 2" if MatchSetup.is_training() else "Pick Player 2"
+		prompt_label.text = (
+			"1 · Pick Dummy"
+			if MatchSetup.is_training()
+			else "1 · Pick Player 2"
+		)
 		_picking_slot = 1
+	_style_prompt_label()
+
+
+func _style_prompt_label() -> void:
+	if prompt_label == null:
+		return
+	prompt_label.add_theme_font_size_override("font_size", 22)
+	prompt_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.75))
+	prompt_label.add_theme_constant_override("outline_size", 5)
 
 
 func _apply_side(
@@ -266,7 +346,12 @@ func _on_cpu_toggled(pressed: bool) -> void:
 func _refresh_cpu_label() -> void:
 	if cpu_toggle == null:
 		return
-	cpu_toggle.text = "P2: CPU Opponent" if MatchSetup.p2_is_cpu else "P2: Human"
+	cpu_toggle.text = "P2: CPU" if MatchSetup.p2_is_cpu else "P2: Human"
+	cpu_toggle.tooltip_text = (
+		"P2 is a simple CPU opponent"
+		if MatchSetup.p2_is_cpu
+		else "P2 is a human on the second pad"
+	)
 
 
 func _on_fight_pressed() -> void:
