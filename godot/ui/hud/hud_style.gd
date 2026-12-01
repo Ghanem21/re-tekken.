@@ -29,7 +29,7 @@ const STAGE_TILE_NAME_MIN := 24
 const STAGE_TILE_NAME_MAX := 28
 const STAGE_TILE_TAG_MIN := 18
 const STAGE_TILE_TAG_MAX := 18
-const STAGE_TILE_CHIP_SIZE := 14
+const STAGE_TILE_CHIP_SIZE := 16
 const STAGE_TILE_PLATE := Color(0.02, 0.03, 0.05, 0.86)
 const STAGE_TITLE_SIZE := 24
 ## Shout callout floors — ROUND START / FIGHT / KO / TIME on phones.
