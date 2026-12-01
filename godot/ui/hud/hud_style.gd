@@ -186,6 +186,17 @@ const WALL_FLASH_HOLD := 0.16
 const WALL_FLASH_DECAY := 0.16
 ## Graybox walls sit at ±12; trigger cue near the contact band.
 const WALL_EDGE_X := 11.15
+## Juggle / airborne height floors — soft sky flash α ≤ ~0.34, no wash.
+const JUGGLE_LABEL_SIZE := 28
+const JUGGLE_LABEL_OUTLINE := 7
+const JUGGLE_FG := Color(0.62, 0.86, 1.0, 1.0)
+const JUGGLE_PLATE := Color(0.04, 0.08, 0.14, 0.82)
+const JUGGLE_FLASH_ALPHA := 0.26
+const JUGGLE_FLASH_ALPHA_MAX := 0.34
+const JUGGLE_FLASH_HOLD := 0.14
+const JUGGLE_FLASH_DECAY := 0.16
+## Feet height band where airborne juggle reads on phone fight-cam.
+const JUGGLE_HEIGHT_Y := 0.65
 ## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
 const DAMAGE_HIT_SIZE := 40
 const DAMAGE_HIT_OUTLINE := 8
@@ -410,6 +421,26 @@ static func apply_wall_label(label: Label) -> void:
 static func near_wall_edge(world_x: float) -> bool:
 	## Presentation helper — graybox WallL/WallR contact band.
 	return absf(world_x) >= WALL_EDGE_X
+
+
+static func apply_juggle_plate(plate: ColorRect) -> void:
+	## Soft AIR height plate — glanceable juggle cue, no glow spam.
+	if plate == null:
+		return
+	plate.color = JUGGLE_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_juggle_label(label: Label) -> void:
+	if label == null:
+		return
+	apply_outlined_label(label, JUGGLE_LABEL_SIZE, JUGGLE_FG, JUGGLE_LABEL_OUTLINE)
+
+
+static func is_juggle_height(world_y: float) -> bool:
+	## Presentation helper — airborne enough to read as a juggle on phones.
+	return world_y >= JUGGLE_HEIGHT_Y
 
 
 static func apply_damage_pop(label: Label, blocked: bool) -> void:

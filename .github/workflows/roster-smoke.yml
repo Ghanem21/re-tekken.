@@ -85,6 +85,8 @@ jobs:
         run: python3 scripts/check_counter_hit_flash.py
       - name: Verify wall bounce/splat readability (soft α)
         run: python3 scripts/check_wall_bounce_splat.py
+      - name: Verify juggle/airborne height cue readability (soft α)
+        run: python3 scripts/check_juggle_airborne_cue.py
       - name: Verify block/stun readability (rim + stun plate)
         run: python3 scripts/check_block_stun_readability.py
       - name: Verify damage popup HIT/BLOCK readability
