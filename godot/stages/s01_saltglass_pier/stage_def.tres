@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://stages/stage_def.gd" id="1_sd"]
+
+[resource]
+script = ExtResource("1_sd")
+stage_id = "s01"
+public_name = "Saltglass Pier"
+tagline = "Sun-bleached Circuit pier — salt air and sponsor banners"
+backdrop_kind = "pier"
+floor_color = Color(0.24, 0.27, 0.31, 1)
+wall_color = Color(0.38, 0.34, 0.3, 1)
+accent_color = Color(0.95, 0.72, 0.22, 1)
+trim_color = Color(0.12, 0.58, 0.6, 1)
+sky_color = Color(0.55, 0.74, 0.9, 1)
+key_color = Color(1, 0.96, 0.9, 1)
+fill_color = Color(0.62, 0.78, 0.92, 1)
+rim_color = Color(0.95, 0.92, 0.85, 1)
+key_energy = 1.15
+fill_energy = 0.4
+rim_energy = 0.55

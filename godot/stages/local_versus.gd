@@ -1,9 +1,10 @@
-## Local versus — graybox stage, fixed-tick combat, virtual pad.
+## Local versus — graybox stage shell, fixed-tick combat, virtual pad.
 ##
-## CharacterDefs come from MatchSetup (select screen). Scene defaults remain
-## C01/C02 only as editor fallback when MatchSetup is empty.
+## CharacterDefs + StageDef come from MatchSetup (select screen). Scene defaults
+## remain C01/C02 + Saltglass Pier only as editor fallback when MatchSetup is empty.
 extends Node3D
 
+@onready var stage_root: Node3D = $Stage
 @onready var p1: FighterController = $Fighters/P1
 @onready var p2: FighterController = $Fighters/P2
 @onready var camera: Camera3D = $Camera3D
@@ -11,12 +12,16 @@ extends Node3D
 
 
 func _ready() -> void:
+	var stage_def := MatchSetup.ensure_stage()
+	StageVisual.apply(stage_root, stage_def)
 	if MatchSetup.p1_character != null:
 		p1.apply_character_def(MatchSetup.p1_character)
 	if MatchSetup.p2_character != null:
 		p2.apply_character_def(MatchSetup.p2_character)
 	if hud != null and hud.has_method("bind_fighters"):
 		hud.bind_fighters(p1, p2)
+	if hud != null and hud.has_method("set_stage_name") and stage_def != null:
+		hud.set_stage_name(stage_def.public_name)
 	MatchDirector.start_match([p1, p2])
 
 

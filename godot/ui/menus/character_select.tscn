@@ -173,6 +173,22 @@ text = "P2"
 horizontal_alignment = 1
 autowrap_mode = 2
 
+[node name="StageBlock" type="VBoxContainer" parent="RootMargin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StageHint" type="Label" parent="RootMargin/VBox/StageBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.92, 1)
+theme_override_font_sizes/font_size = 16
+text = "Arena: Saltglass Pier"
+
+[node name="StageRow" type="HBoxContainer" parent="RootMargin/VBox/StageBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
 [node name="Footer" type="HBoxContainer" parent="RootMargin/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 16
@@ -183,7 +199,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.65, 0.75, 0.8, 1)
 theme_override_font_sizes/font_size = 14
-text = "25 fighters ready"
+text = "25 fighters · 2 stages"
 vertical_alignment = 1
 
 [node name="FightButton" type="Button" parent="RootMargin/VBox/Footer"]

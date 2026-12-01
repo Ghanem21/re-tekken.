@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StageDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://stages/stage_def.gd" id="1_sd"]
+
+[resource]
+script = ExtResource("1_sd")
+stage_id = "s02"
+public_name = "Quarry Lamp Bowl"
+tagline = "Warm quarry bowl under forge-lamp glow — ochre stone and ember posts"
+backdrop_kind = "quarry"
+floor_color = Color(0.52, 0.36, 0.2, 1)
+wall_color = Color(0.32, 0.2, 0.12, 1)
+accent_color = Color(0.95, 0.48, 0.12, 1)
+trim_color = Color(0.22, 0.16, 0.12, 1)
+sky_color = Color(0.72, 0.48, 0.28, 1)
+key_color = Color(1, 0.82, 0.55, 1)
+fill_color = Color(0.75, 0.45, 0.28, 1)
+rim_color = Color(1, 0.7, 0.35, 1)
+key_energy = 1.25
+fill_energy = 0.45
+rim_energy = 0.7
