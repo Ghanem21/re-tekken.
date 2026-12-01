@@ -18,6 +18,7 @@ REQUIRED_FILES = [
     GODOT / "input" / "tests" / "input_mobile_smoke.gd",
     GODOT / "ui" / "virtual_pad" / "virtual_pad.gd",
     GODOT / "ui" / "virtual_pad" / "virtual_pad.tscn",
+    GODOT / "ui" / "virtual_pad" / "pad_style.gd",
     GODOT / "app" / "settings_stub.gd",
     ROOT / "docs" / "control-schemes.md",
 ]
@@ -63,8 +64,34 @@ def main() -> int:
     )
     errors += must_contain(
         GODOT / "ui" / "virtual_pad" / "virtual_pad.gd",
-        [r"StickArea", r"btn_block", r"virtual_pad_opacity", r"_layout_pad"],
+        [r"StickArea", r"btn_block", r"virtual_pad_opacity", r"_layout_pad", r"PadStyle"],
     )
+    errors += must_contain(
+        GODOT / "ui" / "virtual_pad" / "pad_style.gd",
+        [
+            r"class_name PadStyle",
+            r"MIN_ATTACK_BTN",
+            r"MIN_STICK",
+            r"MIN_OPACITY",
+            r"apply_attack_button",
+        ],
+    )
+    pad_style = (GODOT / "ui" / "virtual_pad" / "pad_style.gd").read_text(encoding="utf-8")
+    m = re.search(r"MIN_ATTACK_BTN\s*:=\s*([0-9.]+)", pad_style)
+    if m is None or float(m.group(1)) < 120.0:
+        errors.append("pad_style.gd: MIN_ATTACK_BTN must be >= 120 for kid/phone hit targets")
+    m = re.search(r"MIN_STICK\s*:=\s*([0-9.]+)", pad_style)
+    if m is None or float(m.group(1)) < 260.0:
+        errors.append("pad_style.gd: MIN_STICK must be >= 260")
+    m = re.search(r"MIN_OPACITY\s*:=\s*([0-9.]+)", pad_style)
+    if m is None or float(m.group(1)) < 0.65:
+        errors.append("pad_style.gd: MIN_OPACITY must be >= 0.65")
+
+    settings = (GODOT / "app" / "settings_stub.gd").read_text(encoding="utf-8")
+    m = re.search(r"virtual_pad_opacity:\s*float\s*=\s*([0-9.]+)", settings)
+    if m is None or float(m.group(1)) < 0.7:
+        errors.append("settings_stub.gd: default virtual_pad_opacity must be >= 0.7")
+
     errors += must_contain(
         GODOT / "ui" / "virtual_pad" / "virtual_pad.tscn",
         [r'uid="uid://virtualpadstub01"', r'name="LP"', r'name="Block"', r'name="Knob"'],
@@ -75,7 +102,7 @@ def main() -> int:
     )
     errors += must_contain(
         GODOT / "project.godot",
-        [r'InputAdapter="\*res://input/input_adapter.gd"', r'orientation=4'],
+        [r'InputAdapter="\*res://input/input_adapter.gd"', r"orientation=4"],
     )
     # Desktop map still present — do not regress keyboard/gamepad.
     errors += must_contain(
@@ -83,13 +110,25 @@ def main() -> int:
         [r"p1_lp=", r"p1_block=", r"JoypadButton", r"p2_lp="],
     )
 
+    blob = "\n".join(
+        (GODOT / rel).read_text(encoding="utf-8").lower()
+        for rel in (
+            "ui/virtual_pad/virtual_pad.gd",
+            "ui/virtual_pad/pad_style.gd",
+            "app/settings_stub.gd",
+        )
+    )
+    for banned in ("kazuya", "heihachi", "mishima", "tekken", "soulcalibur"):
+        if banned in blob:
+            errors.append(f"banned IP string '{banned}'")
+
     if errors:
         for e in errors:
             print(e, file=sys.stderr)
         print(f"check_mobile_controls: {len(errors)} failure(s)", file=sys.stderr)
         return 1
 
-    print("check_mobile_controls: OK")
+    print("check_mobile_controls: OK (pad readability floors)")
     return 0
 
 

@@ -26,7 +26,7 @@ Mobile default pairs `simplified_specials` + `mobile`.
 ## Virtual pad (landscape)
 
 - Left **stick** zone with visible knob; right **diamond** LP/RP/LK/RK; dedicated **Block** (+ Dash).
-- Larger hit targets (~104px attack buttons), semi-transparent styling, opacity/scale from `SettingsStub`.
+- Kid/phone-readable: ≥120px attack buttons, ≥260px stick, high-contrast Circuit chrome via `PadStyle`, default opacity ≥0.7 from `SettingsStub`.
 - Scene: `godot/ui/virtual_pad/virtual_pad.tscn`.
 
 ## Desktop / gamepad
