@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"string_b"
+display_name = "Delayed Breach"
+startup = 7
+active = 3
+recovery = 14
+damage = 98.0
+chip_damage = 9.8
+hitstun = 18
+blockstun = 14
+knockback = 4.3
+launch_force = 0.0
+hit_height = 1
+causes_knockdown = true
+active_forward_boost = 1.6
+hitbox_center = Vector3(1.2, 1.2, 0)
+hitbox_half_extents = Vector3(0.34, 0.36, 0.26)
+

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"string_b"
+display_name = "Soft Lock Mid"
+startup = 7
+active = 3
+recovery = 15
+damage = 115.0
+chip_damage = 11.5
+hitstun = 20
+blockstun = 16
+knockback = 4.7
+launch_force = 0.0
+hit_height = 1
+causes_knockdown = true
+active_forward_boost = 1.6
+hitbox_center = Vector3(1.25, 1.2, 0)
+hitbox_half_extents = Vector3(0.34, 0.36, 0.26)
+
