@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: phone-readable versus/training setup chrome on character select."""
+"""Smoke: versus setup meta deepen + BLOCK_FLASH_DECAY/BANNER_PLATE_TINT/SELECT_BIO coexist."""
 from __future__ import annotations
 
 import re
@@ -46,6 +46,8 @@ TSCN_MARKERS = [
 STYLE_MARKERS = [
     r"SETUP_PROMPT_SIZE",
     r"SETUP_PROMPT_OUTLINE",
+    r"SETUP_META_SIZE",
+    r"SETUP_META_OUTLINE",
     r"SETUP_CTA_MIN",
     r"SETUP_CTA_FONT",
     r"SETUP_CTA_OUTLINE",
@@ -53,11 +55,11 @@ STYLE_MARKERS = [
     r"apply_setup_prompt",
     r"apply_setup_cta",
     r"apply_setup_meta",
-    # Shared floors stay co-present when versus setup touches hud_style.
-    r"MODE_TILE_MIN",
-    r"COMBO_COUNT_PLATE_MIN",
-    r"COMBO_COUNT_SIZE",
-    r"COMBO_COUNT_FLASH_ALPHA",
+    # Shared floors stay co-present when setup meta deepen touches hud_style.
+    r"BLOCK_FLASH_DECAY",
+    r"BANNER_PLATE_TINT",
+    r"SELECT_BIO_SIZE",
+    r"SELECT_BIO_OUTLINE",
 ]
 
 
@@ -87,6 +89,12 @@ def main() -> int:
     m = re.search(r"SETUP_PROMPT_OUTLINE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 8:
         errors.append("hud_style.gd: SETUP_PROMPT_OUTLINE must be >= 8")
+    m = re.search(r"SETUP_META_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: SETUP_META_SIZE must be >= 20")
+    m = re.search(r"SETUP_META_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: SETUP_META_OUTLINE must be >= 7")
     m = re.search(r"SETUP_CTA_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
     if m is None or float(m.group(1)) < 300.0 or float(m.group(2)) < 84.0:
         errors.append("hud_style.gd: SETUP_CTA_MIN must be at least 300x84")
@@ -103,7 +111,22 @@ def main() -> int:
     if alpha is None or float(alpha.group(1)) < 0.84:
         errors.append("hud_style.gd: SETUP_CTA_PLATE alpha must be >= 0.84")
 
-    blob = (gd + "\n" + tscn).lower().replace("re-tekken", "").replace("retekken", "")
+    # #119 micro VFX + #118 SELECT_BIO coexistence floors.
+    m = re.search(r"BLOCK_FLASH_DECAY\s*:=\s*([0-9.]+)", style)
+    if m is None or abs(float(m.group(1)) - 0.18) > 1e-6:
+        errors.append("hud_style.gd: BLOCK_FLASH_DECAY must remain 0.18 (coexist)")
+    m = re.search(r"BANNER_PLATE_TINT\s*:=\s*([0-9.]+)", style)
+    if m is None or not (0.28 <= float(m.group(1)) <= 0.34):
+        errors.append("hud_style.gd: BANNER_PLATE_TINT must stay soft in [0.28, 0.34] (coexist)")
+    m = re.search(r"SELECT_BIO_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 22:
+        errors.append("hud_style.gd: SELECT_BIO_SIZE must remain >= 22 (coexist)")
+    m = re.search(r"SELECT_BIO_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: SELECT_BIO_OUTLINE must remain >= 7 (coexist)")
+
+    blob = (gd + "\n" + tscn + "\n" + style).lower()
+    blob = blob.replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
         if ban in blob:
             errors.append(f"banned IP string: {ban!r}")
@@ -115,7 +138,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_versus_setup_chrome: OK (setup CTA 300×84; MODE + COMBO_COUNT coexist)")
+    print(
+        "check_versus_setup_chrome: OK "
+        "(setup meta 20/7; BLOCK_FLASH_DECAY + BANNER_PLATE_TINT + SELECT_BIO coexist)"
+    )
     return 0
 
 
