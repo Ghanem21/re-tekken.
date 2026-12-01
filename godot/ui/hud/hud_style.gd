@@ -86,6 +86,17 @@ const INPUT_BUFFER_PLATE_MIN := Vector2(400, 56)
 const INPUT_BUFFER_PLATE := Color(0.02, 0.05, 0.08, 0.84)
 const INPUT_BUFFER_MAX_EVENTS := 6
 const INPUT_BUFFER_IDLE := "INPUT · LP · RP · LK · RK"
+## Training frame-data / advantage floors — kid glanceable S·A·R + HIT/BLK.
+const FRAME_DATA_SIZE := 22
+const FRAME_DATA_OUTLINE := 6
+const FRAME_DATA_SUB_SIZE := 20
+const FRAME_DATA_SUB_OUTLINE := 5
+const FRAME_DATA_FG := Color(0.96, 0.98, 0.9, 1.0)
+const FRAME_DATA_SUB_FG := Color(0.88, 0.95, 0.78, 1.0)
+const FRAME_DATA_PLATE_MIN := Vector2(400, 84)
+const FRAME_DATA_PLATE := Color(0.03, 0.06, 0.04, 0.84)
+const FRAME_DATA_IDLE := "FRAMES · pick a move"
+const FRAME_DATA_ADV_IDLE := "HIT / BLK after connect"
 ## Match combo-counter floors — kid glanceable HIT count on phones.
 const COMBO_COUNT_SIZE := 36
 const COMBO_COUNT_OUTLINE := 9
@@ -548,6 +559,57 @@ static func format_input_buffer_line(events: PackedStringArray) -> String:
 	while clipped.size() > INPUT_BUFFER_MAX_EVENTS:
 		clipped.remove_at(0)
 	return " · ".join(clipped)
+
+
+static func apply_frame_data_plate(plate: ColorRect) -> void:
+	## Quiet wash under the training frame-data / advantage strip.
+	if plate == null:
+		return
+	plate.custom_minimum_size = FRAME_DATA_PLATE_MIN
+	plate.color = FRAME_DATA_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_frame_data_label(label: Label) -> void:
+	## Kid-readable S·A·R line — phone glance, no dense spreadsheet.
+	apply_outlined_label(label, FRAME_DATA_SIZE, FRAME_DATA_FG, FRAME_DATA_OUTLINE)
+
+
+static func apply_frame_data_sub(label: Label) -> void:
+	## HIT/BLK advantage subline under the frame strip.
+	apply_outlined_label(label, FRAME_DATA_SUB_SIZE, FRAME_DATA_SUB_FG, FRAME_DATA_SUB_OUTLINE)
+
+
+static func format_signed_frames(frames: int) -> String:
+	## Plus/minus frame advantage for kids — ASCII + / - only.
+	if frames > 0:
+		return "+%d" % frames
+	if frames < 0:
+		return "%d" % frames
+	return "0"
+
+
+static func format_frame_data_primary(move: MoveDef) -> String:
+	## Startup · Active · Recovery for the current training move.
+	if move == null:
+		return FRAME_DATA_IDLE
+	return "S%d · A%d · R%d" % [move.startup, move.active, move.recovery]
+
+
+static func format_frame_data_advantage(move: MoveDef) -> String:
+	## Data-card HIT/BLK advantage (stun − recovery) — kid glanceable.
+	if move == null:
+		return FRAME_DATA_ADV_IDLE
+	var on_hit := move.hitstun - move.recovery
+	var on_blk := move.blockstun - move.recovery
+	return "HIT %s · BLK %s" % [format_signed_frames(on_hit), format_signed_frames(on_blk)]
+
+
+static func format_live_frame_advantage(frames: int, blocked: bool) -> String:
+	## Last connect readout after a training hit/block.
+	var tag := "BLK" if blocked else "HIT"
+	return "LAST %s %s" % [format_signed_frames(frames), tag]
 
 
 static func apply_combo_count_plate(plate: ColorRect) -> void:

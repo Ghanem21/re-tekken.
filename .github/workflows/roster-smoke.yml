@@ -125,6 +125,8 @@ jobs:
         run: python3 scripts/check_combo_counter_chrome.py
       - name: Verify training input-buffer / command-history strip
         run: python3 scripts/check_input_buffer_chrome.py
+      - name: Verify training frame-data / advantage strip
+        run: python3 scripts/check_frame_data_chrome.py
       - name: Verify results screen readability polish
         run: python3 scripts/check_results_screen_polish.py
       - name: Verify results rematch/quit CTA floors

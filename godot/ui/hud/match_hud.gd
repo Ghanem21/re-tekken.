@@ -45,6 +45,9 @@ extends Control
 @onready var combo_hint_sub: Label = $ComboHintSub
 @onready var input_buffer_plate: ColorRect = $InputBufferPlate
 @onready var input_buffer_label: Label = $InputBufferPlate/InputBufferLabel
+@onready var frame_data_plate: ColorRect = $FrameDataPlate
+@onready var frame_data_label: Label = $FrameDataPlate/FrameDataLabel
+@onready var frame_data_sub: Label = $FrameDataPlate/FrameDataSub
 @onready var stun_plate: ColorRect = $StunPlate
 @onready var stun_label: Label = $StunPlate/StunLabel
 @onready var throw_plate: ColorRect = $ThrowPlate
@@ -95,6 +98,9 @@ var _combo_attacker_slot: int = -1
 var _combo_hold_ticks: int = 0
 var _input_cmd_hist: PackedStringArray = PackedStringArray()
 var _input_prev_frame: Dictionary = {}
+var _frame_data_key: String = ""
+var _frame_live_ticks: int = 0
+var _frame_live_line: String = ""
 var _load_tip_index: int = 0
 
 const _MATCH_START_TIPS := [
@@ -183,6 +189,10 @@ func _apply_readability() -> void:
 	HudStyle.apply_input_buffer_plate(input_buffer_plate)
 	HudStyle.apply_input_buffer_label(input_buffer_label)
 	_set_input_buffer_visible(false)
+	HudStyle.apply_frame_data_plate(frame_data_plate)
+	HudStyle.apply_frame_data_label(frame_data_label)
+	HudStyle.apply_frame_data_sub(frame_data_sub)
+	_set_frame_data_visible(false)
 	HudStyle.apply_combo_count_plate(combo_plate)
 	HudStyle.apply_combo_count_label(combo_label)
 	_hide_combo_counter()
@@ -248,6 +258,7 @@ func bind_cpu_toggle(is_cpu: bool, callback: Callable) -> void:
 	_show_dummy_state(false)
 	_set_combo_hint_visible(false)
 	_set_input_buffer_visible(false)
+	_set_frame_data_visible(false)
 	_refresh_cpu_toggle()
 	_refresh_p2_label()
 
@@ -265,6 +276,8 @@ func bind_training_dummy(label: String, callback: Callable) -> void:
 	_reset_input_buffer_strip()
 	_set_input_buffer_visible(true)
 	_refresh_input_buffer_strip(true)
+	_set_frame_data_visible(true)
+	_refresh_frame_data(true)
 	_refresh_p2_label()
 	_refresh_wins()
 
@@ -275,6 +288,7 @@ func bind_combo_fighter(fighter: FighterController) -> void:
 	if _training_ui:
 		_set_combo_hint_visible(true)
 		_refresh_combo_hint(true)
+		_refresh_frame_data(true)
 
 
 func set_dummy_label(label: String) -> void:
@@ -390,6 +404,8 @@ func _physics_process(_delta: float) -> void:
 	if _training_ui:
 		_refresh_combo_hint(false)
 		_refresh_input_buffer_strip(false)
+		_refresh_frame_data(false)
+		_tick_frame_live_line()
 	_tick_break_cue()
 	_tick_throw_cue()
 	_tick_wall_cue()
@@ -426,6 +442,69 @@ func _set_input_buffer_visible(show_strip: bool) -> void:
 		input_buffer_plate.visible = show_strip
 	if input_buffer_label != null and not show_strip:
 		input_buffer_label.text = ""
+
+
+func _set_frame_data_visible(show_strip: bool) -> void:
+	if frame_data_plate != null:
+		frame_data_plate.visible = show_strip
+	if not show_strip:
+		_frame_data_key = ""
+		_frame_live_ticks = 0
+		_frame_live_line = ""
+		if frame_data_label != null:
+			frame_data_label.text = ""
+		if frame_data_sub != null:
+			frame_data_sub.text = ""
+
+
+func _refresh_frame_data(force: bool = false) -> void:
+	## Training-only S·A·R + HIT/BLK advantage for the current P1 move.
+	if not _training_ui or frame_data_label == null:
+		return
+	var move: MoveDef = null
+	if _combo_fighter != null:
+		move = _combo_fighter.current_move
+	var key := ""
+	if move != null:
+		key = "%s|%d|%d|%d" % [String(move.move_id), move.startup, move.active, move.recovery]
+	if not force and key == _frame_data_key and _frame_live_ticks <= 0:
+		return
+	_frame_data_key = key
+	frame_data_label.text = HudStyle.format_frame_data_primary(move)
+	HudStyle.apply_frame_data_label(frame_data_label)
+	if frame_data_sub != null:
+		if _frame_live_ticks > 0 and not _frame_live_line.is_empty():
+			frame_data_sub.text = _frame_live_line
+		else:
+			frame_data_sub.text = HudStyle.format_frame_data_advantage(move)
+		HudStyle.apply_frame_data_sub(frame_data_sub)
+	HudStyle.apply_frame_data_plate(frame_data_plate)
+	_set_frame_data_visible(true)
+
+
+func _note_frame_data_connect(attacker_slot: int, blocked: bool) -> void:
+	## Live LAST +/− after a training connect — stun vs frames left on the move.
+	if not _training_ui:
+		return
+	var attacker: FighterController = _p1_fighter if attacker_slot == 0 else _p2_fighter
+	if attacker == null or attacker.current_move == null:
+		return
+	var move: MoveDef = attacker.current_move
+	var stun := move.blockstun if blocked else move.hitstun
+	var frames_left := maxi(0, move.total_frames() - attacker.move_frame)
+	var adv := stun - frames_left
+	_frame_live_line = HudStyle.format_live_frame_advantage(adv, blocked)
+	_frame_live_ticks = 90
+	_refresh_frame_data(true)
+
+
+func _tick_frame_live_line() -> void:
+	if _frame_live_ticks <= 0:
+		return
+	_frame_live_ticks -= 1
+	if _frame_live_ticks <= 0:
+		_frame_live_line = ""
+		_refresh_frame_data(true)
 
 
 func _reset_input_buffer_strip() -> void:
@@ -550,6 +629,7 @@ func _on_hit_connected(
 	_spawn_damage_pop(defender_slot, damage, blocked)
 	_show_stun_cue(blocked, defender_slot, is_counter, is_launcher, is_perfect)
 	_note_combo_hit(attacker_slot, blocked)
+	_note_frame_data_connect(attacker_slot, blocked)
 	if sfx != null:
 		sfx.play_hit(blocked, clampf(damage / 120.0, 0.35, 1.25))
 
