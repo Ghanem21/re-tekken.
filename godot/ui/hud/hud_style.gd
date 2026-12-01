@@ -205,7 +205,7 @@ const MODE_TRAIN_TEXT := Color(0.04, 0.1, 0.12, 1.0)
 const MODE_OPTIONS_TEXT := Color(0.96, 0.98, 1.0, 1.0)
 const MODE_HINT_FG := Color(0.96, 0.98, 1.0, 1.0)
 const MODE_HINT_PLATE := Color(0.02, 0.05, 0.09, 0.88)
-const MODE_HINT_PLATE_BORDER := Color(0.62, 0.84, 0.92, 0.52)
+const MODE_HINT_PLATE_BORDER := Color(0.62, 0.84, 0.92, 0.55)
 const MODE_HINT_PULSE := 0.18
 ## Match loading / ROUND START tip floors — denser kid glance strip under the shout.
 const LOAD_TIP_SIZE := 26

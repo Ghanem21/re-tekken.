@@ -56,6 +56,7 @@ STYLE_MARKERS = [
     r"MODE_HINT_SIZE",
     r"MODE_HINT_PLATE_MIN",
     r"MODE_HINT_PLATE",
+    r"MODE_HINT_PLATE_BORDER",
     r"apply_mode_tile",
     r"apply_mode_hint",
     r"apply_mode_hint_plate",
@@ -107,6 +108,23 @@ def main() -> int:
     )
     if alpha is None or float(alpha.group(1)) < 0.86:
         errors.append("hud_style.gd: MODE_HINT_PLATE alpha must be >= 0.86")
+    border_a = re.search(
+        r"MODE_HINT_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if border_a is None or float(border_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: MODE_HINT_PLATE_BORDER alpha must be >= 0.55")
+    if border_a is not None and float(border_a.group(1)) > 0.86:
+        errors.append("hud_style.gd: MODE_HINT_PLATE_BORDER alpha must stay under soft-wash ≤0.86")
+    # #151 DUMMY_STATE_PLATE_BORDER coexistence floor.
+    dummy_border = re.search(
+        r"DUMMY_STATE_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if dummy_border is None or float(dummy_border.group(1)) < 0.55:
+        errors.append(
+            "hud_style.gd: DUMMY_STATE_PLATE_BORDER alpha must remain >= 0.55 (coexist)"
+        )
 
     # Kid-readable mode labels present; avoid opaque VERSUS-only chrome.
     if re.search(r'text = "VERSUS"', tscn) is not None:
@@ -124,7 +142,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_mode_select_chrome: OK (mode tiles 104h / tip 80h; LAUNCH+JUGGLE coexist)")
+    print(
+        "check_mode_select_chrome: OK "
+        "(MODE_HINT_PLATE_BORDER α0.55; DUMMY_STATE_PLATE_BORDER α0.55 coexist)"
+    )
     return 0
 
 
