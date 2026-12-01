@@ -101,6 +101,8 @@ jobs:
         run: python3 scripts/check_hud_readability.py
       - name: Verify ROUND START / FIGHT / KO banner readability
         run: python3 scripts/check_round_banner_chrome.py
+      - name: Verify match timer / clock readability
+        run: python3 scripts/check_match_timer_chrome.py
       - name: Verify results screen readability polish
         run: python3 scripts/check_results_screen_polish.py
       - name: Verify results rematch/quit CTA floors
