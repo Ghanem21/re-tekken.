@@ -14,8 +14,13 @@ const MATCH_NAME_PLATE := Color(0.02, 0.04, 0.07, 0.86)
 const MATCH_NAME_PLATE_BORDER := Color(0.92, 0.96, 1.0, 0.3)
 const TIMER_SIZE := 52
 const TIMER_OUTLINE := 11
-const ROUND_SIZE := 20
-const ROUND_OUTLINE := 6
+## Round-win pip floors — kid glanceable score under the match clock.
+const ROUND_SIZE := 24
+const ROUND_OUTLINE := 8
+const ROUND_PLATE_MIN := Vector2(188, 44)
+const ROUND_PLATE := Color(0.02, 0.04, 0.07, 0.84)
+const WIN_PIP_FILLED := "●"
+const WIN_PIP_EMPTY := "○"
 const STAGE_SIZE := 16
 ## Shout callout floors — ROUND START / FIGHT / KO / TIME on phones.
 const BANNER_SIZE := 64
@@ -360,7 +365,28 @@ static func apply_timer_label(label: Label, urgent: bool = false) -> void:
 
 
 static func apply_round_label(label: Label) -> void:
+	## Kid-readable round-win pips under the match clock.
 	apply_outlined_label(label, ROUND_SIZE, ROUND_FG, ROUND_OUTLINE)
+
+
+static func apply_round_plate(plate: ColorRect) -> void:
+	## Quiet wash under round-win pips so the score clears busy stages.
+	if plate == null:
+		return
+	plate.custom_minimum_size = ROUND_PLATE_MIN
+	plate.color = ROUND_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func format_win_pips(wins: int, needed: int = 2) -> String:
+	## Compact ●/○ pip row — filled count = round wins, empty = remaining.
+	var count := maxi(needed, 1)
+	var filled := clampi(wins, 0, count)
+	var parts: PackedStringArray = []
+	for i in count:
+		parts.append(WIN_PIP_FILLED if i < filled else WIN_PIP_EMPTY)
+	return " ".join(parts)
 
 
 static func apply_health_plate(plate: ColorRect) -> void:
