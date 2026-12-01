@@ -31,6 +31,8 @@ jobs:
         run: python3 scripts/check_c17_c25_deep_kits.py
       - name: Verify selectable stages
         run: python3 scripts/check_stages.py
+      - name: Verify stage select chrome polish
+        run: python3 scripts/check_stage_select_chrome.py
       - name: Verify simple CPU opponent wiring
         run: python3 scripts/check_simple_cpu.py
       - name: Verify hit VFX / camera juice wiring
