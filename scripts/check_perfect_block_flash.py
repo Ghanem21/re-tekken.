@@ -43,6 +43,9 @@ def main() -> int:
         "KD_FLASH_ALPHA",
         "JUMP_FLASH_ALPHA",
         "BLOCK_FLASH_ALPHA",
+        "MODE_HINT_PLATE",
+        "MODE_HINT_PULSE",
+        "func pulse_mode_hint",
     ):
         if needle not in style:
             errors.append(f"hud_style.gd missing {needle}")
@@ -141,7 +144,7 @@ def main() -> int:
         return 1
     print(
         "check_perfect_block_flash: OK "
-        "(deepened soft PERFECT just-guard ≤0.34; THROW_BREAK + KD + JUMP floors coexist)"
+        "(deepened soft PERFECT just-guard ≤0.34; THROW_BREAK + MODE_HINT + KD + JUMP floors coexist)"
     )
     return 0
 
