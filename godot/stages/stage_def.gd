@@ -7,7 +7,7 @@ extends Resource
 @export var stage_id: String = "s00"
 @export var public_name: String = ""
 @export var tagline: String = ""
-## Visual recipe key used by StageVisual (pier, quarry, …).
+## Visual recipe key used by StageVisual (pier, quarry, rail, …).
 @export var backdrop_kind: String = "pier"
 
 @export_group("Color blocks (phone-readable)")

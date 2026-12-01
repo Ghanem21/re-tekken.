@@ -54,6 +54,8 @@ static func _rebuild_decor(stage_root: Node3D, def: StageDef) -> void:
 	match def.backdrop_kind:
 		"quarry":
 			_build_quarry(decor, def)
+		"rail":
+			_build_rail(decor, def)
 		_:
 			_build_pier(decor, def)
 
@@ -162,4 +164,44 @@ static func _build_quarry(decor: Node3D, def: StageDef) -> void:
 			lamp,
 			_mat(def.accent_color.lightened(0.15), 0.3, 0.1, 0.85),
 			Transform3D(Basis(), Vector3(x, 3.7, -6.5))
+		))
+
+
+static func _build_rail(decor: Node3D, def: StageDef) -> void:
+	# Night alpine rail cut — tall rock ribs + cyan rails + magenta signs.
+	# Back cliff face (cool indigo mass, distinct from pier water / quarry bowl).
+	decor.add_child(_mesh(
+		BACKDROP_NAME,
+		_box(Vector3(36, 8, 4)),
+		_mat(def.wall_color.darkened(0.05), 0.95),
+		Transform3D(Basis(), Vector3(0, 3.2, -10.5))
+	))
+	# Arch ribs along the cut (phone-readable tall silhouette).
+	for x in [-9.0, -4.5, 0.0, 4.5, 9.0]:
+		decor.add_child(_mesh(
+			"Rib_%d" % int(x),
+			_box(Vector3(0.55, 5.5, 1.2)),
+			_mat(def.floor_color.lightened(0.08), 0.88),
+			Transform3D(Basis(), Vector3(x, 2.5, -8.2))
+		))
+	# Cyan guide rails (emissive punch vs warm quarry lamps).
+	decor.add_child(_mesh(
+		"RailL",
+		_box(Vector3(22, 0.12, 0.22)),
+		_mat(def.trim_color, 0.25, 0.35, 0.7),
+		Transform3D(Basis(), Vector3(0, 0.12, 4.8))
+	))
+	decor.add_child(_mesh(
+		"RailR",
+		_box(Vector3(22, 0.12, 0.22)),
+		_mat(def.trim_color, 0.25, 0.35, 0.7),
+		Transform3D(Basis(), Vector3(0, 0.12, -4.2))
+	))
+	# Magenta Circuit sign boards (tall kid-readable blocks).
+	for x in [-7.0, 7.0]:
+		decor.add_child(_mesh(
+			"Sign_%d" % int(x),
+			_box(Vector3(1.6, 2.4, 0.2)),
+			_mat(def.accent_color, 0.35, 0.05, 0.55),
+			Transform3D(Basis(), Vector3(x, 2.4, -6.8))
 		))

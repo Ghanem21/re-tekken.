@@ -46,7 +46,7 @@ godot/         Godot 4 project (combat, input, characters c01–c25, stages, UI)
 scripts/       CI / helper scripts
 ```
 
-Character content lives under `godot/characters/cXX_*` with `CharacterDef` resources; meshes/textures under `godot/assets/characters/`. Placeholders use **silhouette + hero color materials** (not muddy gray capsules) and select portrait stubs — still temporary vs final meshes, but must stay phone-readable per the roster **visual mandate**. Stages live under `godot/stages/sXX_*` as `StageDef` resources; `StageVisual` swaps broadcast-bright materials and backdrop props without changing fight bounds.
+Character content lives under `godot/characters/cXX_*` with `CharacterDef` resources; meshes/textures under `godot/assets/characters/`. Placeholders use **silhouette + hero color materials** (not muddy gray capsules) and select portrait stubs — still temporary vs final meshes, but must stay phone-readable per the roster **visual mandate**. Stages live under `godot/stages/sXX_*` as `StageDef` resources (**Saltglass Pier**, **Quarry Lamp Bowl**, **Iris Rail Cut**); `StageVisual` swaps broadcast-bright materials and backdrop props without changing fight bounds.
 
 ## Android debug APK (try on a phone)
 
