@@ -18,6 +18,8 @@ var _recognizers: Array = [CommandRecognizer.new(), CommandRecognizer.new()]
 var _prev_merged: Array = [{}, {}]
 ## Facing hint per slot so motions are forward-relative (set by stage/fighters).
 var _facing: Array[float] = [1.0, -1.0]
+## When true, keyboard/gamepad for that slot is ignored (CPU / locked pad).
+var _device_muted: Array[bool] = [false, false]
 
 ## Optional remaps / scheme id.
 var scheme_id: StringName = SCHEME_SIMPLIFIED
@@ -47,6 +49,21 @@ func set_facing_hint(slot: int, facing: float) -> void:
 	if slot < 0 or slot > 1:
 		return
 	_facing[slot] = 1.0 if facing >= 0.0 else -1.0
+
+
+func set_device_muted(slot: int, muted: bool) -> void:
+	if slot < 0 or slot > 1:
+		return
+	_device_muted[slot] = muted
+	if muted:
+		# Drop stale physical merges; CPU / virtual owns the slot.
+		pass
+
+
+func is_device_muted(slot: int) -> bool:
+	if slot < 0 or slot > 1:
+		return false
+	return _device_muted[slot]
 
 
 func set_leniency_preset(preset: StringName) -> void:
@@ -121,6 +138,19 @@ func _apply_preset_to_buffers() -> void:
 
 
 func _collect_device_actions(slot: int) -> Dictionary:
+	if slot >= 0 and slot < _device_muted.size() and _device_muted[slot]:
+		return {
+			"horizontal": 0.0,
+			"up": false,
+			"down": false,
+			"lp": false,
+			"rp": false,
+			"lk": false,
+			"rk": false,
+			"block": false,
+			"dash": false,
+		}
+
 	var prefix := "p1_" if slot == 0 else "p2_"
 	var left := Input.is_action_pressed(prefix + "left")
 	var right := Input.is_action_pressed(prefix + "right")

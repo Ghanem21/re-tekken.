@@ -21,5 +21,7 @@ jobs:
         run: python3 scripts/check_roster_move_kits.py
       - name: Verify selectable stages
         run: python3 scripts/check_stages.py
+      - name: Verify simple CPU opponent wiring
+        run: python3 scripts/check_simple_cpu.py
       - name: Verify Godot project file
         run: test -f godot/project.godot && grep -q 'config/name="Re-Tekken"' godot/project.godot && grep -q 'MatchSetup=' godot/project.godot
