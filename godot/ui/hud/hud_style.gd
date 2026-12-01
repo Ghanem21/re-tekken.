@@ -263,7 +263,7 @@ const KO_FLASH_ALPHA := 0.32
 const TIME_FLASH_ALPHA := 0.32
 const ROUND_END_FLASH_ALPHA_MAX := 0.34
 const ROUND_END_FLASH_HOLD := 0.34
-const ROUND_END_FLASH_DECAY := 0.14
+const ROUND_END_FLASH_DECAY := 0.18
 ## Throw / grab telegraph floors — deepened rose cue α ≤ ~0.34, distinct from BREAK, no wash.
 const THROW_LABEL_SIZE := 30
 const THROW_LABEL_OUTLINE := 8

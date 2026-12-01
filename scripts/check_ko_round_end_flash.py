@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: KO / round-end flash — soft α ≤ ~0.34, TIME deepen, no wash."""
+"""Smoke: ROUND_END decay peer 0.18; STAGE_TILE_CHIP + TAG coexist; soft α ≤0.34."""
 from __future__ import annotations
 
 import re
@@ -45,6 +45,10 @@ def main() -> int:
         "JUMP_PLATE_MIN",
         "RESULTS_CTA_PLATE",
         "RESULTS_CTA_PLATE_MIN",
+        "STAGE_TILE_CHIP_SIZE",
+        "STAGE_TILE_TAG_MIN",
+        "STAGE_SIZE",
+        "STAGE_OUTLINE",
     ):
         if needle not in style:
             errors.append(f"hud_style.gd missing {needle}")
@@ -71,13 +75,27 @@ def main() -> int:
     if m is None or float(m.group(1)) > 0.34 + 1e-6:
         errors.append("ROUND_END_FLASH_ALPHA_MAX must be <= 0.34 (no wash)")
 
-    # Shared ROUND_END_* timing must stay put (TIME deepen is alpha-only).
+    # HOLD stays put; DECAY peers soft named-flash timing (≤0.22 smoke band).
     m = re.search(r"ROUND_END_FLASH_HOLD\s*:=\s*([0-9.]+)", style)
     if m is None or abs(float(m.group(1)) - 0.34) > 1e-6:
         errors.append("ROUND_END_FLASH_HOLD must remain 0.34 (shared with KO)")
     m = re.search(r"ROUND_END_FLASH_DECAY\s*:=\s*([0-9.]+)", style)
-    if m is None or abs(float(m.group(1)) - 0.14) > 1e-6:
-        errors.append("ROUND_END_FLASH_DECAY must remain 0.14 (shared with KO)")
+    if m is None or abs(float(m.group(1)) - 0.18) > 1e-6:
+        errors.append("ROUND_END_FLASH_DECAY must be 0.18 (peer soft timing)")
+
+    # #140 STAGE_OUTLINE + #139 STAGE_SIZE + #137 CHIP + #135 TAG coexistence.
+    m = re.search(r"STAGE_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("STAGE_OUTLINE must remain >= 7 (#140 coexist)")
+    m = re.search(r"STAGE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("STAGE_SIZE must remain >= 20 (#139 coexist)")
+    m = re.search(r"STAGE_TILE_CHIP_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 16:
+        errors.append("STAGE_TILE_CHIP_SIZE must remain >= 16 (#137 coexist)")
+    m = re.search(r"STAGE_TILE_TAG_MIN\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 18:
+        errors.append("STAGE_TILE_TAG_MIN must remain >= 18 (#135 coexist)")
 
     # TIMER_* / ROUND_* (#110) coexistence floors.
     m = re.search(r"TIMER_SIZE\s*:=\s*(\d+)", style)
@@ -179,8 +197,7 @@ def main() -> int:
         return 1
     print(
         "check_ko_round_end_flash: OK "
-        "(TIME α≥0.3; KO/ROUND_END_* unchanged; "
-        "TIMER_*/ROUND_* + KD/JUMP/RESULTS_CTA coexist)"
+        "(ROUND_END_FLASH_DECAY=0.18 peer; STAGE_OUTLINE 7 + SIZE 20 + CHIP 16 coexist)"
     )
     return 0
 
