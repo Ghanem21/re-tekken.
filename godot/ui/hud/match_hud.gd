@@ -1,4 +1,4 @@
-## Match HUD — health, timer, round wins, rematch prompt.
+## Match HUD — health, timer, round wins, rematch prompt, stage label, CPU toggle.
 extends Control
 
 @onready var p1_bar: ProgressBar = $HealthRow/P1Health
@@ -10,13 +10,19 @@ extends Control
 @onready var banner: Label = $Banner
 @onready var rematch_button: Button = $RematchButton
 @onready var stage_label: Label = $StageLabel
+@onready var cpu_toggle: Button = $CpuToggle
 
 var _banner_ticks: int = 0
+var _p2_base_name: String = "P2"
+var _cpu_on: bool = false
+var _cpu_callback: Callable = Callable()
 
 
 func _ready() -> void:
 	rematch_button.visible = false
 	rematch_button.pressed.connect(_on_rematch_pressed)
+	if cpu_toggle != null:
+		cpu_toggle.pressed.connect(_on_cpu_toggle_pressed)
 	MatchDirector.timer_changed.connect(_on_timer_changed)
 	MatchDirector.round_started.connect(_on_round_started)
 	MatchDirector.round_ended.connect(_on_round_ended)
@@ -25,6 +31,7 @@ func _ready() -> void:
 	MatchDirector.hit_connected.connect(_on_hit_connected)
 	banner.text = ""
 	_refresh_wins()
+	_refresh_cpu_toggle()
 
 
 func bind_fighters(p1: FighterController, p2: FighterController) -> void:
@@ -38,16 +45,26 @@ func bind_fighters(p1: FighterController, p2: FighterController) -> void:
 		p2_bar.max_value = p2.get_max_health()
 		p2_bar.value = p2.health
 		if p2.character_def != null:
-			p2_name.text = p2.character_def.public_name
+			_p2_base_name = p2.character_def.public_name
+		else:
+			_p2_base_name = "P2"
 		p2.health_changed.connect(_on_p2_health)
+	_refresh_p2_label()
 	_on_timer_changed(MatchDirector.get_seconds_left())
 	_refresh_wins()
-
 
 
 func set_stage_name(stage_name: String) -> void:
 	if stage_label != null:
 		stage_label.text = stage_name
+
+
+func bind_cpu_toggle(is_cpu: bool, callback: Callable) -> void:
+	_cpu_on = is_cpu
+	_cpu_callback = callback
+	_refresh_cpu_toggle()
+	_refresh_p2_label()
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if MatchDirector.phase != MatchDirector.MatchPhase.MATCH_END:
@@ -129,6 +146,27 @@ func _on_rematch_pressed() -> void:
 	rematch_button.visible = false
 	banner.text = ""
 	MatchDirector.rematch()
+
+
+func _on_cpu_toggle_pressed() -> void:
+	_cpu_on = not _cpu_on
+	if _cpu_callback.is_valid():
+		_cpu_callback.call(_cpu_on)
+	_refresh_cpu_toggle()
+	_refresh_p2_label()
+
+
+func _refresh_cpu_toggle() -> void:
+	if cpu_toggle == null:
+		return
+	cpu_toggle.text = "CPU: ON" if _cpu_on else "CPU: OFF"
+
+
+func _refresh_p2_label() -> void:
+	if _cpu_on:
+		p2_name.text = "%s (CPU)" % _p2_base_name
+	else:
+		p2_name.text = _p2_base_name
 
 
 func _refresh_wins() -> void:

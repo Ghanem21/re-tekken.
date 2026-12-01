@@ -202,6 +202,13 @@ theme_override_font_sizes/font_size = 14
 text = "25 fighters · 2 stages"
 vertical_alignment = 1
 
+[node name="CpuToggle" type="CheckButton" parent="RootMargin/VBox/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+button_pressed = true
+text = "P2: CPU Opponent"
+
 [node name="FightButton" type="Button" parent="RootMargin/VBox/Footer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 56)

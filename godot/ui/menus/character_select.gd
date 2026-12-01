@@ -15,6 +15,7 @@ extends Control
 @onready var status_label: Label = %StatusLabel
 @onready var stage_row: HBoxContainer = %StageRow
 @onready var stage_hint: Label = %StageHint
+@onready var cpu_toggle: CheckButton = %CpuToggle
 
 var _roster: Array[CharacterDef] = []
 var _stages: Array[StageDef] = []
@@ -33,6 +34,10 @@ func _ready() -> void:
 	_build_stage_row()
 	fight_button.pressed.connect(_on_fight_pressed)
 	fight_button.disabled = true
+	if cpu_toggle != null:
+		cpu_toggle.button_pressed = MatchSetup.p2_is_cpu
+		cpu_toggle.toggled.connect(_on_cpu_toggled)
+		_refresh_cpu_label()
 	_refresh_panels()
 	status_label.text = "%d fighters · %d stages" % [_roster.size(), _stages.size()]
 	if _roster.size() != RosterCatalog.expected_count():
@@ -155,12 +160,15 @@ func _apply_side(
 	portrait.player_tag = tag
 	portrait.set_selected(def != null)
 	portrait.set_character(def)
+	var side_tag := tag
+	if tag == "P2" and MatchSetup.p2_is_cpu:
+		side_tag = "P2 CPU"
 	if def == null:
 		name_label.text = "— choose —"
-		meta.text = tag
+		meta.text = side_tag
 	else:
 		name_label.text = def.public_name
-		meta.text = "%s · %s" % [tag, def.archetype]
+		meta.text = "%s · %s" % [side_tag, def.archetype]
 
 
 func _update_cell_tags() -> void:
@@ -183,6 +191,18 @@ func _update_cell_tags() -> void:
 		cell.call("set_slot_highlight", tag)
 
 
+func _on_cpu_toggled(pressed: bool) -> void:
+	MatchSetup.p2_is_cpu = pressed
+	_refresh_cpu_label()
+	_refresh_panels()
+
+
+func _refresh_cpu_label() -> void:
+	if cpu_toggle == null:
+		return
+	cpu_toggle.text = "P2: CPU Opponent" if MatchSetup.p2_is_cpu else "P2: Human"
+
+
 func _on_fight_pressed() -> void:
 	if not MatchSetup.has_both():
 		return
@@ -190,6 +210,7 @@ func _on_fight_pressed() -> void:
 	if versus_scene == null:
 		push_error("Character select: missing local_versus.tscn")
 		return
+	MatchSetup.p2_is_cpu = cpu_toggle.button_pressed if cpu_toggle != null else MatchSetup.p2_is_cpu
 	get_tree().change_scene_to_packed(versus_scene)
 
 
@@ -200,5 +221,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel"):
 		MatchSetup.clear()
 		_picking_slot = 0
+		if cpu_toggle != null:
+			cpu_toggle.button_pressed = MatchSetup.p2_is_cpu
+			_refresh_cpu_label()
 		_refresh_panels()
 		get_viewport().set_input_as_handled()
