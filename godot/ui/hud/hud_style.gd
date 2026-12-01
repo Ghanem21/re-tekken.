@@ -117,6 +117,15 @@ const DAMAGE_BLOCK_OUTLINE := 8
 const DAMAGE_HIT_FG := Color(1.0, 0.9, 0.32, 1.0)
 const DAMAGE_BLOCK_FG := Color(0.68, 0.9, 1.0, 1.0)
 const DAMAGE_POP_MIN := Vector2(148, 48)
+## Training HUD dummy chrome — large two-line CTA + quiet plate, no clutter.
+const DUMMY_CTA_MIN := Vector2(220, 80)
+const DUMMY_CTA_FONT := 20
+const DUMMY_CTA_OUTLINE := 6
+const DUMMY_FILL := Color(0.12, 0.38, 0.44, 0.94)
+const DUMMY_BORDER := Color(0.45, 0.9, 0.92, 0.7)
+const DUMMY_TEXT := Color(0.95, 0.99, 0.98, 1.0)
+const DUMMY_PLATE := Color(0.02, 0.1, 0.12, 0.72)
+const TRAIN_ROUND_FG := Color(0.55, 0.95, 0.9, 1.0)
 
 
 static func apply_outlined_label(label: Label, size: int, fg: Color = LABEL_FG, outline: int = 6) -> void:
@@ -238,6 +247,47 @@ static func apply_damage_pop(label: Label, blocked: bool) -> void:
 	else:
 		apply_outlined_label(label, DAMAGE_HIT_SIZE, DAMAGE_HIT_FG, DAMAGE_HIT_OUTLINE)
 	label.custom_minimum_size = DAMAGE_POP_MIN
+
+
+static func apply_dummy_plate(plate: ColorRect) -> void:
+	## Quiet strip under the dummy CTA — keeps mode text readable on busy stages.
+	if plate == null:
+		return
+	plate.color = DUMMY_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+static func apply_dummy_cta(button: Button) -> void:
+	## Two-line DUMMY / mode tile — thumb-tall, teal, outlined for noon OLED.
+	if button == null:
+		return
+	button.custom_minimum_size = DUMMY_CTA_MIN
+	button.add_theme_font_size_override("font_size", DUMMY_CTA_FONT)
+	button.add_theme_color_override("font_color", DUMMY_TEXT)
+	button.add_theme_color_override("font_hover_color", DUMMY_TEXT)
+	button.add_theme_color_override("font_pressed_color", DUMMY_TEXT)
+	button.add_theme_color_override("font_focus_color", DUMMY_TEXT)
+	button.add_theme_color_override("font_outline_color", OUTLINE)
+	button.add_theme_constant_override("outline_size", DUMMY_CTA_OUTLINE)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = DUMMY_FILL
+	normal.border_color = DUMMY_BORDER
+	normal.set_border_width_all(3)
+	normal.set_corner_radius_all(12)
+	normal.set_content_margin_all(10.0)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = DUMMY_FILL.lightened(0.1)
+	hover.border_color = Color.WHITE
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = DUMMY_FILL.darkened(0.12)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", hover)
+
+
+static func apply_training_round(label: Label) -> void:
+	apply_outlined_label(label, ROUND_SIZE, TRAIN_ROUND_FG, ROUND_OUTLINE)
 
 
 static func apply_setup_prompt(label: Label, ready: bool = false) -> void:

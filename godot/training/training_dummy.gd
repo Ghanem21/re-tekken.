@@ -65,9 +65,9 @@ static func hint_for(mode: StringName) -> String:
 			return "Pick a practice dummy mode"
 
 
-## Two-line HUD button caption: DUMMY + mode.
+## Two-line HUD button caption: DUMMY MODE + clear recipe name.
 static func hud_button_text(mode: StringName) -> String:
-	return "DUMMY\n%s" % hud_label_for(mode)
+	return "DUMMY MODE\n%s" % hud_label_for(mode)
 
 
 static func next_mode(current: StringName) -> StringName:

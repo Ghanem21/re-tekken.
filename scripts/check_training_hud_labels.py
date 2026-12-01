@@ -58,8 +58,10 @@ def main() -> int:
     hud = HUD.read_text(encoding="utf-8") if HUD.is_file() else ""
     if "_apply_dummy_button_chrome" not in hud:
         errors.append("match_hud.gd missing dummy button chrome helper")
-    if "Vector2(196, 72)" not in hud:
-        errors.append("match_hud.gd dummy button should be at least 196x72")
+    if "apply_dummy_cta" not in hud and "Vector2(220, 80)" not in hud:
+        errors.append("match_hud.gd dummy CTA should use HudStyle floors (>=220x80)")
+    if "DummyPlate" not in hud:
+        errors.append("match_hud.gd should wire DummyPlate chrome")
 
     select = SELECT.read_text(encoding="utf-8") if SELECT.is_file() else ""
     if "select_label_for" not in select or "hint_for" not in select:
