@@ -85,12 +85,12 @@ def main() -> int:
         "THROW_BREAK_FLASH_ALPHA_MAX",
         "THROW_BREAK_FLASH_HOLD",
         "THROW_BREAK_FG",
-        "lerpf(0.30, 0.34",
+        "lerpf(0.32, 0.34",
     ):
         if needle not in juice:
             errors.append(f"combat_juice.gd missing {needle}")
-    if re.search(r"lerpf\(0\.30,\s*0\.34", juice) is None:
-        errors.append("combat_juice.gd must keep soft hit flash lerpf(0.30, 0.34, …)")
+    if re.search(r"lerpf\(0\.32,\s*0\.34", juice) is None:
+        errors.append("combat_juice.gd must keep soft hit flash lerpf(0.32, 0.34, …)")
     if "emission_enabled = true" in juice:
         errors.append("combat_juice.gd must not enable emission glow")
 

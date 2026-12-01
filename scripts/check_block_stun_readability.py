@@ -56,6 +56,8 @@ def main() -> int:
         "SELECT_BIO_OUTLINE",
         "BANNER_PLATE_TINT",
         "PAUSE_SCRIM",
+        "RESULT_HINT_SIZE",
+        "RESULT_HINT_OUTLINE",
     ):
         if needle not in style:
             errors.append(f"hud_style.gd missing {needle}")
@@ -68,10 +70,10 @@ def main() -> int:
         "BLOCK_FLASH_DECAY": (0.16, 0.22),
         "BLOCK_LABEL_SIZE": (28, 34),
         "BLOCK_LABEL_OUTLINE": (7, 9),
-        "HIT_FLASH_ALPHA_MIN": (0.30, 0.32),
+        "HIT_FLASH_ALPHA_MIN": (0.32, 0.32),
         "HIT_FLASH_ALPHA_MAX": (0.3, 0.34),
         "PERFECT_FLASH_ALPHA": (0.3, 0.34),
-        "FREEZE_FLASH_ALPHA_MIN": (0.30, 0.32),
+        "FREEZE_FLASH_ALPHA_MIN": (0.32, 0.32),
         "FREEZE_FLASH_ALPHA_MAX": (0.3, 0.34),
         "BANNER_PLATE_TINT": (0.28, 0.34),
     }
@@ -146,11 +148,11 @@ def main() -> int:
     if m is None or float(m.group(1)) < 0.3:
         errors.append("PERFECT_FLASH_ALPHA must remain >= 0.3 (coexist)")
     m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) < 0.30:
-        errors.append("FREEZE_FLASH_ALPHA_MIN must remain >= 0.30 (soft floor deepen coexist)")
+    if m is None or float(m.group(1)) < 0.32:
+        errors.append("FREEZE_FLASH_ALPHA_MIN must remain >= 0.32 (soft floor deepen coexist)")
     m = re.search(r"HIT_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) < 0.30:
-        errors.append("HIT_FLASH_ALPHA_MIN must remain >= 0.30 (soft floor deepen coexist)")
+    if m is None or float(m.group(1)) < 0.32:
+        errors.append("HIT_FLASH_ALPHA_MIN must remain >= 0.32 (soft floor deepen coexist)")
     m = re.search(r"FREEZE_FLASH_ALPHA_MAX\s*:=\s*([0-9.]+)", style)
     if m is None or abs(float(m.group(1)) - 0.34) > 1e-6:
         errors.append("FREEZE_FLASH_ALPHA_MAX must remain 0.34 (unchanged)")
@@ -160,6 +162,12 @@ def main() -> int:
     )
     if pause is None or float(pause.group(1)) < 0.86:
         errors.append("PAUSE_SCRIM alpha must remain >= 0.86 (#122 coexist)")
+    m = re.search(r"RESULT_HINT_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("RESULT_HINT_SIZE must remain >= 20 (#124 coexist)")
+    m = re.search(r"RESULT_HINT_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("RESULT_HINT_OUTLINE must remain >= 7 (#124 coexist)")
 
     juice = JUICE.read_text(encoding="utf-8") if JUICE.is_file() else ""
     for needle in (
@@ -169,14 +177,14 @@ def main() -> int:
         "HudStyle.HIT_FLASH_ALPHA_MIN",
         "_flash_decay",
         "_trigger_flash",
-        "lerpf(0.30, 0.34",
+        "lerpf(0.32, 0.34",
         "FREEZE_FLASH_ALPHA_MIN",
         "FREEZE_FLASH_ALPHA_MAX",
     ):
         if needle not in juice:
             errors.append(f"combat_juice.gd missing {needle}")
-    if re.search(r"lerpf\(0\.30,\s*0\.34", juice) is None:
-        errors.append("combat_juice.gd must keep soft hit flash lerpf(0.30, 0.34, …)")
+    if re.search(r"lerpf\(0\.32,\s*0\.34", juice) is None:
+        errors.append("combat_juice.gd must keep soft hit flash lerpf(0.32, 0.34, …)")
     if "emission_enabled = true" in juice:
         errors.append("combat_juice.gd must not enable emission glow")
 

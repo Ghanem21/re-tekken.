@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: FREEZE/HIT soft floor deepen — MIN 0.30; PAUSE_SCRIM + named peers coexist."""
+"""Smoke: FREEZE/HIT soft floor peer-tie MIN 0.32; RESULT_HINT + PAUSE_SCRIM coexist."""
 from __future__ import annotations
 
 import re
@@ -39,17 +39,19 @@ def main() -> int:
         "FRAME_DATA_SUB_SIZE",
         "FRAME_DATA_SUB_OUTLINE",
         "PAUSE_SCRIM",
+        "RESULT_HINT_SIZE",
+        "RESULT_HINT_OUTLINE",
     ):
         if needle not in style_text:
             errors.append(f"hud_style.gd missing {needle}")
 
     floors = {
-        "FREEZE_FLASH_ALPHA_MIN": (0.30, 0.32),
+        "FREEZE_FLASH_ALPHA_MIN": (0.32, 0.32),
         "FREEZE_FLASH_ALPHA_MAX": (0.34, 0.34),
         "FREEZE_FLASH_FOV_MAX": (3.6, 4.0),
         "FREEZE_FLASH_HOLD": (0.16, 0.28),
         "FREEZE_FLASH_DECAY": (0.12, 0.25),
-        "HIT_FLASH_ALPHA_MIN": (0.30, 0.32),
+        "HIT_FLASH_ALPHA_MIN": (0.32, 0.32),
         "HIT_FLASH_ALPHA_MAX": (0.34, 0.34),
         "BLOCK_FLASH_ALPHA": (0.32, 0.34),
         "STUN_FLASH_ALPHA": (0.32, 0.34),
@@ -77,13 +79,19 @@ def main() -> int:
         if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
             errors.append(f"{key} must remain 0.32 (named peers leave alone)")
 
-    # #122 PAUSE_SCRIM coexistence.
+    # #122 PAUSE_SCRIM + #124 RESULT_HINT coexistence.
     pause = re.search(
         r"PAUSE_SCRIM\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
         style_text,
     )
     if pause is None or float(pause.group(1)) < 0.86:
         errors.append("PAUSE_SCRIM alpha must remain >= 0.86 (#122 coexist)")
+    m = re.search(r"RESULT_HINT_SIZE\s*:=\s*(\d+)", style_text)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("RESULT_HINT_SIZE must remain >= 20 (#124 coexist)")
+    m = re.search(r"RESULT_HINT_OUTLINE\s*:=\s*(\d+)", style_text)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("RESULT_HINT_OUTLINE must remain >= 7 (#124 coexist)")
 
     # FRAME_DATA_SUB_* coexistence floors.
     m = re.search(r"FRAME_DATA_SUB_SIZE\s*:=\s*(\d+)", style_text)
@@ -106,12 +114,12 @@ def main() -> int:
         "FREEZE_FLASH_FOV_MAX",
         "HitFeel",
         "TICK_HZ",
-        "lerpf(0.30, 0.34",
+        "lerpf(0.32, 0.34",
     ):
         if needle not in juice_text:
             errors.append(f"combat_juice.gd missing {needle}")
-    if re.search(r"lerpf\(0\.30,\s*0\.34", juice_text) is None:
-        errors.append("combat_juice.gd: soft hit flash must keep lerpf(0.30, 0.34, …)")
+    if re.search(r"lerpf\(0\.32,\s*0\.34", juice_text) is None:
+        errors.append("combat_juice.gd: soft hit flash must keep lerpf(0.32, 0.34, …)")
     if "HudStyle.HIT_FLASH_ALPHA_MIN" not in juice_text:
         errors.append("combat_juice.gd must wire HudStyle.HIT_FLASH_ALPHA_MIN")
     if "glow" in juice_text.lower() and "emission_enabled = true" in juice_text:
@@ -146,7 +154,7 @@ def main() -> int:
         return 1
     print(
         "check_hitstop_freeze_readability: OK "
-        "(FREEZE/HIT MIN≥0.30; PAUSE_SCRIM α0.86 + named peers coexist)"
+        "(FREEZE/HIT MIN≥0.32 peer-tie; RESULT_HINT 20/7 + PAUSE_SCRIM α0.86 coexist)"
     )
     return 0
 

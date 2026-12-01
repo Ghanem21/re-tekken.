@@ -237,7 +237,7 @@ const BLOCK_PLATE_MIN := Vector2(224, 48)
 const STUN_FLASH_ALPHA := 0.32
 const BLOCK_FLASH_ALPHA := 0.32
 const BLOCK_FLASH_DECAY := 0.18
-const HIT_FLASH_ALPHA_MIN := 0.30
+const HIT_FLASH_ALPHA_MIN := 0.32
 const HIT_FLASH_ALPHA_MAX := 0.34
 ## Perfect / just-guard floors — deepened ice-white cue α ≤ ~0.34, distinct from BLOCK, no wash.
 const PERFECT_LABEL_SIZE := 30
@@ -252,7 +252,7 @@ const PERFECT_FLASH_DECAY := 0.18
 ## Mirror FighterController.PERFECT_BLOCK_FRAMES for smoke / docs.
 const PERFECT_BLOCK_FRAMES := 6
 ## Impact freeze / hitstop flash floors — deepened soft α ≤ ~0.34, no wash.
-const FREEZE_FLASH_ALPHA_MIN := 0.30
+const FREEZE_FLASH_ALPHA_MIN := 0.32
 const FREEZE_FLASH_ALPHA_MAX := 0.34
 const FREEZE_FLASH_FOV_MAX := 3.6
 const FREEZE_FLASH_HOLD := 0.2
