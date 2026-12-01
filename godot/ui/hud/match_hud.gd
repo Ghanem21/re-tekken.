@@ -300,9 +300,10 @@ func _on_timer_changed(seconds_left: int) -> void:
 		timer_label.text = "∞"
 	else:
 		timer_label.text = "%02d" % seconds_left
-	# Urgency tint under 10s for phone glanceability.
+	# Urgency tint under 10s for phone glanceability (digits + quiet plate).
 	var urgent := not MatchDirector.training_mode and seconds_left <= 10
 	HudStyle.apply_timer_label(timer_label, urgent)
+	HudStyle.apply_timer_plate(timer_plate, urgent)
 
 
 func _on_round_started(round_index: int) -> void:

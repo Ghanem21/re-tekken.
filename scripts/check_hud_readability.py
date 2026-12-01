@@ -71,8 +71,10 @@ def main() -> int:
     if "BANNER_PLATE_MIN" not in hud_style:
         errors.append("hud_style.gd: missing BANNER_PLATE_MIN for quiet shout wash")
     m = re.search(r"TIMER_SIZE\s*:=\s*(\d+)", hud_style)
-    if m is None or int(m.group(1)) < 44:
-        errors.append("hud_style.gd: TIMER_SIZE must be >= 44 for phone clock glance")
+    if m is None or int(m.group(1)) < 52:
+        errors.append("hud_style.gd: TIMER_SIZE must be >= 52 for phone clock glance")
+    if "TIMER_PLATE_MIN" not in hud_style or "TIMER_PLATE_URGENT" not in hud_style:
+        errors.append("hud_style.gd: missing TIMER_PLATE_MIN / TIMER_PLATE_URGENT for quiet clock wash")
     m = re.search(r"NAME_SIZE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 24:
         errors.append("hud_style.gd: NAME_SIZE must be >= 24")

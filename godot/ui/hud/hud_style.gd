@@ -8,8 +8,8 @@ extends RefCounted
 ## Phone glance floors — health / timer / round chrome must clear OLED glare.
 const NAME_SIZE := 24
 const NAME_OUTLINE := 7
-const TIMER_SIZE := 46
-const TIMER_OUTLINE := 9
+const TIMER_SIZE := 52
+const TIMER_OUTLINE := 11
 const ROUND_SIZE := 20
 const ROUND_OUTLINE := 6
 const STAGE_SIZE := 16
@@ -28,6 +28,10 @@ const OUTLINE := Color(0.0, 0.0, 0.0, 0.94)
 const LABEL_FG := Color(0.98, 0.98, 0.96, 1.0)
 const TIMER_FG := Color(1.0, 0.95, 0.55, 1.0)
 const TIMER_URGENT := Color(1.0, 0.42, 0.32, 1.0)
+## Quiet match-clock wash — denser plate so kids can read digits on busy stages.
+const TIMER_PLATE_MIN := Vector2(168, 96)
+const TIMER_PLATE := Color(0.02, 0.04, 0.07, 0.84)
+const TIMER_PLATE_URGENT := Color(0.16, 0.04, 0.04, 0.88)
 const ROUND_FG := Color(0.94, 0.96, 0.98, 1.0)
 const STAGE_FG := Color(0.88, 0.93, 0.96, 1.0)
 const BANNER_ROUND := Color(1.0, 0.9, 0.35, 1.0)
@@ -39,7 +43,6 @@ const BANNER_DRAW := Color(0.75, 0.85, 1.0, 1.0)
 const BANNER_PLATE := Color(0.01, 0.02, 0.04, 0.86)
 const BANNER_PLATE_TINT := 0.26
 const HEALTH_PLATE := Color(0.03, 0.04, 0.06, 0.72)
-const TIMER_PLATE := Color(0.02, 0.03, 0.05, 0.62)
 ## Training combo / input hint floors — one quiet plate, two glance lines.
 const COMBO_HINT_SIZE := 22
 const COMBO_HINT_OUTLINE := 6
@@ -312,11 +315,14 @@ static func apply_health_plate(plate: ColorRect) -> void:
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-static func apply_timer_plate(plate: ColorRect) -> void:
+static func apply_timer_plate(plate: ColorRect, urgent: bool = false) -> void:
+	## Quiet match-clock wash — denser fill + optional urgency tint under 10s.
 	if plate == null:
 		return
-	plate.color = TIMER_PLATE
+	plate.custom_minimum_size = TIMER_PLATE_MIN
+	plate.color = TIMER_PLATE_URGENT if urgent else TIMER_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
 
 
 static func apply_combo_hint_plate(plate: ColorRect) -> void:
