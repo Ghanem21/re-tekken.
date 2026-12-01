@@ -730,8 +730,16 @@ func _trigger_flash(
 			HudStyle.FREEZE_FLASH_ALPHA_MAX,
 			clampf(strength, 0.0, 1.0)
 		)
-		# Keep literal soft ceiling for check_hit_vfx: lerpf(0.28, 0.34, …)
-		hit_a = minf(hit_a, lerpf(0.28, 0.34, clampf(strength, 0.0, 1.0)))
+		# Soft HIT strength floor — HudStyle peer + literal for smoke: lerpf(0.30, 0.34, …)
+		hit_a = minf(
+			hit_a,
+			lerpf(
+				HudStyle.HIT_FLASH_ALPHA_MIN,
+				HudStyle.HIT_FLASH_ALPHA_MAX,
+				clampf(strength, 0.0, 1.0)
+			)
+		)
+		hit_a = minf(hit_a, lerpf(0.30, 0.34, clampf(strength, 0.0, 1.0)))
 		## Soft STUN peer cap — STUN/BLOCK/PERFECT floors stay unchanged.
 		hit_a = minf(hit_a, HudStyle.STUN_FLASH_ALPHA)
 		c = Color(1.0, 0.72, 0.28, hit_a)

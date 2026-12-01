@@ -98,8 +98,8 @@ def main() -> int:
     if m is None or int(m.group(1)) < 22:
         errors.append("hud_style.gd: SELECT_BIO_SIZE must remain >= 22 (#118 coexist)")
     m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) < 0.28:
-        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.28 (#117 coexist)")
+    if m is None or float(m.group(1)) < 0.30:
+        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.30 (soft floor deepen coexist)")
 
     # Prefer full ROUND START words over compact R# shorthand for kids.
     if re.search(r'"R%d\s+START"', gd) is not None:

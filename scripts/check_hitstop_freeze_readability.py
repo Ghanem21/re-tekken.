@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: impact freeze / hitstop flash — deepened soft α ≤ ~0.34, no wash."""
+"""Smoke: FREEZE/HIT soft floor deepen — MIN 0.30; PAUSE_SCRIM + named peers coexist."""
 from __future__ import annotations
 
 import re
@@ -17,6 +17,8 @@ def main() -> int:
     style = GODOT / "ui/hud/hud_style.gd"
     juice = GODOT / "vfx/combat_juice.gd"
     feel = GODOT / "combat/hit_feel.gd"
+    visual = GODOT / "stages/stage_visual.gd"
+    cam = GODOT / "stages/fight_camera.gd"
 
     for path in (style, juice, feel):
         if not path.is_file():
@@ -29,26 +31,29 @@ def main() -> int:
         "FREEZE_FLASH_FOV_MAX",
         "FREEZE_FLASH_HOLD",
         "FREEZE_FLASH_DECAY",
+        "HIT_FLASH_ALPHA_MIN",
         "HIT_FLASH_ALPHA_MAX",
         "BLOCK_FLASH_ALPHA",
         "STUN_FLASH_ALPHA",
         "PERFECT_FLASH_ALPHA",
         "FRAME_DATA_SUB_SIZE",
         "FRAME_DATA_SUB_OUTLINE",
+        "PAUSE_SCRIM",
     ):
         if needle not in style_text:
             errors.append(f"hud_style.gd missing {needle}")
 
     floors = {
-        "FREEZE_FLASH_ALPHA_MIN": (0.28, 0.32),
-        "FREEZE_FLASH_ALPHA_MAX": (0.3, 0.34),
+        "FREEZE_FLASH_ALPHA_MIN": (0.30, 0.32),
+        "FREEZE_FLASH_ALPHA_MAX": (0.34, 0.34),
         "FREEZE_FLASH_FOV_MAX": (3.6, 4.0),
         "FREEZE_FLASH_HOLD": (0.16, 0.28),
         "FREEZE_FLASH_DECAY": (0.12, 0.25),
-        "HIT_FLASH_ALPHA_MAX": (0.3, 0.34),
-        "BLOCK_FLASH_ALPHA": (0.3, 0.34),
-        "STUN_FLASH_ALPHA": (0.3, 0.34),
-        "PERFECT_FLASH_ALPHA": (0.3, 0.34),
+        "HIT_FLASH_ALPHA_MIN": (0.30, 0.32),
+        "HIT_FLASH_ALPHA_MAX": (0.34, 0.34),
+        "BLOCK_FLASH_ALPHA": (0.32, 0.34),
+        "STUN_FLASH_ALPHA": (0.32, 0.34),
+        "PERFECT_FLASH_ALPHA": (0.32, 0.34),
     }
     for key, (lo, hi) in floors.items():
         m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style_text)
@@ -60,33 +65,33 @@ def main() -> int:
             errors.append(f"{key}={val} outside soft phone band [{lo}, {hi}]")
 
     m = re.search(r"FREEZE_FLASH_ALPHA_MAX\s*:=\s*([0-9.]+)", style_text)
-    if m is None or float(m.group(1)) > 0.34 + 1e-6:
-        errors.append("FREEZE_FLASH_ALPHA_MAX must be <= 0.34 (soft hit ceiling, no wash)")
-    m = re.search(r"FREEZE_FLASH_FOV_MAX\s*:=\s*([0-9.]+)", style_text)
-    if m is None or float(m.group(1)) > 4.0 + 1e-6:
-        errors.append("FREEZE_FLASH_FOV_MAX must stay <= 4.0 (no FOV wash)")
-
-    # STUN / BLOCK / PERFECT / HIT_FLASH_MAX stay put.
-    m = re.search(r"HIT_FLASH_ALPHA_MAX\s*:=\s*([0-9.]+)", style_text)
     if m is None or abs(float(m.group(1)) - 0.34) > 1e-6:
-        errors.append("HIT_FLASH_ALPHA_MAX must remain 0.34 (unchanged)")
-    m = re.search(r"BLOCK_FLASH_ALPHA\s*:=\s*([0-9.]+)", style_text)
-    if m is None or float(m.group(1)) < 0.3:
-        errors.append("BLOCK_FLASH_ALPHA must remain >= 0.3 (unchanged peer)")
-    m = re.search(r"STUN_FLASH_ALPHA\s*:=\s*([0-9.]+)", style_text)
-    if m is None or float(m.group(1)) < 0.3:
-        errors.append("STUN_FLASH_ALPHA must remain >= 0.3 (#115 coexist)")
-    m = re.search(r"PERFECT_FLASH_ALPHA\s*:=\s*([0-9.]+)", style_text)
-    if m is None or float(m.group(1)) < 0.3:
-        errors.append("PERFECT_FLASH_ALPHA must remain >= 0.3 (unchanged peer)")
+        errors.append("FREEZE_FLASH_ALPHA_MAX must remain 0.34 (leave alone)")
+    m = re.search(r"FREEZE_FLASH_FOV_MAX\s*:=\s*([0-9.]+)", style_text)
+    if m is None or abs(float(m.group(1)) - 3.6) > 1e-6:
+        errors.append("FREEZE_FLASH_FOV_MAX must remain 3.6 (leave alone)")
 
-    # FRAME_DATA_SUB_* (#116) coexistence floors.
+    # Named flash peers stay at 0.32.
+    for key in ("BLOCK_FLASH_ALPHA", "STUN_FLASH_ALPHA", "PERFECT_FLASH_ALPHA"):
+        m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style_text)
+        if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
+            errors.append(f"{key} must remain 0.32 (named peers leave alone)")
+
+    # #122 PAUSE_SCRIM coexistence.
+    pause = re.search(
+        r"PAUSE_SCRIM\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style_text,
+    )
+    if pause is None or float(pause.group(1)) < 0.86:
+        errors.append("PAUSE_SCRIM alpha must remain >= 0.86 (#122 coexist)")
+
+    # FRAME_DATA_SUB_* coexistence floors.
     m = re.search(r"FRAME_DATA_SUB_SIZE\s*:=\s*(\d+)", style_text)
     if m is None or int(m.group(1)) < 22:
-        errors.append("FRAME_DATA_SUB_SIZE must remain >= 22 (#116 coexist)")
+        errors.append("FRAME_DATA_SUB_SIZE must remain >= 22 (coexist)")
     m = re.search(r"FRAME_DATA_SUB_OUTLINE\s*:=\s*(\d+)", style_text)
     if m is None or int(m.group(1)) < 7:
-        errors.append("FRAME_DATA_SUB_OUTLINE must remain >= 7 (#116 coexist)")
+        errors.append("FRAME_DATA_SUB_OUTLINE must remain >= 7 (coexist)")
 
     juice_text = juice.read_text(encoding="utf-8") if juice.is_file() else ""
     for needle in (
@@ -94,19 +99,35 @@ def main() -> int:
         "_freeze_hold_seconds",
         "FREEZE_FLASH_ALPHA_MAX",
         "FREEZE_FLASH_ALPHA_MIN",
+        "HIT_FLASH_ALPHA_MIN",
+        "HIT_FLASH_ALPHA_MAX",
         "FREEZE_FLASH_HOLD",
         "FREEZE_FLASH_DECAY",
         "FREEZE_FLASH_FOV_MAX",
         "HitFeel",
         "TICK_HZ",
-        "lerpf(0.28, 0.34",
+        "lerpf(0.30, 0.34",
     ):
         if needle not in juice_text:
             errors.append(f"combat_juice.gd missing {needle}")
-    if re.search(r"lerpf\(0\.28,\s*0\.34", juice_text) is None:
-        errors.append("combat_juice.gd: soft hit flash must keep lerpf(0.28, 0.34, …)")
+    if re.search(r"lerpf\(0\.30,\s*0\.34", juice_text) is None:
+        errors.append("combat_juice.gd: soft hit flash must keep lerpf(0.30, 0.34, …)")
+    if "HudStyle.HIT_FLASH_ALPHA_MIN" not in juice_text:
+        errors.append("combat_juice.gd must wire HudStyle.HIT_FLASH_ALPHA_MIN")
     if "glow" in juice_text.lower() and "emission_enabled = true" in juice_text:
         errors.append("combat_juice.gd must not enable emission glow")
+
+    # Stage lighting + punch FOV left alone.
+    if visual.is_file():
+        vis = visual.read_text(encoding="utf-8")
+        m = re.search(r"MIN_KEY_ENERGY\s*:=\s*([0-9.]+)", vis)
+        if m is None or abs(float(m.group(1)) - 1.35) > 1e-6:
+            errors.append("stage_visual.gd: MIN_KEY_ENERGY must remain 1.35 (leave alone)")
+    if cam.is_file():
+        cam_text = cam.read_text(encoding="utf-8")
+        m = re.search(r"PUNCH_FOV_MAX\s*:=\s*([0-9.]+)", cam_text)
+        if m is None or abs(float(m.group(1)) - 2.55) > 1e-6:
+            errors.append("fight_camera.gd: PUNCH_FOV_MAX must remain 2.55 (leave alone)")
 
     feel_text = feel.read_text(encoding="utf-8") if feel.is_file() else ""
     for needle in ("BASE_HITSTOP", "BLOCK_HITSTOP", "MAX_HITSTOP", "hitstop_ticks"):
@@ -125,7 +146,7 @@ def main() -> int:
         return 1
     print(
         "check_hitstop_freeze_readability: OK "
-        "(FREEZE MIN≥0.28 FOV≥3.6; FRAME_DATA_SUB + STUN coexist)"
+        "(FREEZE/HIT MIN≥0.30; PAUSE_SCRIM α0.86 + named peers coexist)"
     )
     return 0
 
