@@ -1,7 +1,7 @@
 ## CharacterPortraitStub — kid-readable select/portrait presence without muddy gray.
 ##
 ## Draws silhouette + color blocks from CharacterDef. Uses material contrast fields
-## for sheen/emissive cues. Idle micro-motion is silhouette-kind aware.
+## for sheen/emissive cues. Light idle + focus motion keeps the grid readable.
 class_name CharacterPortraitStub
 extends Control
 
@@ -10,9 +10,11 @@ extends Control
 @export var show_codename: bool = false
 @export var compact: bool = false
 @export var selected: bool = false
+@export var focused: bool = false
 @export var player_tag: String = ""
 
 var _pulse: float = 0.0
+var _focus_pulse: float = 0.0
 var _idle_phase: float = 0.0
 
 
@@ -31,13 +33,23 @@ func set_selected(is_selected: bool) -> void:
 	queue_redraw()
 
 
+func set_focused(is_focused: bool) -> void:
+	focused = is_focused
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
 	var speed := _idle_speed()
+	# Focused cells breathe a bit faster so kids can track the active cursor.
+	if focused or selected:
+		speed *= 1.25
 	_idle_phase += delta * speed
-	var target := 1.0 if selected else 0.0
-	_pulse = move_toward(_pulse, target, delta * 6.0)
+	var select_target := 1.0 if selected else 0.0
+	var focus_target := 1.0 if (focused or selected) else 0.0
+	_pulse = move_toward(_pulse, select_target, delta * 6.0)
+	_focus_pulse = move_toward(_focus_pulse, focus_target, delta * 8.0)
 	# Subtle breathing idle even when not selected — select-screen presence.
-	if character_def != null or _pulse > 0.01:
+	if character_def != null or _pulse > 0.01 or _focus_pulse > 0.01:
 		queue_redraw()
 
 
@@ -88,17 +100,21 @@ func _draw() -> void:
 	draw_rect(band, base.lightened(0.06))
 	draw_rect(Rect2(0, band.position.y, rect.size.x, 2.0), accent.darkened(0.15))
 
-	# Soft rim / select chrome — thicker when locked in.
+	# Soft rim / select + focus chrome — thicker when locked or hovered.
 	var rim := accent if selected else punch.darkened(0.15)
-	rim = rim.lerp(Color.WHITE, 0.18 * _pulse)
-	var rim_w := (2.0 if compact else 3.0) + 2.5 * _pulse
+	rim = rim.lerp(Color.WHITE, 0.12 * _pulse + 0.16 * _focus_pulse)
+	var rim_w := (2.0 if compact else 3.0) + 2.5 * _pulse + 1.5 * _focus_pulse
 	draw_rect(rect, rim, false, rim_w)
+	if _focus_pulse > 0.05:
+		_draw_focus_halo(rect, accent)
 
 	var breath := _idle_offset(kind)
-	_draw_silhouette(rect, kind, base, accent, punch, breath)
-	_draw_material_sheen(rect, accent, roughness, metallic, breath)
-	if emissive > 0.001:
-		_draw_emissive_glow(rect, punch, emissive, breath)
+	var sway := _idle_sway(kind)
+	_draw_ground_shadow(rect, breath, sway)
+	_draw_silhouette(rect, kind, base, accent, punch, breath, sway)
+	_draw_material_sheen(rect, accent, roughness, metallic, breath, sway)
+	if emissive > 0.001 or _focus_pulse > 0.2:
+		_draw_emissive_glow(rect, punch, maxf(emissive, 0.08 * _focus_pulse), breath, sway)
 
 	# Name / codename plate with scrim so text survives busy silhouettes.
 	if show_name and label != "":
@@ -144,7 +160,8 @@ func _draw_studio_wash(rect: Rect2, base: Color, punch: Color) -> void:
 
 
 func _idle_offset(kind: String) -> float:
-	var amp := 2.5 + 2.5 * _pulse
+	# Base idle bob + stronger lift when focused/selected (still light, phone-safe).
+	var amp := 2.2 + 2.0 * _pulse + 1.8 * _focus_pulse
 	match kind:
 		"small_limbs", "athletic_palm":
 			return absf(sin(_idle_phase)) * (amp + 1.5)
@@ -160,30 +177,64 @@ func _idle_offset(kind: String) -> float:
 			return sin(_idle_phase) * amp
 
 
+func _idle_sway(kind: String) -> float:
+	# Horizontal micro-sway — focus amplifies so the active cell is obvious.
+	var amp := 1.2 + 2.4 * _focus_pulse + 1.0 * _pulse
+	match kind:
+		"lean_forward", "narrow_lean", "slim_athletic":
+			return sin(_idle_phase * 0.85) * (amp + 0.8)
+		"beast", "dive_coil":
+			return cos(_idle_phase * 0.7) * amp * 0.8
+		"ghost_offset":
+			return sin(_idle_phase * 1.1) * (amp + 1.2)
+		"plated_wide", "wide_bulk", "tall_slab", "heavy_apron", "broad_elder", "broad_cloak":
+			return sin(_idle_phase * 0.55) * amp * 0.35
+		_:
+			return sin(_idle_phase * 0.9) * amp
+
+
+func _draw_focus_halo(rect: Rect2, accent: Color) -> void:
+	var halo := accent.lightened(0.25)
+	halo.a = 0.1 + 0.18 * _focus_pulse
+	draw_rect(rect.grow(-3.0), halo, false, 2.0 + 2.0 * _focus_pulse)
+
+
+func _draw_ground_shadow(rect: Rect2, breath: float, sway: float) -> void:
+	var shadow := Color(0.0, 0.0, 0.0, 0.22 + 0.1 * _focus_pulse)
+	var w := rect.size.x * (0.42 + 0.06 * _focus_pulse)
+	var h := 8.0 + 2.0 * _focus_pulse
+	var cx := rect.size.x * 0.5 + sway * 0.35
+	var cy := rect.size.y * 0.72 + breath * 0.15
+	draw_rect(Rect2(cx - w * 0.5, cy, w, h), shadow)
+
+
 func _draw_material_sheen(
-	rect: Rect2, accent: Color, roughness: float, metallic: float, breath: float
+	rect: Rect2, accent: Color, roughness: float, metallic: float, breath: float, sway: float = 0.0
 ) -> void:
 	# Glossy / metallic pieces get a bright diagonal streak — toyetic material cue.
 	var gloss := clampf(1.0 - roughness, 0.0, 1.0)
 	var strength := clampf(gloss * 0.45 + metallic * 0.55, 0.0, 1.0)
-	if strength < 0.12:
+	if strength < 0.12 and _focus_pulse < 0.15:
 		return
+	strength = maxf(strength, 0.18 * _focus_pulse)
 	var sheen := Color.WHITE
-	sheen.a = 0.12 + 0.28 * strength + 0.08 * _pulse
-	var x0 := rect.size.x * (0.15 + 0.02 * sin(_idle_phase))
+	sheen.a = 0.12 + 0.28 * strength + 0.08 * _pulse + 0.1 * _focus_pulse
+	var x0 := rect.size.x * (0.15 + 0.02 * sin(_idle_phase)) + sway * 0.25
 	var y0 := rect.size.y * 0.18 + breath * 0.25
-	var w := rect.size.x * (0.12 + 0.1 * metallic)
+	var w := rect.size.x * (0.12 + 0.1 * metallic + 0.04 * _focus_pulse)
 	draw_rect(Rect2(x0, y0, w, rect.size.y * 0.42), sheen)
 	# Thin accent specular edge.
 	var edge := accent.lightened(0.35)
 	edge.a = 0.2 + 0.25 * strength
-	draw_rect(Rect2(rect.size.x * 0.72, y0 + 8.0, 3.0 + 2.0 * metallic, rect.size.y * 0.28), edge)
+	draw_rect(Rect2(rect.size.x * 0.72 + sway * 0.2, y0 + 8.0, 3.0 + 2.0 * metallic, rect.size.y * 0.28), edge)
 
 
-func _draw_emissive_glow(rect: Rect2, punch: Color, emissive: float, breath: float) -> void:
+func _draw_emissive_glow(
+	rect: Rect2, punch: Color, emissive: float, breath: float, sway: float = 0.0
+) -> void:
 	var glow := punch.lightened(0.2)
 	glow.a = clampf(0.12 + emissive * 0.45, 0.1, 0.55)
-	var cx := rect.size.x * 0.5
+	var cx := rect.size.x * 0.5 + sway * 0.2
 	var cy := rect.size.y * 0.28 + breath * 0.3
 	var r := rect.size.x * (0.12 + 0.1 * emissive)
 	draw_circle(Vector2(cx, cy), r * 1.6, glow)
@@ -251,11 +302,14 @@ func _draw_player_tag(rect: Rect2, accent: Color) -> void:
 	)
 
 
-func _draw_silhouette(rect: Rect2, kind: String, base: Color, accent: Color, punch: Color, breath: float) -> void:
-	var cx := rect.size.x * 0.5
+func _draw_silhouette(
+	rect: Rect2, kind: String, base: Color, accent: Color, punch: Color, breath: float, sway: float = 0.0
+) -> void:
+	var cx := rect.size.x * 0.5 + sway
 	var cy := rect.size.y * (0.44 if compact else 0.46) + breath
-	var body_w := rect.size.x * (0.26 if compact else 0.28)
-	var body_h := rect.size.y * (0.42 if compact else 0.46)
+	var scale_up := 1.0 + 0.04 * _focus_pulse
+	var body_w := rect.size.x * (0.26 if compact else 0.28) * scale_up
+	var body_h := rect.size.y * (0.42 if compact else 0.46) * scale_up
 
 	# Dark outline pass under the fill — phone-thumbnail silhouette edge.
 	var outline := Color(0.02, 0.03, 0.04, 0.55)
