@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: launcher / launch flash — soft α ≤ ~0.34, HudStyle floors, no wash."""
+"""Smoke: launcher / launch flash — deepened soft α ≤ ~0.34, HudStyle floors."""
 from __future__ import annotations
 
 import re
@@ -13,7 +13,7 @@ JUICE = GODOT / "vfx/combat_juice.gd"
 HUD = GODOT / "ui/hud/match_hud.gd"
 DIRECTOR = GODOT / "combat/match_director.gd"
 
-BANNED = ("kazuya", "heihachi", "mishima", "electric wind")
+BANNED = ("kazuya", "heihachi", "mishima", "electric wind", "tekken")
 
 
 def main() -> int:
@@ -28,19 +28,29 @@ def main() -> int:
         "LAUNCH_LABEL_OUTLINE",
         "LAUNCH_FG",
         "LAUNCH_PLATE",
+        "LAUNCH_PLATE_MIN",
         "LAUNCH_FLASH_ALPHA",
         "LAUNCH_FLASH_ALPHA_MAX",
+        "LAUNCH_FLASH_HOLD",
+        "LAUNCH_FLASH_DECAY",
         "func apply_launch_plate",
         "func apply_launch_label",
+        # Prefer shared floors stay present when both touch hud_style.
+        "JUGGLE_FLASH_ALPHA",
+        "JUGGLE_PLATE_MIN",
+        "PERFECT_FLASH_ALPHA",
+        "PERFECT_PLATE_MIN",
     ):
         if needle not in style:
             errors.append(f"hud_style.gd missing {needle}")
 
     floors = {
-        "LAUNCH_FLASH_ALPHA": (0.18, 0.34),
-        "LAUNCH_FLASH_ALPHA_MAX": (0.2, 0.34),
-        "LAUNCH_LABEL_SIZE": (24, 34),
-        "LAUNCH_LABEL_OUTLINE": (5, 9),
+        "LAUNCH_FLASH_ALPHA": (0.3, 0.34),
+        "LAUNCH_FLASH_ALPHA_MAX": (0.3, 0.34),
+        "LAUNCH_FLASH_HOLD": (0.16, 0.28),
+        "LAUNCH_FLASH_DECAY": (0.12, 0.25),
+        "LAUNCH_LABEL_SIZE": (28, 34),
+        "LAUNCH_LABEL_OUTLINE": (7, 9),
     }
     for key, (lo, hi) in floors.items():
         m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style)
@@ -49,20 +59,27 @@ def main() -> int:
             continue
         val = float(m.group(1))
         if val < lo or val > hi + 1e-6:
-            errors.append(f"{key}={val} outside soft phone band [{lo}, {hi}]")
+            errors.append(f"{key}={val} outside deepened phone band [{lo}, {hi}]")
 
-    m = re.search(r"LAUNCH_FLASH_ALPHA_MAX\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) > 0.34 + 1e-6:
-        errors.append("LAUNCH_FLASH_ALPHA_MAX must be <= 0.34 (no wash)")
-    m = re.search(r"LAUNCH_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) > 0.34 + 1e-6:
-        errors.append("LAUNCH_FLASH_ALPHA must be <= 0.34 (no wash)")
+    for key in ("LAUNCH_FLASH_ALPHA", "LAUNCH_FLASH_ALPHA_MAX"):
+        m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style)
+        if m is None or float(m.group(1)) > 0.34 + 1e-6:
+            errors.append(f"{key} must be <= 0.34 (no wash)")
+
+    m = re.search(
+        r"LAUNCH_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)",
+        style,
+    )
+    if m is None or float(m.group(1)) < 200.0 or float(m.group(2)) < 44.0:
+        errors.append("LAUNCH_PLATE_MIN must be at least 200x44")
 
     juice = JUICE.read_text(encoding="utf-8") if JUICE.is_file() else ""
     for needle in (
         "is_launcher",
         "LAUNCH_FLASH_ALPHA",
         "LAUNCH_FLASH_ALPHA_MAX",
+        "LAUNCH_FLASH_HOLD",
+        "LAUNCH_FLASH_DECAY",
         "LAUNCH_FG",
         "_trigger_flash",
         "lerpf(0.2, 0.34",
@@ -96,7 +113,9 @@ def main() -> int:
         if needle not in director:
             errors.append(f"match_director.gd missing {needle}")
 
-    blob = "\n".join([style, juice, hud, director]).lower()
+    blob = "\n".join([style, juice, hud, director]).lower().replace(
+        "re-tekken", ""
+    ).replace("retekken", "")
     for ban in BANNED:
         if ban in blob:
             errors.append(f"banned IP string {ban!r}")
@@ -106,7 +125,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_launcher_launch_flash: OK (soft LAUNCH flash ≤0.34)")
+    print(
+        "check_launcher_launch_flash: OK "
+        "(deepened soft LAUNCH flash ≤0.34; JUGGLE + PERFECT floors coexist)"
+    )
     return 0
 
 

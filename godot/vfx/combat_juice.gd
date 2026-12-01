@@ -272,7 +272,7 @@ func _trigger_wall_splat_flash() -> void:
 
 
 func _poll_juggle_airborne() -> void:
-	## Soft sky flash once when a body crosses juggle height — presentation only.
+	## Deepened sky flash once when a body crosses juggle height — presentation only.
 	var juggling := _any_juggle_airborne()
 	if juggling and not _juggle_flash_armed:
 		_trigger_juggle_flash()
@@ -721,7 +721,7 @@ func _trigger_flash(
 		launch_a = minf(launch_a, HudStyle.HIT_FLASH_ALPHA_MAX)
 		var tint := HudStyle.LAUNCH_FG
 		c = Color(tint.r, tint.g, tint.b, launch_a)
-		_flash_decay = 0.18
+		_flash_decay = HudStyle.LAUNCH_FLASH_DECAY
 	else:
 		var hit_a := lerpf(
 			HudStyle.FREEZE_FLASH_ALPHA_MIN,
@@ -736,6 +736,9 @@ func _trigger_flash(
 	if blocked and is_perfect:
 		## Deepened just-guard flash hold — phone glance beyond base hitstop.
 		_freeze_hold = HudStyle.PERFECT_FLASH_HOLD
+	elif is_launcher and not blocked:
+		## Deepened launch flash hold — phone glance for lift cue.
+		_freeze_hold = HudStyle.LAUNCH_FLASH_HOLD
 	else:
 		_freeze_hold = _freeze_hold_seconds(blocked, strength, is_launcher)
 	_flash.color = Color(c.r, c.g, c.b, 1.0)

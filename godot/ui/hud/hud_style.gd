@@ -263,13 +263,16 @@ const COUNTER_FG := Color(0.62, 1.0, 0.48, 1.0)
 const COUNTER_PLATE := Color(0.04, 0.12, 0.05, 0.82)
 const COUNTER_FLASH_ALPHA := 0.3
 const COUNTER_FLASH_ALPHA_MAX := 0.34
-## Launcher / launch flash floors — soft violet cue α ≤ ~0.34, distinct from AIR/HIT, no wash.
-const LAUNCH_LABEL_SIZE := 28
-const LAUNCH_LABEL_OUTLINE := 7
-const LAUNCH_FG := Color(0.86, 0.62, 1.0, 1.0)
-const LAUNCH_PLATE := Color(0.1, 0.04, 0.14, 0.82)
-const LAUNCH_FLASH_ALPHA := 0.28
+## Launcher / launch flash floors — deepened violet cue α ≤ ~0.34, distinct from AIR/HIT, no wash.
+const LAUNCH_LABEL_SIZE := 30
+const LAUNCH_LABEL_OUTLINE := 8
+const LAUNCH_FG := Color(0.9, 0.7, 1.0, 1.0)
+const LAUNCH_PLATE := Color(0.1, 0.03, 0.16, 0.86)
+const LAUNCH_PLATE_MIN := Vector2(224, 48)
+const LAUNCH_FLASH_ALPHA := 0.32
 const LAUNCH_FLASH_ALPHA_MAX := 0.34
+const LAUNCH_FLASH_HOLD := 0.2
+const LAUNCH_FLASH_DECAY := 0.18
 ## Wall bounce / splat floors — soft dusty flash α ≤ ~0.34, no wash.
 const WALL_LABEL_SIZE := 28
 const WALL_LABEL_OUTLINE := 7
@@ -281,15 +284,16 @@ const WALL_FLASH_HOLD := 0.16
 const WALL_FLASH_DECAY := 0.16
 ## Graybox walls sit at ±12; trigger cue near the contact band.
 const WALL_EDGE_X := 11.15
-## Juggle / airborne height floors — soft sky flash α ≤ ~0.34, no wash.
-const JUGGLE_LABEL_SIZE := 28
-const JUGGLE_LABEL_OUTLINE := 7
-const JUGGLE_FG := Color(0.62, 0.86, 1.0, 1.0)
-const JUGGLE_PLATE := Color(0.04, 0.08, 0.14, 0.82)
-const JUGGLE_FLASH_ALPHA := 0.26
+## Juggle / airborne height floors — deepened sky flash α ≤ ~0.34, no wash.
+const JUGGLE_LABEL_SIZE := 30
+const JUGGLE_LABEL_OUTLINE := 8
+const JUGGLE_FG := Color(0.7, 0.92, 1.0, 1.0)
+const JUGGLE_PLATE := Color(0.03, 0.1, 0.16, 0.86)
+const JUGGLE_PLATE_MIN := Vector2(224, 48)
+const JUGGLE_FLASH_ALPHA := 0.32
 const JUGGLE_FLASH_ALPHA_MAX := 0.34
-const JUGGLE_FLASH_HOLD := 0.14
-const JUGGLE_FLASH_DECAY := 0.16
+const JUGGLE_FLASH_HOLD := 0.2
+const JUGGLE_FLASH_DECAY := 0.18
 ## Feet height band where airborne juggle reads on phone fight-cam.
 const JUGGLE_HEIGHT_Y := 0.65
 ## Wakeup / getup floors — soft amber cue α ≤ ~0.34, distinct from WALL/STUN, no wash.
@@ -781,9 +785,10 @@ static func apply_counter_label(label: Label) -> void:
 
 
 static func apply_launch_plate(plate: ColorRect) -> void:
-	## Soft LAUNCH plate — kid-readable lift cue, no glow spam.
+	## Deepened LAUNCH plate — kid-readable lift cue, no glow spam.
 	if plate == null:
 		return
+	plate.custom_minimum_size = LAUNCH_PLATE_MIN
 	plate.color = LAUNCH_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
@@ -816,9 +821,10 @@ static func near_wall_edge(world_x: float) -> bool:
 
 
 static func apply_juggle_plate(plate: ColorRect) -> void:
-	## Soft AIR height plate — glanceable juggle cue, no glow spam.
+	## Deepened AIR height plate — glanceable juggle cue, no glow spam.
 	if plate == null:
 		return
+	plate.custom_minimum_size = JUGGLE_PLATE_MIN
 	plate.color = JUGGLE_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
