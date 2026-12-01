@@ -191,7 +191,7 @@ theme_override_constants/separation = 8
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.82, 0.35, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "2 · Pick venue"
 
 [node name="StageHint" type="Label" parent="RootMargin/VBox/StageBlock"]
