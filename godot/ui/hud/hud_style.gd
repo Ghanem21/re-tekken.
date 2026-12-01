@@ -167,7 +167,7 @@ const SELECT_SIDE_NAME_SIZE := 32
 const SELECT_SIDE_NAME_OUTLINE := 8
 const SELECT_BIO_SIZE := 22
 const SELECT_BIO_OUTLINE := 7
-const SELECT_FOCUS_BORDER := 4
+const SELECT_FOCUS_BORDER := 5
 const SELECT_GRID_SEP := 10
 const SELECT_FOCUS_HALO := 2.8
 ## Quiet name/bio plate wash — denser over silhouettes, not a card.
