@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: crouch / duck DUCK cue — soft α ≤ ~0.34, HudStyle floors, SIDE coexistence."""
+"""Smoke: crouch / duck DUCK cue — soft α ≤ ~0.34, HudStyle floors, FRAME_DATA coexistence."""
 from __future__ import annotations
 
 import re
@@ -35,7 +35,16 @@ def main() -> int:
         "CROUCH_FLASH_DECAY",
         "func apply_crouch_plate",
         "func apply_crouch_label",
-        # Prefer #78 SIDE floors stay present when both touch hud_style.
+        # Prefer #79 frame-data merge floors stay present when both touch hud_style.
+        "FRAME_DATA_SIZE",
+        "FRAME_DATA_OUTLINE",
+        "FRAME_DATA_FG",
+        "FRAME_DATA_PLATE",
+        "FRAME_DATA_IDLE",
+        "func apply_frame_data_plate",
+        "func apply_frame_data_label",
+        "func format_frame_data_primary",
+        # Keep #78 SIDE floors too.
         "SIDE_FLASH_ALPHA",
         "SIDE_TRAIL_ALPHA",
         "func apply_side_plate",
@@ -65,6 +74,16 @@ def main() -> int:
         m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style)
         if m is None or float(m.group(1)) > 0.34 + 1e-6:
             errors.append(f"{key} must be <= 0.34 (no wash)")
+
+    m = re.search(r"FRAME_DATA_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: FRAME_DATA_SIZE must remain >= 20 (coexist with #79)")
+    m = re.search(r"FRAME_DATA_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 5:
+        errors.append("hud_style.gd: FRAME_DATA_OUTLINE must remain >= 5 (coexist with #79)")
+    m = re.search(r"FRAME_DATA_SUB_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 18:
+        errors.append("hud_style.gd: FRAME_DATA_SUB_SIZE must remain >= 18 (coexist with #79)")
 
     juice = JUICE.read_text(encoding="utf-8") if JUICE.is_file() else ""
     for needle in (
@@ -98,6 +117,9 @@ def main() -> int:
         "is_presentation_crouch",
         "side_plate",
         "apply_side_plate",
+        "frame_data_plate",
+        "apply_frame_data_plate",
+        "_refresh_frame_data",
     ):
         if needle not in hud:
             errors.append(f"match_hud.gd missing {needle}")
@@ -108,6 +130,8 @@ def main() -> int:
         'name="CrouchLabel"',
         "DUCK",
         'name="SidePlate"',
+        'name="FrameDataPlate"',
+        'name="FrameDataLabel"',
     ):
         if needle not in scene:
             errors.append(f"match_hud.tscn missing {needle}")
@@ -132,7 +156,7 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_crouch_state_cue: OK (soft DUCK crouch ≤0.34; SIDE floors coexist)")
+    print("check_crouch_state_cue: OK (soft DUCK crouch ≤0.34; FRAME_DATA floors coexist)")
     return 0
 
 
