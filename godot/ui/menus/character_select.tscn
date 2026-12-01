@@ -77,14 +77,14 @@ text = "RE-TEKKEN"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.08, 0.1, 0.12, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 18
 text = "  VERSUS SETUP  "
 
 [node name="Subtitle" type="Label" parent="RootMargin/VBox/Header/BrandBlock"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.86, 0.9, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
 text = "Aegis Circuit — Versus Setup"
 
 [node name="PromptLabel" type="Label" parent="RootMargin/VBox/Header"]
@@ -93,7 +93,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 theme_override_colors/font_color = Color(0.98, 0.98, 0.96, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "1 · PICK P1"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -256,8 +256,8 @@ text = "P2: CPU Opponent"
 
 [node name="FightButton" type="Button" parent="RootMargin/VBox/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 72)
+custom_minimum_size = Vector2(300, 84)
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 disabled = true
 text = "FIGHT"

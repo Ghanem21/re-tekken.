@@ -163,17 +163,20 @@ const SELECT_NAME_PLATE := Color(0.02, 0.04, 0.07, 0.82)
 const SELECT_NAME_PLATE_EDGE := Color(0.55, 0.85, 0.9, 0.35)
 const SELECT_BIO_FG := Color(0.88, 0.95, 0.98, 1.0)
 ## Versus/training setup floors — P1/P2 ready flow, large prompt + CTA.
-const SETUP_PROMPT_SIZE := 26
-const SETUP_PROMPT_OUTLINE := 7
-const SETUP_META_SIZE := 16
-const SETUP_META_OUTLINE := 5
-const SETUP_BADGE_SIZE := 17
-const SETUP_CTA_MIN := Vector2(280, 72)
-const SETUP_CTA_FONT := 28
+## Versus / training setup floors — oversized pick prompt + quiet FIGHT CTA.
+const SETUP_PROMPT_SIZE := 28
+const SETUP_PROMPT_OUTLINE := 8
+const SETUP_META_SIZE := 18
+const SETUP_META_OUTLINE := 6
+const SETUP_BADGE_SIZE := 18
+const SETUP_CTA_MIN := Vector2(300, 84)
+const SETUP_CTA_FONT := 32
+const SETUP_CTA_OUTLINE := 6
 const SETUP_READY_FG := Color(1.0, 0.94, 0.55, 1.0)
 const SETUP_PICK_FG := Color(0.96, 0.98, 1.0, 1.0)
 const SETUP_META_READY := Color(0.55, 0.95, 0.7, 1.0)
 const SETUP_META_PICK := Color(1.0, 0.88, 0.4, 1.0)
+const SETUP_CTA_PLATE := Color(0.02, 0.05, 0.08, 0.86)
 ## Main-flow mode tiles — oversized phone targets, clear FIGHT / TRAINING / OPTIONS.
 const MODE_TILE_MIN := Vector2(0, 104)
 const MODE_TILE_FONT := 36
@@ -1231,6 +1234,7 @@ static func apply_move_list_plate(panel: PanelContainer) -> void:
 
 
 static func apply_setup_cta(button: Button, fill: Color) -> void:
+	## Oversized FIGHT / CONTINUE CTA — quiet plate fill, thumb-tall, no clutter.
 	if button == null:
 		return
 	button.custom_minimum_size = SETUP_CTA_MIN
@@ -1239,18 +1243,21 @@ static func apply_setup_cta(button: Button, fill: Color) -> void:
 	button.add_theme_color_override("font_hover_color", Color(0.08, 0.1, 0.12, 1.0))
 	button.add_theme_color_override("font_disabled_color", Color(0.65, 0.68, 0.72, 1.0))
 	button.add_theme_color_override("font_outline_color", OUTLINE)
-	button.add_theme_constant_override("outline_size", 4)
+	button.add_theme_constant_override("outline_size", SETUP_CTA_OUTLINE)
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = fill.darkened(0.06)
-	normal.set_corner_radius_all(12)
+	normal.set_corner_radius_all(14)
 	normal.set_border_width_all(3)
 	normal.border_color = fill.lightened(0.2)
-	normal.set_content_margin_all(14.0)
+	normal.content_margin_left = 18
+	normal.content_margin_right = 18
+	normal.content_margin_top = 16
+	normal.content_margin_bottom = 16
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.bg_color = fill.lightened(0.1)
 	hover.border_color = Color.WHITE
 	var disabled := normal.duplicate() as StyleBoxFlat
-	disabled.bg_color = Color(0.18, 0.2, 0.24, 0.85)
+	disabled.bg_color = SETUP_CTA_PLATE.lightened(0.08)
 	disabled.border_color = Color(0.4, 0.42, 0.46, 0.7)
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
