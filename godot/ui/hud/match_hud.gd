@@ -72,6 +72,7 @@ var _p2_fighter: FighterController = null
 var _stun_cue_ticks: int = 0
 var _stun_cue_blocked: bool = false
 var _stun_cue_counter: bool = false
+var _stun_cue_launcher: bool = false
 var _throw_cue_visible: bool = false
 var _break_cue_visible: bool = false
 var _wall_cue_visible: bool = false
@@ -458,7 +459,7 @@ func _on_hit_connected(
 	damage: float,
 	blocked: bool,
 	_impact: Vector3 = Vector3.ZERO,
-	_launcher: bool = false,
+	is_launcher: bool = false,
 	is_counter: bool = false
 ) -> void:
 	# Soft edge flash only when no shout is up — don't steal ROUND/FIGHT/KO.
@@ -467,19 +468,27 @@ func _on_hit_connected(
 			banner.modulate = Color(0.7, 0.85, 1.0)
 		elif is_counter:
 			banner.modulate = Color(0.7, 1.0, 0.65)
+		elif is_launcher:
+			banner.modulate = Color(0.86, 0.7, 1.0)
 		else:
 			banner.modulate = Color(1.0, 0.75, 0.55)
 	_spawn_damage_pop(defender_slot, damage, blocked)
-	_show_stun_cue(blocked, defender_slot, is_counter)
+	_show_stun_cue(blocked, defender_slot, is_counter, is_launcher)
 	if sfx != null:
 		sfx.play_hit(blocked, clampf(damage / 120.0, 0.35, 1.25))
 
 
-func _show_stun_cue(blocked: bool, _defender_slot: int = -1, is_counter: bool = false) -> void:
-	## Distinct ice BLOCK / warm STUN / lime COUNTER — glanceable, no glow spam.
+func _show_stun_cue(
+	blocked: bool,
+	_defender_slot: int = -1,
+	is_counter: bool = false,
+	is_launcher: bool = false
+) -> void:
+	## Distinct ice BLOCK / warm STUN / lime COUNTER / violet LAUNCH — no glow spam.
 	_stun_cue_blocked = blocked
 	_stun_cue_counter = is_counter and not blocked
-	_stun_cue_ticks = 36 if blocked else (52 if is_counter else 48)
+	_stun_cue_launcher = is_launcher and not blocked and not _stun_cue_counter
+	_stun_cue_ticks = 36 if blocked else (52 if (_stun_cue_counter or _stun_cue_launcher) else 48)
 	if stun_label != null:
 		if blocked:
 			stun_label.text = "BLOCK"
@@ -489,6 +498,10 @@ func _show_stun_cue(blocked: bool, _defender_slot: int = -1, is_counter: bool = 
 			stun_label.text = "COUNTER"
 			HudStyle.apply_counter_label(stun_label)
 			HudStyle.apply_counter_plate(stun_plate)
+		elif is_launcher:
+			stun_label.text = "LAUNCH"
+			HudStyle.apply_launch_label(stun_label)
+			HudStyle.apply_launch_plate(stun_plate)
 		else:
 			stun_label.text = "STUN"
 			HudStyle.apply_stun_label(stun_label, false)
@@ -506,7 +519,7 @@ func _tick_stun_cue() -> void:
 	# Hold plate while hitstun/blockstun remains after the shout window.
 	if _fighter_in_stun():
 		if stun_plate != null and not stun_plate.visible:
-			_show_stun_cue(_stun_cue_blocked, -1, _stun_cue_counter)
+			_show_stun_cue(_stun_cue_blocked, -1, _stun_cue_counter, _stun_cue_launcher)
 		return
 	_hide_stun_cue()
 
@@ -523,6 +536,7 @@ func _fighter_in_stun() -> bool:
 		if f.state == FighterController.FighterState.BLOCK:
 			_stun_cue_blocked = true
 			_stun_cue_counter = false
+			_stun_cue_launcher = false
 			return true
 	return false
 
@@ -530,6 +544,7 @@ func _fighter_in_stun() -> bool:
 func _hide_stun_cue() -> void:
 	_stun_cue_ticks = 0
 	_stun_cue_counter = false
+	_stun_cue_launcher = false
 	if stun_plate != null:
 		stun_plate.visible = false
 	if stun_label != null:

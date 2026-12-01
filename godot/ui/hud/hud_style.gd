@@ -209,6 +209,13 @@ const COUNTER_FG := Color(0.62, 1.0, 0.48, 1.0)
 const COUNTER_PLATE := Color(0.04, 0.12, 0.05, 0.82)
 const COUNTER_FLASH_ALPHA := 0.3
 const COUNTER_FLASH_ALPHA_MAX := 0.34
+## Launcher / launch flash floors — soft violet cue α ≤ ~0.34, distinct from AIR/HIT, no wash.
+const LAUNCH_LABEL_SIZE := 28
+const LAUNCH_LABEL_OUTLINE := 7
+const LAUNCH_FG := Color(0.86, 0.62, 1.0, 1.0)
+const LAUNCH_PLATE := Color(0.1, 0.04, 0.14, 0.82)
+const LAUNCH_FLASH_ALPHA := 0.28
+const LAUNCH_FLASH_ALPHA_MAX := 0.34
 ## Wall bounce / splat floors — soft dusty flash α ≤ ~0.34, no wash.
 const WALL_LABEL_SIZE := 28
 const WALL_LABEL_OUTLINE := 7
@@ -495,6 +502,21 @@ static func apply_counter_label(label: Label) -> void:
 	if label == null:
 		return
 	apply_outlined_label(label, COUNTER_LABEL_SIZE, COUNTER_FG, COUNTER_LABEL_OUTLINE)
+
+
+static func apply_launch_plate(plate: ColorRect) -> void:
+	## Soft LAUNCH plate — kid-readable lift cue, no glow spam.
+	if plate == null:
+		return
+	plate.color = LAUNCH_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_launch_label(label: Label) -> void:
+	if label == null:
+		return
+	apply_outlined_label(label, LAUNCH_LABEL_SIZE, LAUNCH_FG, LAUNCH_LABEL_OUTLINE)
 
 
 static func apply_wall_plate(plate: ColorRect) -> void:

@@ -85,6 +85,8 @@ jobs:
         run: python3 scripts/check_throw_break_flash.py
       - name: Verify counter-hit flash readability (soft α)
         run: python3 scripts/check_counter_hit_flash.py
+      - name: Verify launcher / launch flash readability (soft α)
+        run: python3 scripts/check_launcher_launch_flash.py
       - name: Verify wall bounce/splat readability (soft α)
         run: python3 scripts/check_wall_bounce_splat.py
       - name: Verify juggle/airborne height cue readability (soft α)
