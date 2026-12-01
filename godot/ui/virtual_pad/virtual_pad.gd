@@ -2,6 +2,7 @@
 ##
 ## Left stick + 4 attack buttons + block (+ dash). Opacity/scale from SettingsStub.
 ## Feeds InputAdapter only — never bypasses the unified action stream.
+## Kid/phone readability: oversized targets + high-contrast Circuit chrome.
 extends Control
 
 @export var player_slot: int = 0
@@ -11,6 +12,7 @@ extends Control
 @onready var stick_area: Control = $PadRoot/StickArea
 @onready var stick_base: Panel = $PadRoot/StickArea/Base
 @onready var stick_knob: Panel = $PadRoot/StickArea/Knob
+@onready var stick_hint: Label = $PadRoot/StickArea/Hint
 @onready var buttons: Control = $PadRoot/Buttons
 @onready var btn_lp: Button = $PadRoot/Buttons/LP
 @onready var btn_rp: Button = $PadRoot/Buttons/RP
@@ -22,8 +24,8 @@ extends Control
 var _settings: SettingsStub
 var _stick_touch_index: int = -1
 var _stick_active: bool = false
-var _opacity: float = 0.52
-var _scale: float = 1.0
+var _opacity: float = 0.72
+var _scale: float = 1.05
 
 
 func _ready() -> void:
@@ -58,7 +60,15 @@ func apply_settings(settings: SettingsStub) -> void:
 
 
 func _apply_visual_style() -> void:
-	modulate = Color(1, 1, 1, clampf(_opacity, 0.25, 0.9))
+	modulate = Color(1, 1, 1, clampf(_opacity, PadStyle.MIN_OPACITY, 0.92))
+	PadStyle.apply_stick_panels(stick_base, stick_knob)
+	PadStyle.apply_hint(stick_hint)
+	PadStyle.apply_attack_button(btn_lp)
+	PadStyle.apply_attack_button(btn_rp)
+	PadStyle.apply_attack_button(btn_lk)
+	PadStyle.apply_attack_button(btn_rk)
+	PadStyle.apply_block_button(btn_block)
+	PadStyle.apply_dash_button(btn_dash)
 	for b in [btn_lp, btn_rp, btn_lk, btn_rk, btn_block, btn_dash]:
 		b.focus_mode = Control.FOCUS_NONE
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -71,10 +81,10 @@ func _layout_pad() -> void:
 	var vp := size
 	if vp.x <= 1.0 or vp.y <= 1.0:
 		vp = get_viewport_rect().size
-	var s := clampf(_scale, 0.85, 1.25)
-	var margin := 28.0 * s
-	var stick_size := Vector2(220, 220) * s
-	var cluster := Vector2(440, 310) * s
+	var s := clampf(_scale, 0.95, 1.35)
+	var margin := 22.0 * s
+	var stick_size := Vector2(PadStyle.MIN_STICK, PadStyle.MIN_STICK) * s
+	var cluster := Vector2(520, 360) * s
 
 	root_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -82,10 +92,10 @@ func _layout_pad() -> void:
 	stick_area.position = Vector2(margin, vp.y - stick_size.y - margin)
 	stick_area.size = stick_size
 	stick_base.set_anchors_preset(Control.PRESET_FULL_RECT)
-	stick_base.offset_left = 8
-	stick_base.offset_top = 8
-	stick_base.offset_right = -8
-	stick_base.offset_bottom = -8
+	stick_base.offset_left = 10
+	stick_base.offset_top = 10
+	stick_base.offset_right = -10
+	stick_base.offset_bottom = -10
 
 	buttons.position = Vector2(vp.x - cluster.x - margin, vp.y - cluster.y - margin)
 	buttons.size = cluster
@@ -95,16 +105,16 @@ func _layout_pad() -> void:
 
 func _place_attack_cluster(s: float) -> void:
 	## Arcade diamond: RP top, LP left, RK right, LK bottom; Block / Dash beside.
-	var btn := 104.0 * s
-	var gap := 18.0 * s
-	var origin := Vector2(28.0 * s, 36.0 * s)
+	var btn := PadStyle.MIN_ATTACK_BTN * s
+	var gap := 16.0 * s
+	var origin := Vector2(24.0 * s, 28.0 * s)
 	_set_btn(btn_rp, origin + Vector2(btn + gap * 0.5, 0.0), btn)
 	_set_btn(btn_lp, origin + Vector2(0.0, btn * 0.55), btn)
 	_set_btn(btn_rk, origin + Vector2(btn * 1.15 + gap, btn * 0.55), btn)
 	_set_btn(btn_lk, origin + Vector2(btn + gap * 0.5, btn * 1.1), btn)
-	var side_x := origin.x + btn * 2.3 + gap * 2.0
-	_set_btn(btn_block, Vector2(side_x, origin.y + btn * 0.35), Vector2(96.0 * s, 88.0 * s))
-	_set_btn(btn_dash, Vector2(side_x, origin.y + btn * 1.25), Vector2(96.0 * s, 72.0 * s))
+	var side_x := origin.x + btn * 2.35 + gap * 2.0
+	_set_btn(btn_block, Vector2(side_x, origin.y + btn * 0.3), Vector2(112.0 * s, 100.0 * s))
+	_set_btn(btn_dash, Vector2(side_x, origin.y + btn * 1.2), Vector2(112.0 * s, 84.0 * s))
 
 
 func _set_btn(button: Button, pos: Vector2, size_val) -> void:
@@ -119,7 +129,7 @@ func _set_btn(button: Button, pos: Vector2, size_val) -> void:
 func _wire_button(button: Button, action: StringName) -> void:
 	button.button_down.connect(func() -> void:
 		InputAdapter.set_virtual_action(player_slot, action, true)
-		button.modulate = Color(1.15, 1.15, 1.15, 1.0)
+		button.modulate = Color(1.2, 1.2, 1.15, 1.0)
 	)
 	button.button_up.connect(func() -> void:
 		InputAdapter.set_virtual_action(player_slot, action, false)
@@ -195,7 +205,8 @@ func _reset_knob() -> void:
 	if stick_knob == null or stick_area == null:
 		return
 	var center := stick_area.size * 0.5
-	stick_knob.size = Vector2(72, 72) * clampf(_scale, 0.85, 1.25)
+	var s := clampf(_scale, 0.95, 1.35)
+	stick_knob.size = Vector2(PadStyle.MIN_KNOB, PadStyle.MIN_KNOB) * s
 	stick_knob.position = center - stick_knob.size * 0.5
 
 
