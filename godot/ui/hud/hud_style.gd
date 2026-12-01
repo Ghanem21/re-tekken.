@@ -118,6 +118,12 @@ const HIT_FLASH_ALPHA_MAX := 0.34
 const FREEZE_FLASH_ALPHA_MIN := 0.2
 const FREEZE_FLASH_ALPHA_MAX := 0.34
 const FREEZE_FLASH_FOV_MAX := 3.2
+## KO / round-end flash floors — soft α ≤ ~0.34, distinct KO vs TIME, no wash.
+const KO_FLASH_ALPHA := 0.32
+const TIME_FLASH_ALPHA := 0.28
+const ROUND_END_FLASH_ALPHA_MAX := 0.34
+const ROUND_END_FLASH_HOLD := 0.34
+const ROUND_END_FLASH_DECAY := 0.14
 ## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
 const DAMAGE_HIT_SIZE := 40
 const DAMAGE_HIT_OUTLINE := 8

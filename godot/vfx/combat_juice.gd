@@ -1,7 +1,7 @@
-## CombatJuice — hit sparks + camera punch + soft hitstop freeze flash.
+## CombatJuice — hit sparks + camera punch + soft hitstop / KO flash.
 ##
-## Listens to MatchDirector.hit_connected. Does not change combat rules.
-## Freeze flash stays soft (HudStyle ≤ ~0.34) so phones read impact without wash.
+## Listens to MatchDirector.hit_connected + round_ended. Does not change combat rules.
+## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO without wash.
 class_name CombatJuice
 extends Node
 
@@ -33,6 +33,8 @@ func _ready() -> void:
 	var director := _match_director()
 	if director != null and not director.hit_connected.is_connected(_on_hit_connected):
 		director.hit_connected.connect(_on_hit_connected)
+	if director != null and not director.round_ended.is_connected(_on_round_ended):
+		director.round_ended.connect(_on_round_ended)
 	set_process(true)
 
 
@@ -81,6 +83,42 @@ func _exit_tree() -> void:
 	var director := _match_director()
 	if director != null and director.hit_connected.is_connected(_on_hit_connected):
 		director.hit_connected.disconnect(_on_hit_connected)
+	if director != null and director.round_ended.is_connected(_on_round_ended):
+		director.round_ended.disconnect(_on_round_ended)
+
+
+func _on_round_ended(_winner_slot: int) -> void:
+	## Soft KO / TIME full-screen flash — capped α so shout stays readable.
+	var director := _match_director()
+	var reason: StringName = &"ko"
+	if director != null:
+		var raw = director.get("last_round_end_reason")
+		if raw is StringName:
+			reason = raw
+		elif raw is String:
+			reason = StringName(raw)
+	_trigger_round_end_flash(reason)
+
+
+func _trigger_round_end_flash(reason: StringName) -> void:
+	if _flash == null:
+		return
+	var tint: Color
+	var alpha: float
+	if reason == &"time":
+		tint = HudStyle.BANNER_TIME
+		alpha = HudStyle.TIME_FLASH_ALPHA
+	else:
+		# KO + draw share warm KO tint; still soft.
+		tint = HudStyle.BANNER_KO
+		alpha = HudStyle.KO_FLASH_ALPHA
+	alpha = minf(alpha, HudStyle.ROUND_END_FLASH_ALPHA_MAX)
+	alpha = minf(alpha, HudStyle.HIT_FLASH_ALPHA_MAX)
+	_freeze_alpha = alpha
+	_freeze_hold = HudStyle.ROUND_END_FLASH_HOLD
+	_flash_decay = HudStyle.ROUND_END_FLASH_DECAY
+	_flash.color = Color(tint.r, tint.g, tint.b, 1.0)
+	_flash.modulate.a = alpha
 
 
 func _on_hit_connected(
@@ -199,8 +237,11 @@ func _process(delta: float) -> void:
 	if _flash != null:
 		if _freeze_hold > 0.0:
 			_freeze_hold = maxf(0.0, _freeze_hold - delta)
-			# Soft hold at peak α — readable freeze, never brighten above floor.
-			_flash.modulate.a = minf(_freeze_alpha, HudStyle.FREEZE_FLASH_ALPHA_MAX)
+			# Soft hold at peak α — readable freeze/KO, never wash above floors.
+			_flash.modulate.a = minf(
+				_freeze_alpha,
+				minf(HudStyle.FREEZE_FLASH_ALPHA_MAX, HudStyle.ROUND_END_FLASH_ALPHA_MAX)
+			)
 		elif _flash.modulate.a > 0.001:
 			_flash.modulate.a = lerpf(_flash.modulate.a, 0.0, _flash_decay)
 
