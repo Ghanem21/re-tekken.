@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: kid-readable training input-buffer / command-history strip."""
+"""Smoke: kid-readable training input-buffer strip + WAKE/RESULT coexist."""
 from __future__ import annotations
 
 import re
@@ -30,7 +30,9 @@ GD_MARKERS = [
 TSCN_MARKERS = [
     r'name="InputBufferPlate"',
     r'name="InputBufferLabel"',
-    r"font_size = 22",
+    r"font_size = 24",
+    r"outline_size = 7",
+    r"Color\(0\.02,\s*0\.05,\s*0\.08,\s*0\.86\)",
 ]
 
 STYLE_MARKERS = [
@@ -45,6 +47,13 @@ STYLE_MARKERS = [
     r"format_input_buffer_line",
     r"apply_input_buffer_plate",
     r"apply_input_buffer_label",
+    # Shared floors stay co-present when input-buffer deepen touches hud_style.
+    r"WAKE_LABEL_SIZE",
+    r"WAKE_PLATE_MIN",
+    r"WAKE_FLASH_ALPHA",
+    r"RESULT_NAME_SIZE",
+    r"RESULT_QUOTE_SIZE",
+    r"RESULT_NAME_PLATE",
 ]
 
 
@@ -69,29 +78,56 @@ def main() -> int:
             errors.append(f"hud_style.gd missing /{pat}/")
 
     m = re.search(r"INPUT_BUFFER_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 22:
-        errors.append("hud_style.gd: INPUT_BUFFER_SIZE must be >= 22")
+    if m is None or int(m.group(1)) < 24:
+        errors.append("hud_style.gd: INPUT_BUFFER_SIZE must be >= 24")
     m = re.search(r"INPUT_BUFFER_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 6:
-        errors.append("hud_style.gd: INPUT_BUFFER_OUTLINE must be >= 6")
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: INPUT_BUFFER_OUTLINE must be >= 7")
     m = re.search(r"INPUT_BUFFER_MAX_EVENTS\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) > 8 or int(m.group(1)) < 4:
         errors.append("hud_style.gd: INPUT_BUFFER_MAX_EVENTS should be 4..8 (no clutter)")
     m = re.search(r"INPUT_BUFFER_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(1)) < 360.0 or float(m.group(2)) < 48.0:
-        errors.append("hud_style.gd: INPUT_BUFFER_PLATE_MIN must be at least 360x48")
+    if m is None or float(m.group(1)) < 400.0 or float(m.group(2)) < 64.0:
+        errors.append("hud_style.gd: INPUT_BUFFER_PLATE_MIN must be at least 400x64")
     alpha_m = re.search(
         r"INPUT_BUFFER_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
         style,
     )
-    if alpha_m is None or float(alpha_m.group(1)) < 0.8:
-        errors.append("hud_style.gd: INPUT_BUFFER_PLATE alpha must be >= 0.8")
+    if alpha_m is None or float(alpha_m.group(1)) < 0.86:
+        errors.append("hud_style.gd: INPUT_BUFFER_PLATE alpha must be >= 0.86")
+
+    # WAKE_* (#101) + RESULT_* (#100) coexistence floors.
+    m = re.search(r"WAKE_LABEL_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 30:
+        errors.append("hud_style.gd: WAKE_LABEL_SIZE must remain >= 30 (coexist)")
+    m = re.search(r"WAKE_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
+    if m is None or not (0.3 <= float(m.group(1)) <= 0.34):
+        errors.append("hud_style.gd: WAKE_FLASH_ALPHA must stay soft in [0.3, 0.34] (coexist)")
+    wake_a = re.search(
+        r"WAKE_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if wake_a is None or float(wake_a.group(1)) < 0.86:
+        errors.append("hud_style.gd: WAKE_PLATE alpha must remain >= 0.86 (coexist)")
+    m = re.search(r"RESULT_NAME_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 28:
+        errors.append("hud_style.gd: RESULT_NAME_SIZE must remain >= 28 (coexist)")
+    m = re.search(r"RESULT_QUOTE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 22:
+        errors.append("hud_style.gd: RESULT_QUOTE_SIZE must remain >= 22 (coexist)")
+    result_a = re.search(
+        r"RESULT_NAME_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if result_a is None or float(result_a.group(1)) < 0.86:
+        errors.append("hud_style.gd: RESULT_NAME_PLATE alpha must remain >= 0.86 (coexist)")
 
     # No arrow-glyph clutter on the training strip.
     if "→" in style or "↗" in style or "↓+" in style:
         errors.append("hud_style.gd input buffer should avoid arrow-glyph clutter")
 
-    blob = (gd + "\n" + tscn).lower().replace("re-tekken", "").replace("retekken", "")
+    blob = (gd + "\n" + tscn + "\n" + style).lower()
+    blob = blob.replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
         if ban in blob:
             errors.append(f"banned IP string: {ban!r}")
@@ -103,7 +139,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_input_buffer_chrome: OK (training input-buffer readability)")
+    print(
+        "check_input_buffer_chrome: OK "
+        "(input 24/64h α0.86; WAKE_* + RESULT_* coexist)"
+    )
     return 0
 
 
