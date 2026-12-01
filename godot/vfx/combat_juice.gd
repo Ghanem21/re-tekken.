@@ -1,7 +1,7 @@
-## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / launch / perfect / wall / air / danger flash.
+## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / launch / perfect / wall / air / danger / wake flash.
 ##
 ## Listens to MatchDirector.hit_connected + round_ended. Does not change combat rules.
-## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / launch / perfect / wall / air / danger without wash.
+## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / launch / perfect / wall / air / danger / wake without wash.
 class_name CombatJuice
 extends Node
 
@@ -31,6 +31,7 @@ var _throw_break_flash_armed: bool = false
 var _wall_flash_armed: bool = false
 var _juggle_flash_armed: bool = false
 var _danger_flash_armed: bool = false
+var _wake_flash_armed: bool = false
 
 
 func _ready() -> void:
@@ -349,6 +350,44 @@ func _trigger_danger_flash() -> void:
 	_flash.modulate.a = alpha
 
 
+func _poll_wakeup() -> void:
+	## Soft amber flash once when a fighter enters WAKEUP — presentation only.
+	var waking := _any_wakeup()
+	if waking and not _wake_flash_armed:
+		_trigger_wake_flash()
+		_wake_flash_armed = true
+	elif not waking:
+		_wake_flash_armed = false
+
+
+func _any_wakeup() -> bool:
+	var director := _match_director()
+	if director == null:
+		return false
+	var fighters: Array = director.get("fighters")
+	if fighters == null or fighters.is_empty():
+		return false
+	for f in fighters:
+		if f == null or not (f is FighterController):
+			continue
+		if (f as FighterController).state == FighterController.FighterState.WAKEUP:
+			return true
+	return false
+
+
+func _trigger_wake_flash() -> void:
+	if _flash == null:
+		return
+	var tint := HudStyle.WAKE_FG
+	var alpha := minf(HudStyle.WAKE_FLASH_ALPHA, HudStyle.WAKE_FLASH_ALPHA_MAX)
+	alpha = minf(alpha, HudStyle.HIT_FLASH_ALPHA_MAX)
+	_freeze_alpha = alpha
+	_freeze_hold = HudStyle.WAKE_FLASH_HOLD
+	_flash_decay = HudStyle.WAKE_FLASH_DECAY
+	_flash.color = Color(tint.r, tint.g, tint.b, 1.0)
+	_flash.modulate.a = alpha
+
+
 func _on_hit_connected(
 	attacker_slot: int,
 	defender_slot: int,
@@ -485,6 +524,7 @@ func _process(delta: float) -> void:
 	_poll_wall_splat()
 	_poll_juggle_airborne()
 	_poll_danger_hp()
+	_poll_wakeup()
 	if _punch_time > 0.0:
 		_punch_time = maxf(0.0, _punch_time - delta)
 		punch_offset = punch_offset.lerp(_punch_vel, 0.55)
@@ -517,7 +557,10 @@ func _process(delta: float) -> void:
 										HudStyle.JUGGLE_FLASH_ALPHA_MAX,
 										minf(
 											HudStyle.DANGER_FLASH_ALPHA_MAX,
-											minf(HudStyle.LAUNCH_FLASH_ALPHA_MAX, HudStyle.PERFECT_FLASH_ALPHA_MAX)
+											minf(
+												HudStyle.LAUNCH_FLASH_ALPHA_MAX,
+												minf(HudStyle.PERFECT_FLASH_ALPHA_MAX, HudStyle.WAKE_FLASH_ALPHA_MAX)
+											)
 										)
 									)
 								)

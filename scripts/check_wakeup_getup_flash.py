@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Smoke: wakeup / getup WAKE cue — soft α ≤ ~0.34, HudStyle floors, COMBO coexistence."""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GODOT = ROOT / "godot"
+STYLE = GODOT / "ui/hud/hud_style.gd"
+JUICE = GODOT / "vfx/combat_juice.gd"
+HUD = GODOT / "ui/hud/match_hud.gd"
+HUD_SCENE = GODOT / "ui/hud/match_hud.tscn"
+
+BANNED = ("kazuya", "heihachi", "mishima", "electric wind")
+
+
+def main() -> int:
+    errors: list[str] = []
+    for path in (STYLE, JUICE, HUD, HUD_SCENE):
+        if not path.is_file():
+            errors.append(f"missing {path.relative_to(ROOT)}")
+
+    style = STYLE.read_text(encoding="utf-8") if STYLE.is_file() else ""
+    for needle in (
+        "WAKE_LABEL_SIZE",
+        "WAKE_LABEL_OUTLINE",
+        "WAKE_FG",
+        "WAKE_PLATE",
+        "WAKE_FLASH_ALPHA",
+        "WAKE_FLASH_ALPHA_MAX",
+        "WAKE_FLASH_HOLD",
+        "WAKE_FLASH_DECAY",
+        "func apply_wake_plate",
+        "func apply_wake_label",
+        # Prefer #75 combo merge floors stay present when both touch hud_style.
+        "COMBO_COUNT_SIZE",
+        "COMBO_COUNT_OUTLINE",
+        "COMBO_COUNT_FG",
+        "COMBO_COUNT_PLATE",
+        "COMBO_COUNT_SHOW_MIN",
+        "func apply_combo_count_plate",
+        "func apply_combo_count_label",
+        "func format_combo_count",
+    ):
+        if needle not in style:
+            errors.append(f"hud_style.gd missing {needle}")
+
+    floors = {
+        "WAKE_FLASH_ALPHA": (0.18, 0.34),
+        "WAKE_FLASH_ALPHA_MAX": (0.2, 0.34),
+        "WAKE_FLASH_HOLD": (0.1, 0.28),
+        "WAKE_FLASH_DECAY": (0.1, 0.25),
+        "WAKE_LABEL_SIZE": (24, 34),
+        "WAKE_LABEL_OUTLINE": (5, 9),
+    }
+    for key, (lo, hi) in floors.items():
+        m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style)
+        if m is None:
+            errors.append(f"{key} missing numeric floor")
+            continue
+        val = float(m.group(1))
+        if val < lo or val > hi + 1e-6:
+            errors.append(f"{key}={val} outside soft phone band [{lo}, {hi}]")
+
+    m = re.search(r"WAKE_FLASH_ALPHA_MAX\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) > 0.34 + 1e-6:
+        errors.append("WAKE_FLASH_ALPHA_MAX must be <= 0.34 (no wash)")
+    m = re.search(r"WAKE_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) > 0.34 + 1e-6:
+        errors.append("WAKE_FLASH_ALPHA must be <= 0.34 (no wash)")
+
+    m = re.search(r"COMBO_COUNT_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 36:
+        errors.append("hud_style.gd: COMBO_COUNT_SIZE must remain >= 36 (coexist with #75)")
+    m = re.search(r"COMBO_COUNT_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 9:
+        errors.append("hud_style.gd: COMBO_COUNT_OUTLINE must remain >= 9 (coexist with #75)")
+    m = re.search(r"COMBO_COUNT_SHOW_MIN\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 2:
+        errors.append("hud_style.gd: COMBO_COUNT_SHOW_MIN must remain >= 2 (coexist with #75)")
+
+    juice = JUICE.read_text(encoding="utf-8") if JUICE.is_file() else ""
+    for needle in (
+        "_poll_wakeup",
+        "_trigger_wake_flash",
+        "_any_wakeup",
+        "WAKE_FLASH_ALPHA",
+        "WAKE_FLASH_ALPHA_MAX",
+        "WAKE_FG",
+        "FighterState.WAKEUP",
+        "lerpf(0.2, 0.34",
+    ):
+        if needle not in juice:
+            errors.append(f"combat_juice.gd missing {needle}")
+    if re.search(r"lerpf\(0\.2,\s*0\.34", juice) is None:
+        errors.append("combat_juice.gd must keep soft hit flash lerpf(0.2, 0.34, …)")
+    if "emission_enabled = true" in juice:
+        errors.append("combat_juice.gd must not enable emission glow")
+
+    hud = HUD.read_text(encoding="utf-8") if HUD.is_file() else ""
+    for needle in (
+        "wake_plate",
+        "wake_label",
+        "_tick_wake_cue",
+        "_show_wake_cue",
+        "_hide_wake_cue",
+        "_fighter_wakeup",
+        '"WAKE"',
+        "apply_wake_plate",
+        "apply_wake_label",
+        "combo_plate",
+        "apply_combo_count_plate",
+        "_tick_combo_counter",
+    ):
+        if needle not in hud:
+            errors.append(f"match_hud.gd missing {needle}")
+
+    scene = HUD_SCENE.read_text(encoding="utf-8") if HUD_SCENE.is_file() else ""
+    for needle in (
+        'name="WakePlate"',
+        'name="WakeLabel"',
+        "WAKE",
+        'name="ComboPlate"',
+        'name="ComboLabel"',
+    ):
+        if needle not in scene:
+            errors.append(f"match_hud.tscn missing {needle}")
+
+    blob = "\n".join([style, juice, hud]).lower()
+    for ban in BANNED:
+        if ban in blob:
+            errors.append(f"banned IP string {ban!r}")
+
+    if errors:
+        print("check_wakeup_getup_flash: FAIL")
+        for e in errors:
+            print(f" - {e}")
+        return 1
+    print("check_wakeup_getup_flash: OK (soft WAKE getup ≤0.34; COMBO floors coexist)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
