@@ -18,13 +18,15 @@ Exact minor version may be tightened after the first Android/iOS export smoke.
 
 1. Install [Godot 4.3 or newer](https://godotengine.org/download) (standard build is enough for this scaffold).
 2. **Import** → select `godot/project.godot` (or open the `godot/` folder).
-3. Press **F5** / Play. Boot opens **character select** (`ui/menus/character_select.tscn`) with all **25** roster entries (bible public names + color-block portrait stubs). Pick P1 then P2, tap **FIGHT** to load graybox **local versus** with those `CharacterDef`s, fixed-tick combat (health, timer, KO, rematch), and the virtual pad stub.
-4. Keyboard (P1): **WASD** move, **U/I/J/K** = LP/RP/LK/RK, **O** block, **L** dash. **Down+U** = special stub, **Down+K** = launcher. Arrow keys + numpad for P2 (see Input Map in Project Settings). After a match, **R** / **Enter** rematches.
-5. Headless smoke:
+3. Press **F5** / Play. Boot opens **character select** (`ui/menus/character_select.tscn`) with all **25** roster entries (bible public names + color-block portrait stubs). Pick P1 then P2, tap **FIGHT** to load graybox **local versus** with those `CharacterDef`s, fixed-tick combat (health, timer, KO, rematch), and a phone-oriented virtual pad (left stick + 4 buttons + block).
+4. Keyboard (P1): **WASD** move, **U/I/J/K** = LP/RP/LK/RK, **O** block, **L** dash. **Down+U** = special stub, **Down+K** = launcher. Arrow keys + numpad for P2 (see Input Map in Project Settings). After a match, **R** / **Enter** rematches. Touch uses the same action stream via `InputAdapter` with mobile leniency / simplified specials — see [`docs/control-schemes.md`](docs/control-schemes.md).
+5. Headless / CI smoke:
+   - `python3 scripts/check_mobile_controls.py`
+   - `python3 scripts/check_character_select_roster.py`
+   - `godot --headless --path godot -s res://input/tests/input_mobile_smoke.gd`
    - `godot --headless --path godot -s res://combat/tests/combat_smoke.gd`
    - `godot --headless --path godot -s res://combat/tests/combat_loop_sim.gd`
    - `godot --headless --path godot -s res://tools/validate_select_visuals.gd`
-   - `python3 scripts/check_character_select_roster.py`
 
 ## Repo layout
 
@@ -65,6 +67,7 @@ Documented smoke path: Editor → Project → Export → Android → Export Proj
 - [`docs/re-tekken-production-plan.md`](docs/re-tekken-production-plan.md) — architecture, phases, folder conventions  
 - [`docs/re-tekken-roster-bible.md`](docs/re-tekken-roster-bible.md) — C01–C25 public names, visuals, lore  
 - [`docs/ip-hygiene.md`](docs/ip-hygiene.md) — banned strings and review gates  
+- [`docs/control-schemes.md`](docs/control-schemes.md) — virtual pad, schemes, touch leniency  
 - [`AGENTS.md`](AGENTS.md) — conventions for humans and agents  
 
 ## License

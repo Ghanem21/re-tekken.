@@ -22,6 +22,15 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_update_camera()
+	_sync_input_facing()
+
+
+func _sync_input_facing() -> void:
+	## Forward-relative special motions need facing hints (input layer only).
+	if p1 != null:
+		InputAdapter.set_facing_hint(0, p1.facing)
+	if p2 != null:
+		InputAdapter.set_facing_hint(1, p2.facing)
 
 
 func _update_camera() -> void:
