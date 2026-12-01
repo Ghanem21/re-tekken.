@@ -84,9 +84,9 @@ light_energy = 0.55
 shadow_enabled = false
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, 2.4, 8)
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, 2.55, 8.5)
 current = true
-fov = 50.0
+fov = 56.0
 
 [node name="Fighters" type="Node3D" parent="."]
 

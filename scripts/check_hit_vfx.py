@@ -73,7 +73,7 @@ def main() -> int:
     )
     errors += must_contain(
         GODOT / "stages" / "local_versus.gd",
-        [r"CombatJuice", r"HitSparkPool", r"consume_punch_offset"],
+        [r"CombatJuice", r"HitSparkPool", r"consume_punch_offset", r"FightCamera"],
     )
     errors += must_contain(
         GODOT / "stages" / "local_versus.tscn",

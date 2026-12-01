@@ -17,7 +17,8 @@ var punch_offset: Vector3 = Vector3.ZERO
 var punch_fov_boost: float = 0.0
 var _punch_vel: Vector3 = Vector3.ZERO
 var _punch_time: float = 0.0
-var _base_fov: float = 50.0
+var _base_fov: float = 56.0
+var _framing_fov: float = 56.0
 
 
 func _ready() -> void:
@@ -41,10 +42,17 @@ func bind_presentation(cam: Camera3D, sparks: HitSparkPool, flash: ColorRect = n
 	_sparks = sparks
 	_flash = flash
 	if _camera != null:
-		_base_fov = _camera.fov
+		_framing_fov = _camera.fov
+		_base_fov = _framing_fov
 	if _flash != null:
 		_flash.modulate.a = 0.0
 		_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func set_framing_fov(fov: float) -> void:
+	## Host fight camera updates the resting FOV so punch boost stays relative.
+	_framing_fov = fov
+	_base_fov = fov
 
 
 func _resolve_exports() -> void:
@@ -55,7 +63,8 @@ func _resolve_exports() -> void:
 	if flash_rect_path != NodePath(""):
 		_flash = get_node_or_null(flash_rect_path) as ColorRect
 	if _camera != null:
-		_base_fov = _camera.fov
+		_framing_fov = _camera.fov
+		_base_fov = _framing_fov
 	if _flash != null:
 		_flash.modulate.a = 0.0
 		_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
