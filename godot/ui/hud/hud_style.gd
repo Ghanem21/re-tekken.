@@ -11,7 +11,7 @@ const NAME_OUTLINE := 9
 ## Quiet match fighter nameplates beside the life bars.
 const MATCH_NAME_PLATE_MIN := Vector2(172, 48)
 const MATCH_NAME_PLATE := Color(0.02, 0.04, 0.07, 0.86)
-const MATCH_NAME_PLATE_BORDER := Color(0.92, 0.96, 1.0, 0.3)
+const MATCH_NAME_PLATE_BORDER := Color(0.92, 0.96, 1.0, 0.42)
 const TIMER_SIZE := 52
 const TIMER_OUTLINE := 11
 ## Round-win pip floors — kid glanceable score under the match clock.
