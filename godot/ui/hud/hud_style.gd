@@ -15,10 +15,10 @@ const MATCH_NAME_PLATE_BORDER := Color(0.92, 0.96, 1.0, 0.3)
 const TIMER_SIZE := 52
 const TIMER_OUTLINE := 11
 ## Round-win pip floors — kid glanceable score under the match clock.
-const ROUND_SIZE := 24
+const ROUND_SIZE := 26
 const ROUND_OUTLINE := 8
-const ROUND_PLATE_MIN := Vector2(188, 44)
-const ROUND_PLATE := Color(0.02, 0.04, 0.07, 0.84)
+const ROUND_PLATE_MIN := Vector2(200, 48)
+const ROUND_PLATE := Color(0.02, 0.04, 0.07, 0.86)
 const WIN_PIP_FILLED := "●"
 const WIN_PIP_EMPTY := "○"
 const STAGE_SIZE := 16
@@ -51,8 +51,8 @@ const LABEL_FG := Color(0.98, 0.98, 0.96, 1.0)
 const TIMER_FG := Color(1.0, 0.95, 0.55, 1.0)
 const TIMER_URGENT := Color(1.0, 0.42, 0.32, 1.0)
 ## Quiet match-clock wash — denser plate so kids can read digits on busy stages.
-const TIMER_PLATE_MIN := Vector2(168, 96)
-const TIMER_PLATE := Color(0.02, 0.04, 0.07, 0.84)
+const TIMER_PLATE_MIN := Vector2(176, 104)
+const TIMER_PLATE := Color(0.02, 0.04, 0.07, 0.86)
 const TIMER_PLATE_URGENT := Color(0.16, 0.04, 0.04, 0.88)
 const ROUND_FG := Color(0.94, 0.96, 0.98, 1.0)
 const STAGE_FG := Color(0.88, 0.93, 0.96, 1.0)

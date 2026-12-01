@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: kid-readable match clock / timer via HudStyle floors + quiet plate."""
+"""Smoke: kid-readable match clock + KD/RESULTS_CTA coexist floors."""
 from __future__ import annotations
 
 import re
@@ -29,6 +29,7 @@ TSCN_MARKERS = [
     r'name="TimerPlate"',
     r'name="TimerLabel"',
     r"font_size = 52",
+    r"Color\(0\.02,\s*0\.04,\s*0\.07,\s*0\.86\)",
 ]
 
 STYLE_MARKERS = [
@@ -40,6 +41,12 @@ STYLE_MARKERS = [
     r"TIMER_PLATE_URGENT",
     r"apply_timer_label",
     r"apply_timer_plate",
+    # Shared floors stay co-present when timer deepen touches hud_style.
+    r"KD_LABEL_SIZE",
+    r"KD_PLATE_MIN",
+    r"KD_FLASH_ALPHA",
+    r"RESULTS_CTA_PLATE",
+    r"RESULTS_CTA_PLATE_MIN",
 ]
 
 
@@ -70,17 +77,40 @@ def main() -> int:
     if m is None or int(m.group(1)) < 11:
         errors.append("hud_style.gd: TIMER_OUTLINE must be >= 11")
     m = re.search(r"TIMER_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(1)) < 160.0 or float(m.group(2)) < 90.0:
-        errors.append("hud_style.gd: TIMER_PLATE_MIN must be at least 160x90")
-    # Prefer denser wash alpha (>= 0.8) for busy stage glanceability.
+    if m is None or float(m.group(1)) < 176.0 or float(m.group(2)) < 104.0:
+        errors.append("hud_style.gd: TIMER_PLATE_MIN must be at least 176x104")
     alpha_m = re.search(
         r"TIMER_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
         style,
     )
-    if alpha_m is None or float(alpha_m.group(1)) < 0.8:
-        errors.append("hud_style.gd: TIMER_PLATE alpha must be >= 0.8")
+    if alpha_m is None or float(alpha_m.group(1)) < 0.86:
+        errors.append("hud_style.gd: TIMER_PLATE alpha must be >= 0.86")
 
-    blob = (gd + "\n" + tscn).lower().replace("re-tekken", "").replace("retekken", "")
+    # KD_* (#109) + RESULTS_CTA_* (#108) coexistence floors.
+    m = re.search(r"KD_LABEL_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 30:
+        errors.append("hud_style.gd: KD_LABEL_SIZE must remain >= 30 (coexist)")
+    m = re.search(r"KD_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
+    if m is None or not (0.3 <= float(m.group(1)) <= 0.34):
+        errors.append("hud_style.gd: KD_FLASH_ALPHA must stay soft in [0.3, 0.34] (coexist)")
+    kd_a = re.search(
+        r"KD_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if kd_a is None or float(kd_a.group(1)) < 0.86:
+        errors.append("hud_style.gd: KD_PLATE alpha must remain >= 0.86 (coexist)")
+    m = re.search(r"RESULTS_CTA_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
+    if m is None or float(m.group(1)) < 400.0 or float(m.group(2)) < 260.0:
+        errors.append("hud_style.gd: RESULTS_CTA_PLATE_MIN must remain >= 400x260 (coexist)")
+    cta_a = re.search(
+        r"RESULTS_CTA_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if cta_a is None or float(cta_a.group(1)) < 0.86:
+        errors.append("hud_style.gd: RESULTS_CTA_PLATE alpha must remain >= 0.86 (coexist)")
+
+    blob = (gd + "\n" + tscn + "\n" + style).lower()
+    blob = blob.replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
         if ban in blob:
             errors.append(f"banned IP string: {ban!r}")
@@ -92,7 +122,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_match_timer_chrome: OK (match clock readability)")
+    print(
+        "check_match_timer_chrome: OK "
+        "(timer plate 176×104 α0.86; KD_* + RESULTS_CTA_* coexist)"
+    )
     return 0
 
 
