@@ -8,8 +8,10 @@ extends Control
 
 @onready var p1_bar: ProgressBar = $HealthRow/P1Health
 @onready var p2_bar: ProgressBar = $HealthRow/P2Health
-@onready var p1_name: Label = $HealthRow/P1Name
-@onready var p2_name: Label = $HealthRow/P2Name
+@onready var p1_name_plate: PanelContainer = $HealthRow/P1NamePlate
+@onready var p2_name_plate: PanelContainer = $HealthRow/P2NamePlate
+@onready var p1_name: Label = $HealthRow/P1NamePlate/P1Name
+@onready var p2_name: Label = $HealthRow/P2NamePlate/P2Name
 @onready var timer_label: Label = $TimerLabel
 @onready var round_label: Label = $RoundLabel
 @onready var banner: Label = $Banner
@@ -122,6 +124,8 @@ func _ready() -> void:
 
 
 func _apply_readability() -> void:
+	HudStyle.apply_match_name_plate(p1_name_plate)
+	HudStyle.apply_match_name_plate(p2_name_plate)
 	HudStyle.apply_name_label(p1_name)
 	HudStyle.apply_name_label(p2_name)
 	HudStyle.apply_timer_label(timer_label, false)

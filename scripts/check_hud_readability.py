@@ -76,8 +76,10 @@ def main() -> int:
     if "TIMER_PLATE_MIN" not in hud_style or "TIMER_PLATE_URGENT" not in hud_style:
         errors.append("hud_style.gd: missing TIMER_PLATE_MIN / TIMER_PLATE_URGENT for quiet clock wash")
     m = re.search(r"NAME_SIZE\s*:=\s*(\d+)", hud_style)
-    if m is None or int(m.group(1)) < 24:
-        errors.append("hud_style.gd: NAME_SIZE must be >= 24")
+    if m is None or int(m.group(1)) < 28:
+        errors.append("hud_style.gd: NAME_SIZE must be >= 28 for phone fighter nameplates")
+    if "MATCH_NAME_PLATE_MIN" not in hud_style or "apply_match_name_plate" not in hud_style:
+        errors.append("hud_style.gd: missing MATCH_NAME_PLATE_MIN / apply_match_name_plate")
     m = re.search(r"BAR_HEIGHT\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 40:
         errors.append("hud_style.gd: BAR_HEIGHT must be >= 40 for phone life-bar glance")

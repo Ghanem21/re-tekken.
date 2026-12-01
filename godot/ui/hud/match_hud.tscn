@@ -36,10 +36,14 @@ offset_bottom = 74.0
 grow_horizontal = 2
 theme_override_constants/separation = 14
 
-[node name="P1Name" type="Label" parent="HealthRow"]
-custom_minimum_size = Vector2(160, 0)
+[node name="P1NamePlate" type="PanelContainer" parent="HealthRow"]
+custom_minimum_size = Vector2(172, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+mouse_filter = 2
+
+[node name="P1Name" type="Label" parent="HealthRow/P1NamePlate"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
 text = "P1"
 vertical_alignment = 1
 clip_text = true
@@ -61,10 +65,14 @@ value = 1000.0
 fill_mode = 1
 show_percentage = false
 
-[node name="P2Name" type="Label" parent="HealthRow"]
-custom_minimum_size = Vector2(160, 0)
+[node name="P2NamePlate" type="PanelContainer" parent="HealthRow"]
+custom_minimum_size = Vector2(172, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+mouse_filter = 2
+
+[node name="P2Name" type="Label" parent="HealthRow/P2NamePlate"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
 text = "P2"
 horizontal_alignment = 2
 vertical_alignment = 1

@@ -6,8 +6,12 @@ class_name HudStyle
 extends RefCounted
 
 ## Phone glance floors — health / timer / round chrome must clear OLED glare.
-const NAME_SIZE := 24
-const NAME_OUTLINE := 7
+const NAME_SIZE := 28
+const NAME_OUTLINE := 9
+## Quiet match fighter nameplates beside the life bars.
+const MATCH_NAME_PLATE_MIN := Vector2(172, 48)
+const MATCH_NAME_PLATE := Color(0.02, 0.04, 0.07, 0.86)
+const MATCH_NAME_PLATE_BORDER := Color(0.92, 0.96, 1.0, 0.3)
 const TIMER_SIZE := 52
 const TIMER_OUTLINE := 11
 const ROUND_SIZE := 20
@@ -323,7 +327,24 @@ static func apply_banner_plate(plate: ColorRect, kind: StringName = &"round") ->
 
 
 static func apply_name_label(label: Label) -> void:
+	## Kid-readable fighter names on the match HUD strip.
 	apply_outlined_label(label, NAME_SIZE, LABEL_FG, NAME_OUTLINE)
+
+
+static func apply_match_name_plate(panel: PanelContainer) -> void:
+	## Quiet wash under P1/P2 names — denser plate so labels clear busy stages.
+	if panel == null:
+		return
+	panel.visible = true
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.custom_minimum_size = MATCH_NAME_PLATE_MIN
+	var box := StyleBoxFlat.new()
+	box.bg_color = MATCH_NAME_PLATE
+	box.border_color = MATCH_NAME_PLATE_BORDER
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(8)
+	box.set_content_margin_all(8)
+	panel.add_theme_stylebox_override("panel", box)
 
 
 static func apply_timer_label(label: Label, urgent: bool = false) -> void:
