@@ -2,7 +2,7 @@
 ##
 ## Stand / block / crouch-block / jump / simple-CPU handoff. Does not change
 ## combat rules; only emits the same action keys as a human pad.
-## Phone labels: short HUD glance text + clearer select-chip names.
+## Phone labels: one clear word set for HUD + select (no arrow glyphs).
 class_name TrainingDummy
 extends RefCounted
 
@@ -26,55 +26,43 @@ static func label_for(mode: StringName) -> String:
 	return "Dummy: %s" % hud_label_for(mode)
 
 
-## Glanceable HUD cycle-button text (phone thumb + OLED noon).
+## Glanceable mode name — shared by HUD cycle button + select chips.
 static func hud_label_for(mode: StringName) -> String:
 	match mode:
 		MODE_STAND:
-			return "Idle"
+			return "Stand Still"
 		MODE_STAND_BLOCK:
 			return "Block High"
 		MODE_CROUCH_BLOCK:
 			return "Block Low"
 		MODE_JUMP:
-			return "Hop"
+			return "Jump"
 		MODE_CPU:
 			return "Simple CPU"
 		_:
-			return "Idle"
+			return "Stand Still"
 
 
-## Character-select practice chips — short but explicit.
+## Character-select practice chips — same wording as HUD (no ↑/↓ clutter).
 static func select_label_for(mode: StringName) -> String:
-	match mode:
-		MODE_STAND:
-			return "Idle"
-		MODE_STAND_BLOCK:
-			return "Block↑"
-		MODE_CROUCH_BLOCK:
-			return "Block↓"
-		MODE_JUMP:
-			return "Hop"
-		MODE_CPU:
-			return "CPU"
-		_:
-			return "Idle"
+	return hud_label_for(mode)
 
 
-## Tooltip / status hint under the dummy row.
+## One short status line under the dummy row (no redundant "Practice dummy —").
 static func hint_for(mode: StringName) -> String:
 	match mode:
 		MODE_STAND:
-			return "Dummy stands still — free punish practice"
+			return "Stands still for free punish practice"
 		MODE_STAND_BLOCK:
-			return "Dummy holds standing block"
+			return "Holds standing block against highs"
 		MODE_CROUCH_BLOCK:
-			return "Dummy crouch-blocks lows"
+			return "Crouch-blocks lows and mids"
 		MODE_JUMP:
-			return "Dummy hops on a readable timer"
+			return "Hops on a readable timer"
 		MODE_CPU:
-			return "Simple CPU brain takes the dummy slot"
+			return "Simple CPU brain fills the dummy slot"
 		_:
-			return "Practice dummy"
+			return "Pick a practice dummy mode"
 
 
 ## Two-line HUD button caption: DUMMY + mode.

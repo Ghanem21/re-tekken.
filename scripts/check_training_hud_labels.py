@@ -24,10 +24,10 @@ REQUIRED_FUNCS = [
 ]
 
 REQUIRED_LABELS = [
-    '"Idle"',
+    '"Stand Still"',
     '"Block High"',
     '"Block Low"',
-    '"Hop"',
+    '"Jump"',
     '"Simple CPU"',
 ]
 
@@ -45,6 +45,11 @@ def main() -> int:
     for lit in REQUIRED_LABELS:
         if lit not in dummy:
             errors.append(f"training_dummy.gd missing clear label {lit}")
+    # Select chips must reuse HUD wording (no arrow-glyph clutter).
+    if "return hud_label_for(mode)" not in dummy:
+        errors.append("select_label_for should reuse hud_label_for (unified wording)")
+    if "Block↑" in dummy or "Block↓" in dummy or '"Hop"' in dummy or '"Idle"' in dummy:
+        errors.append("legacy short/glyph dummy labels still present")
 
     versus = VERSUS.read_text(encoding="utf-8") if VERSUS.is_file() else ""
     if "hud_button_text" not in versus:
@@ -53,12 +58,18 @@ def main() -> int:
     hud = HUD.read_text(encoding="utf-8") if HUD.is_file() else ""
     if "_apply_dummy_button_chrome" not in hud:
         errors.append("match_hud.gd missing dummy button chrome helper")
+    if "Vector2(196, 72)" not in hud:
+        errors.append("match_hud.gd dummy button should be at least 196x72")
 
     select = SELECT.read_text(encoding="utf-8") if SELECT.is_file() else ""
     if "select_label_for" not in select or "hint_for" not in select:
         errors.append("character_select.gd missing select/hint dummy labels")
     if "_refresh_dummy_hint" not in select:
         errors.append("character_select.gd missing dummy hint refresh")
+    if "_style_dummy_chip" not in select:
+        errors.append("character_select.gd missing dummy chip chrome helper")
+    if "Vector2(132, 58)" not in select:
+        errors.append("character_select.gd dummy chips should be at least 132x58")
 
     blob = "\n".join([dummy, hud, select, versus]).lower().replace("re-tekken", "")
     for ban in BANNED:

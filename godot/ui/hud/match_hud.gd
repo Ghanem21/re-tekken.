@@ -141,11 +141,12 @@ func set_dummy_label(label: String) -> void:
 func _apply_dummy_button_chrome() -> void:
 	if dummy_button == null:
 		return
-	# Taller two-line target so "DUMMY / Block Low" reads on phones.
-	dummy_button.custom_minimum_size = Vector2(168, 64)
-	dummy_button.add_theme_font_size_override("font_size", 17)
+	# Oversized two-line target so "DUMMY / Block Low" reads on phones.
+	dummy_button.custom_minimum_size = Vector2(196, 72)
 	HudStyle.apply_button(dummy_button)
-	dummy_button.add_theme_font_size_override("font_size", 17)
+	dummy_button.add_theme_font_size_override("font_size", 18)
+	dummy_button.add_theme_constant_override("outline_size", 5)
+	dummy_button.tooltip_text = "Tap to cycle practice dummy mode"
 
 
 func _unhandled_input(event: InputEvent) -> void:

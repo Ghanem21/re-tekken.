@@ -181,17 +181,18 @@ func _build_dummy_row() -> void:
 	_dummy_buttons.clear()
 	for mode in TrainingDummy.MODE_ORDER:
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(118, 52)
+		btn.custom_minimum_size = Vector2(132, 58)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.toggle_mode = true
 		btn.text = TrainingDummy.select_label_for(mode)
 		btn.tooltip_text = TrainingDummy.hint_for(mode)
 		btn.focus_mode = Control.FOCUS_ALL
-		btn.add_theme_font_size_override("font_size", 16)
+		btn.add_theme_font_size_override("font_size", 17)
 		btn.pressed.connect(_on_dummy_mode_pressed.bind(mode))
 		dummy_row.add_child(btn)
 		_dummy_buttons.append(btn)
 	_refresh_dummy_hint()
+	_refresh_dummy_buttons()
 
 
 func _on_stage_pressed(stage: StageDef) -> void:
@@ -209,7 +210,12 @@ func _on_dummy_mode_pressed(mode: StringName) -> void:
 func _refresh_dummy_hint() -> void:
 	if dummy_hint == null:
 		return
-	dummy_hint.text = "Practice dummy — %s" % TrainingDummy.hint_for(MatchSetup.dummy_mode)
+	# Single clear line — mode wording already lives on the chips.
+	dummy_hint.text = TrainingDummy.hint_for(MatchSetup.dummy_mode)
+	dummy_hint.add_theme_font_size_override("font_size", 17)
+	dummy_hint.add_theme_color_override("font_color", Color(0.88, 0.94, 0.96, 1.0))
+	dummy_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	dummy_hint.add_theme_constant_override("outline_size", 4)
 
 
 func _refresh_stage_buttons() -> void:
@@ -235,9 +241,33 @@ func _refresh_dummy_buttons() -> void:
 	for i in range(_dummy_buttons.size()):
 		var mode: StringName = TrainingDummy.MODE_ORDER[i]
 		var selected := mode == MatchSetup.dummy_mode
-		_dummy_buttons[i].button_pressed = selected
-		_dummy_buttons[i].text = TrainingDummy.select_label_for(mode)
+		var btn: Button = _dummy_buttons[i]
+		btn.button_pressed = selected
+		btn.text = TrainingDummy.select_label_for(mode)
+		_style_dummy_chip(btn, selected)
 	_refresh_dummy_hint()
+
+
+func _style_dummy_chip(btn: Button, selected: bool) -> void:
+	if btn == null:
+		return
+	var fill := _TRAIN_TEAL if selected else Color(0.12, 0.16, 0.2, 0.92)
+	var border := Color(1, 1, 1, 0.9) if selected else Color(0.7, 0.85, 0.9, 0.4)
+	var fg := Color(0.04, 0.08, 0.1, 1.0) if selected else Color(0.94, 0.97, 0.98, 1.0)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = fill
+	normal.border_color = border
+	normal.set_border_width_all(2 if selected else 1)
+	normal.set_corner_radius_all(10)
+	normal.set_content_margin_all(8.0)
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", normal)
+	btn.add_theme_stylebox_override("pressed", normal)
+	btn.add_theme_stylebox_override("focus", normal)
+	btn.add_theme_color_override("font_color", fg)
+	btn.add_theme_color_override("font_pressed_color", fg)
+	btn.add_theme_color_override("font_hover_color", fg)
+	btn.add_theme_font_size_override("font_size", 17)
 
 
 func _on_fighter_pressed(def: CharacterDef) -> void:
