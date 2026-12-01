@@ -307,8 +307,8 @@ func _on_round_started(round_index: int) -> void:
 	if MatchDirector.training_mode:
 		_show_banner("PRACTICE", &"round", 50)
 	else:
-		# Compact ROUND START shout — round index stays glanceable.
-		_show_banner("R%d  START" % (round_index + 1), &"round", 50)
+		# Full ROUND START words — kid glanceable on phones.
+		_show_banner("ROUND %d START" % (round_index + 1), &"round", 50)
 	_show_load_tip()
 	_refresh_wins()
 	if sfx != null:
@@ -380,19 +380,19 @@ func _on_round_ended(winner_slot: int) -> void:
 	var reason: StringName = MatchDirector.last_round_end_reason
 	if reason == &"time":
 		if winner_slot == 0:
-			_show_banner("TIME  ·  P1", &"time", 0)
+			_show_banner("TIME · P1", &"time", 0)
 		elif winner_slot == 1:
-			_show_banner("TIME  ·  P2", &"time", 0)
+			_show_banner("TIME · P2", &"time", 0)
 		else:
 			_show_banner("TIME!", &"time", 0)
 		if sfx != null:
 			sfx.play_banner(&"time")
 	elif winner_slot == 0:
-		_show_banner("K.O.  ·  P1", &"ko", 0)
+		_show_banner("KO · P1", &"ko", 0)
 		if sfx != null:
 			sfx.play_banner(&"ko")
 	elif winner_slot == 1:
-		_show_banner("K.O.  ·  P2", &"ko", 0)
+		_show_banner("KO · P2", &"ko", 0)
 		if sfx != null:
 			sfx.play_banner(&"ko")
 	else:

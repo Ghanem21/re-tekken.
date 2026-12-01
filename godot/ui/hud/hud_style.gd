@@ -14,9 +14,10 @@ const ROUND_SIZE := 20
 const ROUND_OUTLINE := 6
 const STAGE_SIZE := 16
 ## Shout callout floors — ROUND START / FIGHT / KO / TIME on phones.
-const BANNER_SIZE := 60
-const BANNER_OUTLINE := 12
-const BANNER_SCALE_PUNCH := 1.36
+const BANNER_SIZE := 64
+const BANNER_OUTLINE := 14
+const BANNER_SCALE_PUNCH := 1.42
+const BANNER_PLATE_MIN := Vector2(760, 132)
 const BUTTON_SIZE := 18
 const BAR_HEIGHT := 34
 
@@ -35,7 +36,8 @@ const BANNER_KO := Color(1.0, 0.28, 0.22, 1.0)
 const BANNER_TIME := Color(1.0, 0.78, 0.28, 1.0)
 const BANNER_WIN := Color(0.45, 0.95, 0.55, 1.0)
 const BANNER_DRAW := Color(0.75, 0.85, 1.0, 1.0)
-const BANNER_PLATE := Color(0.01, 0.02, 0.04, 0.82)
+const BANNER_PLATE := Color(0.01, 0.02, 0.04, 0.86)
+const BANNER_PLATE_TINT := 0.26
 const HEALTH_PLATE := Color(0.03, 0.04, 0.06, 0.72)
 const TIMER_PLATE := Color(0.02, 0.03, 0.05, 0.62)
 ## Training combo / input hint floors — one quiet plate, two glance lines.
@@ -252,24 +254,28 @@ static func banner_color(kind: StringName) -> Color:
 
 
 static func banner_plate_color(kind: StringName = &"round") -> Color:
-	## Slight kind tint under the shout — still one quiet plate, no extra widgets.
+	## Kind-tinted quiet wash under the shout — one plate, no extra widgets.
 	var base := BANNER_PLATE
 	var tint := banner_color(kind)
+	var mix := BANNER_PLATE_TINT
 	return Color(
-		lerpf(base.r, tint.r, 0.18),
-		lerpf(base.g, tint.g, 0.18),
-		lerpf(base.b, tint.b, 0.18),
+		lerpf(base.r, tint.r, mix),
+		lerpf(base.g, tint.g, mix),
+		lerpf(base.b, tint.b, mix),
 		base.a
 	)
 
 
 static func apply_banner(label: Label, kind: StringName = &"round") -> void:
+	## Kid phone shout — oversized outlined ROUND START / FIGHT / KO / TIME.
 	apply_outlined_label(label, BANNER_SIZE, banner_color(kind), BANNER_OUTLINE)
 
 
 static func apply_banner_plate(plate: ColorRect, kind: StringName = &"round") -> void:
+	## Quiet banner wash — taller phone strip so the shout clears stage clutter.
 	if plate == null:
 		return
+	plate.custom_minimum_size = BANNER_PLATE_MIN
 	plate.color = banner_plate_color(kind)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
