@@ -73,6 +73,8 @@ jobs:
         run: python3 scripts/check_hitstop_freeze_readability.py
       - name: Verify KO / round-end flash readability (soft α)
         run: python3 scripts/check_ko_round_end_flash.py
+      - name: Verify throw/grab telegraph readability (soft cue)
+        run: python3 scripts/check_throw_grab_telegraph.py
       - name: Verify block/stun readability (rim + stun plate)
         run: python3 scripts/check_block_stun_readability.py
       - name: Verify damage popup HIT/BLOCK readability
