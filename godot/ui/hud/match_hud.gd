@@ -1,7 +1,10 @@
-## Match HUD — health, timer, round wins, rematch prompt, stage label, CPU toggle.
+## Match HUD — health, timer, round wins, results overlay, stage label, CPU toggle.
 ##
-## Phone-readable: outlined labels, high-contrast bars, floating damage pops.
+## Phone-readable: outlined labels, high-contrast bars, floating damage pops,
+## match-end ResultsOverlay with plates + clear Rematch / Quit CTAs.
 extends Control
+
+@export var menu_scene: PackedScene
 
 @onready var p1_bar: ProgressBar = $HealthRow/P1Health
 @onready var p2_bar: ProgressBar = $HealthRow/P2Health
@@ -11,7 +14,14 @@ extends Control
 @onready var round_label: Label = $RoundLabel
 @onready var banner: Label = $Banner
 @onready var banner_plate: ColorRect = $BannerPlate
-@onready var rematch_button: Button = $RematchButton
+@onready var results_overlay: Control = $ResultsOverlay
+@onready var results_scrim: ColorRect = $ResultsOverlay/ResultsScrim
+@onready var results_plate: ColorRect = $ResultsOverlay/ResultsPlate
+@onready var results_title: Label = $ResultsOverlay/ResultsTitle
+@onready var results_score: Label = $ResultsOverlay/ResultsScore
+@onready var results_hint: Label = $ResultsOverlay/ResultsHint
+@onready var rematch_button: Button = $ResultsOverlay/RematchButton
+@onready var quit_menu_button: Button = $ResultsOverlay/QuitMenuButton
 @onready var stage_label: Label = $StageLabel
 @onready var cpu_toggle: Button = $CpuToggle
 @onready var dummy_button: Button = $DummyButton
@@ -25,6 +35,7 @@ extends Control
 
 var _banner_ticks: int = 0
 var _banner_kind: StringName = &"round"
+var _result_kind: StringName = &"win"
 var _p2_base_name: String = "P2"
 var _cpu_on: bool = false
 var _cpu_callback: Callable = Callable()
@@ -36,9 +47,13 @@ var _combo_hint_key: String = ""
 
 
 func _ready() -> void:
+	if menu_scene == null:
+		menu_scene = load("res://ui/menus/main_menu.tscn") as PackedScene
 	_apply_readability()
-	rematch_button.visible = false
+	_hide_results()
 	rematch_button.pressed.connect(_on_rematch_pressed)
+	if quit_menu_button != null:
+		quit_menu_button.pressed.connect(_on_quit_menu_pressed)
 	if pause_button != null:
 		pause_button.pressed.connect(_on_pause_pressed)
 	if cpu_toggle != null:
@@ -69,8 +84,14 @@ func _apply_readability() -> void:
 	HudStyle.apply_health_bar(p2_bar, HudStyle.P2_FILL)
 	HudStyle.apply_button(cpu_toggle)
 	HudStyle.apply_button(dummy_button)
-	HudStyle.apply_button(rematch_button)
 	HudStyle.apply_button(pause_button)
+	HudStyle.apply_results_scrim(results_scrim)
+	HudStyle.apply_results_plate(results_plate)
+	HudStyle.apply_results_title(results_title, &"win")
+	HudStyle.apply_results_score(results_score)
+	HudStyle.apply_results_hint(results_hint)
+	HudStyle.apply_rematch_cta(rematch_button)
+	HudStyle.apply_quit_cta(quit_menu_button)
 	if pause_button != null:
 		pause_button.text = "PAUSE"
 		pause_button.custom_minimum_size = Vector2(120, 48)
@@ -202,7 +223,7 @@ func _on_timer_changed(seconds_left: int) -> void:
 
 
 func _on_round_started(round_index: int) -> void:
-	rematch_button.visible = false
+	_hide_results()
 	if MatchDirector.training_mode:
 		_show_banner("PRACTICE", &"round", 50)
 	else:
@@ -293,18 +314,20 @@ func _on_round_ended(winner_slot: int) -> void:
 
 
 func _on_match_ended(winner_slot: int) -> void:
-	if winner_slot == 0:
-		_show_banner("P1 WINS!", &"win", 0)
-	elif winner_slot == 1:
-		_show_banner("P2 WINS!", &"win", 0)
-	else:
-		_show_banner("MATCH OVER", &"draw", 0)
 	_refresh_wins()
+	_show_results(winner_slot)
 
 
 func _on_rematch_ready() -> void:
-	rematch_button.visible = true
-	_show_banner("%s  ·  REMATCH" % banner.text, _banner_kind, 0)
+	## CTAs appear once rematch is armed — title/score already up from match_ended.
+	if rematch_button != null:
+		rematch_button.visible = true
+		rematch_button.grab_focus()
+	if quit_menu_button != null:
+		quit_menu_button.visible = true
+	if results_hint != null:
+		results_hint.visible = true
+		results_hint.text = "Tap Rematch to fight again"
 
 
 func _on_hit_connected(
@@ -373,12 +396,81 @@ func _on_pause_pressed() -> void:
 		sfx.play_ui(&"toggle")
 
 
+func _show_results(winner_slot: int) -> void:
+	## One plate: win title + score. Rematch/Quit CTAs unlock on rematch_ready.
+	_clear_banner()
+	_result_kind = &"win"
+	var title := "MATCH OVER"
+	if winner_slot == 0:
+		title = "P1 WINS!"
+		_result_kind = &"win"
+	elif winner_slot == 1:
+		title = "P2 WINS!"
+		_result_kind = &"win"
+	else:
+		title = "DRAW"
+		_result_kind = &"draw"
+	if results_overlay != null:
+		results_overlay.visible = true
+		results_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	HudStyle.apply_results_scrim(results_scrim)
+	HudStyle.apply_results_plate(results_plate)
+	if results_title != null:
+		results_title.text = title
+		HudStyle.apply_results_title(results_title, _result_kind)
+		results_title.modulate = Color(1.12, 1.12, 1.08, 1.0)
+	if results_score != null:
+		results_score.text = "%d  —  %d" % [MatchDirector.p1_wins, MatchDirector.p2_wins]
+		HudStyle.apply_results_score(results_score)
+	if results_hint != null:
+		results_hint.visible = false
+		HudStyle.apply_results_hint(results_hint)
+	if rematch_button != null:
+		rematch_button.visible = false
+		HudStyle.apply_rematch_cta(rematch_button)
+	if quit_menu_button != null:
+		quit_menu_button.visible = false
+		HudStyle.apply_quit_cta(quit_menu_button)
+	if sfx != null:
+		sfx.play_banner(&"win" if _result_kind == &"win" else &"draw")
+
+
+func _hide_results() -> void:
+	if results_overlay != null:
+		results_overlay.visible = false
+		results_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if rematch_button != null:
+		rematch_button.visible = false
+	if quit_menu_button != null:
+		quit_menu_button.visible = false
+	if results_hint != null:
+		results_hint.visible = false
+	if results_title != null:
+		results_title.modulate = Color.WHITE
+
+
 func _on_rematch_pressed() -> void:
-	rematch_button.visible = false
+	_hide_results()
 	_clear_banner()
 	if sfx != null:
 		sfx.play_ui(&"rematch")
 	MatchDirector.rematch()
+
+
+func _on_quit_menu_pressed() -> void:
+	_hide_results()
+	get_tree().paused = false
+	MatchDirector.set_match_paused(false)
+	MatchDirector.abort_to_idle()
+	InputAdapter.clear_virtual(0)
+	InputAdapter.clear_virtual(1)
+	InputAdapter.set_device_muted(1, false)
+	if sfx != null:
+		sfx.play_ui(&"toggle")
+	if menu_scene == null:
+		push_error("MatchHUD: missing main_menu.tscn")
+		return
+	get_tree().change_scene_to_packed(menu_scene)
 
 
 func _on_cpu_toggle_pressed() -> void:

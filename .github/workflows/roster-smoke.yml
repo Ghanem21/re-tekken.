@@ -55,5 +55,7 @@ jobs:
         run: python3 scripts/check_training_mode.py
       - name: Verify HUD readability + audio stub wiring
         run: python3 scripts/check_hud_readability.py
+      - name: Verify results screen readability polish
+        run: python3 scripts/check_results_screen_polish.py
       - name: Verify Godot project file
         run: test -f godot/project.godot && grep -q 'config/name="Re-Tekken"' godot/project.godot && grep -q 'MatchSetup=' godot/project.godot && grep -q 'main_menu.tscn' godot/app/boot.gd
