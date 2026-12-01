@@ -711,7 +711,7 @@ func _trigger_flash(
 	elif blocked:
 		var block_a := minf(HudStyle.BLOCK_FLASH_ALPHA, HudStyle.FREEZE_FLASH_ALPHA_MAX)
 		c = Color(0.42, 0.84, 1.0, block_a)
-		_flash_decay = 0.16
+		_flash_decay = HudStyle.BLOCK_FLASH_DECAY
 	elif is_counter:
 		var counter_a := minf(HudStyle.COUNTER_FLASH_ALPHA, HudStyle.COUNTER_FLASH_ALPHA_MAX)
 		counter_a = minf(counter_a, HudStyle.HIT_FLASH_ALPHA_MAX)

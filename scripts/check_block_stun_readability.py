@@ -38,6 +38,7 @@ def main() -> int:
         "BLOCK_PLATE",
         "BLOCK_PLATE_MIN",
         "BLOCK_FLASH_ALPHA",
+        "BLOCK_FLASH_DECAY",
         "HIT_FLASH_ALPHA_MAX",
         "func apply_stun_plate",
         "func apply_stun_label",
@@ -50,6 +51,9 @@ def main() -> int:
         "PERFECT_PLATE_MIN",
         "FREEZE_FLASH_ALPHA_MIN",
         "FREEZE_FLASH_ALPHA_MAX",
+        "SELECT_BIO_SIZE",
+        "SELECT_BIO_OUTLINE",
+        "BANNER_PLATE_TINT",
     ):
         if needle not in style:
             errors.append(f"hud_style.gd missing {needle}")
@@ -59,12 +63,14 @@ def main() -> int:
         "STUN_LABEL_SIZE": (28, 34),
         "STUN_LABEL_OUTLINE": (7, 9),
         "BLOCK_FLASH_ALPHA": (0.3, 0.34),
+        "BLOCK_FLASH_DECAY": (0.16, 0.22),
         "BLOCK_LABEL_SIZE": (28, 34),
         "BLOCK_LABEL_OUTLINE": (7, 9),
         "HIT_FLASH_ALPHA_MAX": (0.3, 0.34),
         "PERFECT_FLASH_ALPHA": (0.3, 0.34),
         "FREEZE_FLASH_ALPHA_MIN": (0.28, 0.32),
         "FREEZE_FLASH_ALPHA_MAX": (0.3, 0.34),
+        "BANNER_PLATE_TINT": (0.28, 0.34),
     }
     for key, (lo, hi) in floors.items():
         m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style)
@@ -109,9 +115,20 @@ def main() -> int:
     m = re.search(r"BLOCK_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
     if m is None or float(m.group(1)) < 0.3:
         errors.append("BLOCK_FLASH_ALPHA must remain >= 0.3 (#113 coexist)")
+    m = re.search(r"BLOCK_FLASH_DECAY\s*:=\s*([0-9.]+)", style)
+    if m is None or abs(float(m.group(1)) - 0.18) > 1e-6:
+        errors.append("BLOCK_FLASH_DECAY must be 0.18 (peer micro deepen)")
     m = re.search(r"BLOCK_LABEL_SIZE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 30:
         errors.append("BLOCK_LABEL_SIZE must remain >= 30 (#113 coexist)")
+
+    # SELECT_BIO_* (#118) coexistence floors.
+    m = re.search(r"SELECT_BIO_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 22:
+        errors.append("SELECT_BIO_SIZE must remain >= 22 (#118 coexist)")
+    m = re.search(r"SELECT_BIO_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("SELECT_BIO_OUTLINE must remain >= 7 (#118 coexist)")
 
     # DUMMY_STATE_SUB_* (#114) coexistence floors.
     m = re.search(r"DUMMY_STATE_SUB_SIZE\s*:=\s*(\d+)", style)
@@ -135,6 +152,7 @@ def main() -> int:
     juice = JUICE.read_text(encoding="utf-8") if JUICE.is_file() else ""
     for needle in (
         "HudStyle.BLOCK_FLASH_ALPHA",
+        "HudStyle.BLOCK_FLASH_DECAY",
         "HudStyle.STUN_FLASH_ALPHA",
         "_flash_decay",
         "_trigger_flash",
@@ -191,7 +209,7 @@ def main() -> int:
         return 1
     print(
         "check_block_stun_readability: OK "
-        "(deepened soft STUN+BLOCK ≤0.34; DUMMY_STATE_SUB + BLOCK coexist)"
+        "(BLOCK decay 0.18 + BANNER tint; SELECT_BIO + FREEZE coexist)"
     )
     return 0
 
