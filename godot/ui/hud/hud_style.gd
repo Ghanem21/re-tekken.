@@ -173,6 +173,17 @@ const COUNTER_FG := Color(0.62, 1.0, 0.48, 1.0)
 const COUNTER_PLATE := Color(0.04, 0.12, 0.05, 0.82)
 const COUNTER_FLASH_ALPHA := 0.3
 const COUNTER_FLASH_ALPHA_MAX := 0.34
+## Wall bounce / splat floors — soft dusty flash α ≤ ~0.34, no wash.
+const WALL_LABEL_SIZE := 28
+const WALL_LABEL_OUTLINE := 7
+const WALL_FG := Color(0.96, 0.86, 0.52, 1.0)
+const WALL_PLATE := Color(0.1, 0.07, 0.03, 0.82)
+const WALL_FLASH_ALPHA := 0.28
+const WALL_FLASH_ALPHA_MAX := 0.34
+const WALL_FLASH_HOLD := 0.16
+const WALL_FLASH_DECAY := 0.16
+## Graybox walls sit at ±12; trigger cue near the contact band.
+const WALL_EDGE_X := 11.15
 ## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
 const DAMAGE_HIT_SIZE := 40
 const DAMAGE_HIT_OUTLINE := 8
@@ -363,6 +374,26 @@ static func apply_counter_label(label: Label) -> void:
 	if label == null:
 		return
 	apply_outlined_label(label, COUNTER_LABEL_SIZE, COUNTER_FG, COUNTER_LABEL_OUTLINE)
+
+
+static func apply_wall_plate(plate: ColorRect) -> void:
+	## Soft WALL splat plate — glanceable on phones, no glow spam.
+	if plate == null:
+		return
+	plate.color = WALL_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_wall_label(label: Label) -> void:
+	if label == null:
+		return
+	apply_outlined_label(label, WALL_LABEL_SIZE, WALL_FG, WALL_LABEL_OUTLINE)
+
+
+static func near_wall_edge(world_x: float) -> bool:
+	## Presentation helper — graybox WallL/WallR contact band.
+	return absf(world_x) >= WALL_EDGE_X
 
 
 static func apply_damage_pop(label: Label, blocked: bool) -> void:
