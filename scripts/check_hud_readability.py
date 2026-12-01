@@ -39,19 +39,44 @@ def main() -> int:
 
     errors += must_contain(
         GODOT / "ui" / "hud" / "hud_style.gd",
-        [r"class_name HudStyle", r"apply_outlined_label", r"apply_health_bar", r"outline_size"],
+        [
+            r"class_name HudStyle",
+            r"apply_outlined_label",
+            r"apply_health_bar",
+            r"apply_banner",
+            r"BANNER_SIZE",
+            r"BANNER_KO",
+            r"outline_size",
+        ],
     )
+    hud_style = (GODOT / "ui" / "hud" / "hud_style.gd").read_text(encoding="utf-8")
+    m = re.search(r"BANNER_SIZE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 52:
+        errors.append("hud_style.gd: BANNER_SIZE must be >= 52 for phone shout readability")
+    m = re.search(r"BANNER_OUTLINE\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 8:
+        errors.append("hud_style.gd: BANNER_OUTLINE must be >= 8")
     errors += must_contain(
         GODOT / "ui" / "hud" / "damage_pop.gd",
         [r"class_name DamagePop", r"func spawn"],
     )
     errors += must_contain(
         GODOT / "ui" / "hud" / "match_hud.gd",
-        [r"_apply_readability", r"DamagePop.spawn", r"CombatSfx", r"HudStyle"],
+        [
+            r"_apply_readability",
+            r"DamagePop.spawn",
+            r"CombatSfx",
+            r"HudStyle",
+            r"_show_banner",
+            r"FIGHT!",
+            r"ROUND",
+            r"KO",
+            r"BannerPlate",
+        ],
     )
     errors += must_contain(
         GODOT / "ui" / "hud" / "match_hud.tscn",
-        [r'name="HealthPlate"', r'name="CombatSfx"', r"combat_sfx.gd"],
+        [r'name="HealthPlate"', r'name="BannerPlate"', r'name="CombatSfx"', r"combat_sfx.gd"],
     )
     errors += must_contain(
         GODOT / "audio" / "combat_sfx.gd",
