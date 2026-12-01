@@ -174,13 +174,16 @@ func _on_hit_connected(
 	damage: float,
 	blocked: bool,
 	impact_point: Vector3 = Vector3.ZERO,
-	is_launcher: bool = false
+	is_launcher: bool = false,
+	is_counter: bool = false
 ) -> void:
 	var strength := clampf(damage / 120.0, 0.35, 1.25)
 	if blocked:
 		strength *= 0.55
 	if is_launcher:
 		strength = maxf(strength, 0.95)
+	if is_counter and not blocked:
+		strength = maxf(strength, 0.85)
 
 	var at := impact_point
 	if at == Vector3.ZERO:
@@ -190,7 +193,7 @@ func _on_hit_connected(
 		_sparks.spawn(at, blocked, strength)
 
 	_trigger_camera_punch(attacker_slot, strength, blocked)
-	_trigger_flash(blocked, strength, is_launcher)
+	_trigger_flash(blocked, strength, is_launcher, is_counter)
 
 
 func _fallback_impact(defender_slot: int) -> Vector3:
@@ -228,16 +231,27 @@ func _trigger_camera_punch(attacker_slot: int, strength: float, blocked: bool) -
 	punch_fov_boost = minf(fov, FightCamera.PUNCH_FOV_MAX)
 
 
-func _trigger_flash(blocked: bool, strength: float, is_launcher: bool = false) -> void:
+func _trigger_flash(
+	blocked: bool,
+	strength: float,
+	is_launcher: bool = false,
+	is_counter: bool = false
+) -> void:
 	if _flash == null:
 		return
 	# Soft impact-freeze flash — hold through presentation hitstop, then decay.
-	# Hit: warm lerpf floors; block: ice α — both capped ≤ FREEZE_FLASH_ALPHA_MAX.
+	# Hit: warm lerpf floors; counter: soft lime; block: ice α — all ≤ ~0.34.
 	var c: Color
 	if blocked:
 		var block_a := minf(HudStyle.BLOCK_FLASH_ALPHA, HudStyle.FREEZE_FLASH_ALPHA_MAX)
 		c = Color(0.42, 0.84, 1.0, block_a)
 		_flash_decay = 0.16
+	elif is_counter:
+		var counter_a := minf(HudStyle.COUNTER_FLASH_ALPHA, HudStyle.COUNTER_FLASH_ALPHA_MAX)
+		counter_a = minf(counter_a, HudStyle.HIT_FLASH_ALPHA_MAX)
+		var tint := HudStyle.COUNTER_FG
+		c = Color(tint.r, tint.g, tint.b, counter_a)
+		_flash_decay = 0.18
 	else:
 		var hit_a := lerpf(
 			HudStyle.FREEZE_FLASH_ALPHA_MIN,
