@@ -129,8 +129,8 @@ def main() -> int:
     if visual.is_file():
         vis = visual.read_text(encoding="utf-8")
         m = re.search(r"MIN_KEY_ENERGY\s*:=\s*([0-9.]+)", vis)
-        if m is None or abs(float(m.group(1)) - 1.35) > 1e-6:
-            errors.append("stage_visual.gd: MIN_KEY_ENERGY must remain 1.35 (leave alone)")
+        if m is None or abs(float(m.group(1)) - 1.40) > 1e-6:
+            errors.append("stage_visual.gd: MIN_KEY_ENERGY must remain 1.40 (lighting micro coexist)")
     if cam.is_file():
         cam_text = cam.read_text(encoding="utf-8")
         m = re.search(r"PUNCH_FOV_MAX\s*:=\s*([0-9.]+)", cam_text)
