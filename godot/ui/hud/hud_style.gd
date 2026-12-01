@@ -161,7 +161,7 @@ const QUIT_TEXT := Color(0.96, 0.97, 0.98, 1.0)
 ## Character-select grid floors — oversized tiles/labels, clearer focus, no clutter.
 const SELECT_CELL_MIN := Vector2(148, 176)
 const SELECT_SIDE_MIN := Vector2(240, 300)
-const SELECT_NAME_MIN := 18
+const SELECT_NAME_MIN := 20
 const SELECT_NAME_MAX := 26
 const SELECT_SIDE_NAME_SIZE := 32
 const SELECT_SIDE_NAME_OUTLINE := 8
