@@ -65,9 +65,26 @@ static func hint_for(mode: StringName) -> String:
 			return "Pick a practice dummy mode"
 
 
-## Two-line HUD button caption: DUMMY MODE + clear recipe name.
-static func hud_button_text(mode: StringName) -> String:
-	return "DUMMY MODE\n%s" % hud_label_for(mode)
+## Compact kid HUD status under the STATE name (shorter than select hints).
+static func hud_state_detail(mode: StringName) -> String:
+	match mode:
+		MODE_STAND:
+			return "Free hits · stands still"
+		MODE_STAND_BLOCK:
+			return "Standing guard · highs"
+		MODE_CROUCH_BLOCK:
+			return "Crouch guard · lows"
+		MODE_JUMP:
+			return "Timed hops"
+		MODE_CPU:
+			return "Auto P2 brain"
+		_:
+			return "Pick a dummy state"
+
+
+## Cycle CTA caption — state lives on the quiet STATE plate, not mashed here.
+static func hud_button_text(_mode: StringName) -> String:
+	return "TAP TO CYCLE"
 
 
 static func next_mode(current: StringName) -> StringName:
