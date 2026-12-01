@@ -14,6 +14,8 @@ extends Control
 @onready var round_label: Label = $RoundLabel
 @onready var banner: Label = $Banner
 @onready var banner_plate: ColorRect = $BannerPlate
+@onready var load_tip_plate: PanelContainer = $LoadTipPlate
+@onready var load_tip: Label = $LoadTipPlate/LoadTip
 @onready var results_overlay: Control = $ResultsOverlay
 @onready var results_scrim: ColorRect = $ResultsOverlay/ResultsScrim
 @onready var results_plate: ColorRect = $ResultsOverlay/ResultsPlate
@@ -54,6 +56,20 @@ var _p2_fighter: FighterController = null
 var _stun_cue_ticks: int = 0
 var _stun_cue_blocked: bool = false
 var _throw_cue_visible: bool = false
+var _load_tip_index: int = 0
+
+const _MATCH_START_TIPS := [
+	"LOADING · hold BLOCK to stop punches",
+	"LOADING · LP RP LK RK — pad on the right",
+	"LOADING · tap DASH to close in fast",
+	"LOADING · Down+LP special · Down+RK launcher",
+]
+
+const _PRACTICE_START_TIPS := [
+	"PRACTICE · try LP then RP on the dummy",
+	"PRACTICE · hold BLOCK, then counter with LP",
+	"PRACTICE · Down+RK launches — follow with air hits",
+]
 
 
 func _ready() -> void:
@@ -114,7 +130,10 @@ func _apply_readability() -> void:
 	HudStyle.apply_combo_hint_plate(combo_hint_plate)
 	HudStyle.apply_combo_hint(combo_hint_label)
 	HudStyle.apply_combo_hint_sub(combo_hint_sub)
+	HudStyle.apply_load_tip_plate(load_tip_plate)
+	HudStyle.apply_load_tip(load_tip)
 	_hide_banner_plate()
+	_hide_load_tip()
 	_hide_stun_cue()
 	_hide_throw_cue()
 
@@ -253,6 +272,7 @@ func _on_round_started(round_index: int) -> void:
 	else:
 		# Compact ROUND START shout — round index stays glanceable.
 		_show_banner("R%d  START" % (round_index + 1), &"round", 50)
+	_show_load_tip()
 	_refresh_wins()
 	if sfx != null:
 		sfx.play_banner(&"round_start")
@@ -274,6 +294,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	_banner_ticks -= 1
 	if _banner_ticks == 25 and MatchDirector.phase != MatchDirector.MatchPhase.MATCH_END:
+		# Hide tip so FIGHT! shout stays the only center glance.
+		_hide_load_tip()
 		_show_banner("FIGHT!", &"fight", 25)
 		if sfx != null:
 			sfx.play_banner(&"fight")
@@ -316,6 +338,7 @@ func _refresh_combo_hint(force: bool = false) -> void:
 
 
 func _on_round_ended(winner_slot: int) -> void:
+	_hide_load_tip()
 	var reason: StringName = MatchDirector.last_round_end_reason
 	if reason == &"time":
 		if winner_slot == 0:
@@ -483,6 +506,27 @@ func _clear_banner() -> void:
 		banner.scale = Vector2.ONE
 		banner.modulate = Color.WHITE
 	_hide_banner_plate()
+	_hide_load_tip()
+
+
+func _show_load_tip() -> void:
+	## Quiet tip under ROUND START / PRACTICE — kid phone glance, no clutter.
+	if load_tip == null or load_tip_plate == null:
+		return
+	var tips := _PRACTICE_START_TIPS if _training_ui else _MATCH_START_TIPS
+	if tips.is_empty():
+		_hide_load_tip()
+		return
+	load_tip.text = tips[_load_tip_index % tips.size()]
+	_load_tip_index = (_load_tip_index + 1) % tips.size()
+	HudStyle.apply_load_tip_plate(load_tip_plate)
+	HudStyle.apply_load_tip(load_tip)
+	load_tip_plate.visible = true
+
+
+func _hide_load_tip() -> void:
+	if load_tip_plate != null:
+		load_tip_plate.visible = false
 
 
 func _hide_banner_plate() -> void:
