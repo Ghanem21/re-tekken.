@@ -28,6 +28,8 @@ const GRAVITY: float = 22.0
 const DASH_FRAMES: int = 14
 const WAKEUP_FRAMES: int = 18
 const KNOCKDOWN_FRAMES: int = 36
+## Presentation-only just-guard window — early BLOCK frames read as PERFECT (no rule change).
+const PERFECT_BLOCK_FRAMES: int = 6
 
 @export var character_def: CharacterDef
 @export var player_slot: int = 0
@@ -47,6 +49,8 @@ var input_enabled: bool = true
 var _prev_buttons: Dictionary = {}
 var _jump_started: bool = false
 var _active_boost_applied: bool = false
+## Frames spent in BLOCK this hold — used for soft PERFECT cue only.
+var block_age_frames: int = 0
 
 ## Visual root — color-block silhouette placeholder until authored meshes land.
 @onready var visual_root: Node3D = $Visual
@@ -103,6 +107,7 @@ func reset_for_round(origin: Vector3, face: float) -> void:
 	move_has_hit = false
 	_jump_started = false
 	_active_boost_applied = false
+	block_age_frames = 0
 	_prev_buttons.clear()
 	_set_state(FighterState.IDLE)
 	health_changed.emit(health, get_max_health())
@@ -118,6 +123,8 @@ func sim_tick(_tick: int) -> void:
 
 	_face_opponent_if_free()
 	_update_state(actions)
+	if state == FighterState.BLOCK:
+		block_age_frames += 1
 	_apply_locomotion(actions)
 	_store_prev_buttons(actions)
 	_update_visual_facing()
@@ -162,6 +169,10 @@ func _update_visual_facing() -> void:
 func _set_state(next: FighterState) -> void:
 	if state == next:
 		return
+	if next == FighterState.BLOCK:
+		block_age_frames = 0
+	elif state == FighterState.BLOCK:
+		block_age_frames = 0
 	state = next
 	state_changed.emit(state)
 
@@ -463,8 +474,9 @@ func is_blocking() -> bool:
 
 
 func apply_hit(move: MoveDef, attack_facing: float) -> Dictionary:
-	## Returns { blocked: bool, damage: float }.
-	var result := {"blocked": false, "damage": 0.0}
+	## Returns { blocked: bool, damage: float, perfect: bool }.
+	## `perfect` is presentation-only (early BLOCK window) — same chip / stun.
+	var result := {"blocked": false, "damage": 0.0, "perfect": false}
 	if move == null or health <= 0.0:
 		return result
 
@@ -481,6 +493,8 @@ func apply_hit(move: MoveDef, attack_facing: float) -> Dictionary:
 		health = maxf(0.0, health - chip)
 		result["blocked"] = true
 		result["damage"] = chip
+		# Soft PERFECT / just-guard cue when BLOCK is still fresh — no rule change.
+		result["perfect"] = block_age_frames <= PERFECT_BLOCK_FRAMES
 		stun_frames = move.blockstun
 		velocity.x = attack_facing * move.knockback * 0.35
 		_set_state(FighterState.BLOCK)
