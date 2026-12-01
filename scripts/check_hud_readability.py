@@ -82,7 +82,7 @@ def main() -> int:
         errors.append("hud_style.gd: ROUND_SIZE must be >= 20")
     errors += must_contain(
         GODOT / "ui" / "hud" / "damage_pop.gd",
-        [r"class_name DamagePop", r"func spawn"],
+        [r"class_name DamagePop", r"func spawn", r"apply_damage_pop"],
     )
     errors += must_contain(
         GODOT / "ui" / "hud" / "match_hud.gd",
