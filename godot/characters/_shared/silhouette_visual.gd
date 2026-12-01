@@ -12,8 +12,12 @@ const PROP_NAME := "Prop"
 const OUTLINE_NAME := "Outline"
 ## Phone fight-cam floors — keep bodies edged against busy Circuit stages.
 const MIN_PUNCH_EMISSIVE := 0.14
-const OUTLINE_GROW := Vector3(1.14, 1.08, 1.14)
-const OUTLINE_COLOR := Color(0.03, 0.04, 0.06, 1.0)
+## Inverted-hull scale floors — thicker than body, Mobile-safe (no glow).
+const OUTLINE_GROW_X := 1.2
+const OUTLINE_GROW_Y := 1.12
+const OUTLINE_GROW_Z := 1.2
+const OUTLINE_GROW := Vector3(OUTLINE_GROW_X, OUTLINE_GROW_Y, OUTLINE_GROW_Z)
+const OUTLINE_COLOR := Color(0.01, 0.015, 0.025, 1.0)
 
 
 static func clear(root: Node3D) -> void:
@@ -96,7 +100,8 @@ static func _make_mat(albedo: Color, roughness: float, metallic: float, emissive
 
 
 static func _attach_body_outline(root: Node3D) -> void:
-	## Inverted-hull outline from the Body mesh — reads at fight-cam distance.
+	## Inverted-hull outline from the Body mesh — C01–C25 fight-cam edge on phones.
+	## Unshaded dark shell only: CULL_FRONT, no emission/glow spam, Mobile-friendly.
 	if root == null or root.get_node_or_null(OUTLINE_NAME) != null:
 		return
 	var body := root.get_node_or_null(BODY_NAME) as MeshInstance3D
@@ -111,8 +116,13 @@ static func _attach_body_outline(root: Node3D) -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = OUTLINE_COLOR
 	mat.cull_mode = BaseMaterial3D.CULL_FRONT
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+	mat.emission_enabled = false
 	mat.render_priority = -2
 	mat.disable_receive_shadows = true
+	# Avoid fog wash / proximity fade eating the edge under Mobile renderer.
+	mat.proximity_fade_enabled = false
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_DISABLED
 	outline.material_override = mat
 	outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(outline)

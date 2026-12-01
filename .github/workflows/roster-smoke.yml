@@ -17,6 +17,8 @@ jobs:
         run: python3 scripts/check_character_select_roster.py
       - name: Verify select-screen portrait / material polish
         run: python3 scripts/check_select_art_polish.py
+      - name: Verify character Outline shell readability (C01–C25)
+        run: python3 scripts/check_character_outline_readability.py
       - name: Verify select-screen portrait idle/focus motion
         run: python3 scripts/check_select_portrait_motion.py
       - name: Verify select-grid tile / label / focus readability
