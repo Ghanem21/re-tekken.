@@ -21,6 +21,8 @@ jobs:
         run: python3 scripts/check_roster_move_kits.py
       - name: Verify C01–C08 deep kits + cancel windows
         run: python3 scripts/check_c01_c08_deep_kits.py
+      - name: Verify C09–C16 deep kits + cancel windows
+        run: python3 scripts/check_c09_c16_deep_kits.py
       - name: Verify selectable stages
         run: python3 scripts/check_stages.py
       - name: Verify simple CPU opponent wiring
