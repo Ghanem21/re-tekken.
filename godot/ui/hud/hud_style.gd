@@ -125,9 +125,15 @@ const REMATCH_MIN := Vector2(340, 88)
 const QUIT_MIN := Vector2(340, 80)
 const REMATCH_FONT := 32
 const QUIT_FONT := 28
+const REMATCH_OUTLINE := 6
+const REMATCH_CAPTION := "REMATCH"
+const CONTINUE_CAPTION := "CONTINUE"
 const RESULTS_SCRIM := Color(0.01, 0.02, 0.05, 0.84)
 const RESULTS_PLATE := Color(0.04, 0.06, 0.1, 0.92)
 const RESULTS_PLATE_BORDER := Color(0.95, 0.88, 0.4, 0.55)
+## Quiet wash behind rematch/continue + quit so CTAs clear busy stages.
+const RESULTS_CTA_PLATE_MIN := Vector2(380, 248)
+const RESULTS_CTA_PLATE := Color(0.02, 0.04, 0.07, 0.82)
 const REMATCH_FILL := Color(0.92, 0.74, 0.22, 0.96)
 const REMATCH_BORDER := Color(1.0, 0.95, 0.7, 0.95)
 const REMATCH_TEXT := Color(0.08, 0.09, 0.1, 1.0)
@@ -1297,10 +1303,31 @@ static func apply_results_score(label: Label) -> void:
 	apply_outlined_label(label, RESULT_SCORE_SIZE, LABEL_FG, 7)
 
 
-static func apply_results_hint(label: Label) -> void:
+static func rematch_caption(training: bool = false) -> String:
+	## Versus = REMATCH; training = CONTINUE — same gold primary CTA floors.
+	return CONTINUE_CAPTION if training else REMATCH_CAPTION
+
+
+static func rematch_hint(training: bool = false) -> String:
+	if training:
+		return "Tap CONTINUE to keep practicing"
+	return "Tap REMATCH to fight again"
+
+
+static func apply_results_hint(label: Label, training: bool = false) -> void:
 	apply_outlined_label(label, RESULT_HINT_SIZE, STAGE_FG, 5)
 	if label != null:
-		label.text = "Tap REMATCH to fight again"
+		label.text = rematch_hint(training)
+
+
+static func apply_results_cta_plate(plate: ColorRect) -> void:
+	## Quiet wash under rematch/continue + quit — kid glanceable CTA stack.
+	if plate == null:
+		return
+	plate.custom_minimum_size = RESULTS_CTA_PLATE_MIN
+	plate.color = RESULTS_CTA_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
 
 
 static func apply_results_name(label: Label) -> void:
@@ -1331,17 +1358,19 @@ static func apply_results_name_plate(panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", box)
 
 
-static func apply_rematch_cta(button: Button) -> void:
-	## Match pause RESUME floors — one gold primary CTA language across menus.
+static func apply_rematch_cta(button: Button, training: bool = false) -> void:
+	## Match pause RESUME floors — REMATCH (versus) / CONTINUE (training).
 	_apply_pause_cta(
 		button,
-		"REMATCH",
+		rematch_caption(training),
 		REMATCH_MIN,
 		REMATCH_FONT,
 		REMATCH_FILL,
 		REMATCH_BORDER,
 		REMATCH_TEXT
 	)
+	if button != null:
+		button.add_theme_constant_override("outline_size", maxi(PAUSE_CTA_OUTLINE, REMATCH_OUTLINE))
 
 
 static func apply_quit_cta(button: Button) -> void:
