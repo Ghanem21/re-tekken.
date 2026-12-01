@@ -1,7 +1,7 @@
-## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / wall / air flash.
+## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / wall / air flash.
 ##
 ## Listens to MatchDirector.hit_connected + round_ended. Does not change combat rules.
-## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / wall / air without wash.
+## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / wall / air without wash.
 class_name CombatJuice
 extends Node
 
@@ -27,6 +27,7 @@ var _flash_decay: float = 0.22
 var _freeze_hold: float = 0.0
 var _freeze_alpha: float = 0.0
 var _throw_flash_armed: bool = false
+var _throw_break_flash_armed: bool = false
 var _wall_flash_armed: bool = false
 var _juggle_flash_armed: bool = false
 
@@ -124,14 +125,39 @@ func _trigger_round_end_flash(reason: StringName) -> void:
 	_flash.modulate.a = alpha
 
 
+func _poll_throw_break() -> void:
+	## Soft mint flash once when both fighters enter throw startup — throw-tech cue.
+	var breaking := _any_throw_break()
+	if breaking and not _throw_break_flash_armed:
+		_trigger_throw_break_flash()
+		_throw_break_flash_armed = true
+	elif not breaking:
+		_throw_break_flash_armed = false
+
+
 func _poll_throw_telegraph() -> void:
 	## Soft rose flash once when a grab enters startup — presentation only.
+	## Defer to throw-break mint flash when both fighters tech the window.
+	if _any_throw_break():
+		_throw_flash_armed = false
+		return
 	var throwing := _any_throw_startup()
 	if throwing and not _throw_flash_armed:
 		_trigger_throw_telegraph_flash()
 		_throw_flash_armed = true
 	elif not throwing:
 		_throw_flash_armed = false
+
+
+func _fighter_throw_startup(fighter: FighterController) -> bool:
+	if fighter == null:
+		return false
+	if fighter.state != FighterController.FighterState.THROW:
+		return false
+	var move: MoveDef = fighter.current_move
+	if move == null or not move.is_throw:
+		return false
+	return fighter.move_frame < move.startup
 
 
 func _any_throw_startup() -> bool:
@@ -142,18 +168,29 @@ func _any_throw_startup() -> bool:
 	if fighters == null or fighters.is_empty():
 		return false
 	for f in fighters:
-		if f == null:
+		if f == null or not (f is FighterController):
 			continue
-		if not (f is FighterController):
-			continue
-		var fighter := f as FighterController
-		if fighter.state != FighterController.FighterState.THROW:
-			continue
-		var move: MoveDef = fighter.current_move
-		if move == null or not move.is_throw:
-			continue
-		if fighter.move_frame < move.startup:
+		if _fighter_throw_startup(f as FighterController):
 			return true
+	return false
+
+
+func _any_throw_break() -> bool:
+	## Presentation-only mutual throw startup — both LP+LK techs, no rule change.
+	var director := _match_director()
+	if director == null:
+		return false
+	var fighters: Array = director.get("fighters")
+	if fighters == null or fighters.size() < 2:
+		return false
+	var count := 0
+	for f in fighters:
+		if f == null or not (f is FighterController):
+			continue
+		if _fighter_throw_startup(f as FighterController):
+			count += 1
+			if count >= 2:
+				return true
 	return false
 
 
@@ -166,6 +203,19 @@ func _trigger_throw_telegraph_flash() -> void:
 	_freeze_alpha = alpha
 	_freeze_hold = HudStyle.THROW_FLASH_HOLD
 	_flash_decay = HudStyle.THROW_FLASH_DECAY
+	_flash.color = Color(tint.r, tint.g, tint.b, 1.0)
+	_flash.modulate.a = alpha
+
+
+func _trigger_throw_break_flash() -> void:
+	if _flash == null:
+		return
+	var tint := HudStyle.THROW_BREAK_FG
+	var alpha := minf(HudStyle.THROW_BREAK_FLASH_ALPHA, HudStyle.THROW_BREAK_FLASH_ALPHA_MAX)
+	alpha = minf(alpha, HudStyle.HIT_FLASH_ALPHA_MAX)
+	_freeze_alpha = alpha
+	_freeze_hold = HudStyle.THROW_BREAK_FLASH_HOLD
+	_flash_decay = HudStyle.THROW_BREAK_FLASH_DECAY
 	_flash.color = Color(tint.r, tint.g, tint.b, 1.0)
 	_flash.modulate.a = alpha
 
@@ -374,6 +424,7 @@ func _freeze_hold_seconds(blocked: bool, strength: float, is_launcher: bool) -> 
 
 
 func _process(delta: float) -> void:
+	_poll_throw_break()
 	_poll_throw_telegraph()
 	_poll_wall_splat()
 	_poll_juggle_airborne()
@@ -392,7 +443,7 @@ func _process(delta: float) -> void:
 	if _flash != null:
 		if _freeze_hold > 0.0:
 			_freeze_hold = maxf(0.0, _freeze_hold - delta)
-			# Soft hold at peak α — readable freeze/KO/throw/wall/air, never wash above floors.
+			# Soft hold at peak α — readable freeze/KO/throw/break/wall/air, never wash above floors.
 			_flash.modulate.a = minf(
 				_freeze_alpha,
 				minf(
@@ -401,7 +452,10 @@ func _process(delta: float) -> void:
 						HudStyle.ROUND_END_FLASH_ALPHA_MAX,
 						minf(
 							HudStyle.THROW_FLASH_ALPHA_MAX,
-							minf(HudStyle.WALL_FLASH_ALPHA_MAX, HudStyle.JUGGLE_FLASH_ALPHA_MAX)
+							minf(
+								HudStyle.THROW_BREAK_FLASH_ALPHA_MAX,
+								minf(HudStyle.WALL_FLASH_ALPHA_MAX, HudStyle.JUGGLE_FLASH_ALPHA_MAX)
+							)
 						)
 					)
 				)
