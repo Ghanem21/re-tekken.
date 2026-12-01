@@ -20,11 +20,19 @@ STYLE_MARKERS = [
     r"SELECT_NAME_MAX",
     r"SELECT_SIDE_NAME_SIZE",
     r"SELECT_BIO_SIZE",
+    r"SELECT_BIO_OUTLINE",
     r"SELECT_NAME_PLATE",
+    r"SELECT_CELL_MIN",
+    r"SELECT_SIDE_MIN",
     r"SELECT_BIO_FG",
     r"apply_select_side_name",
     r"apply_select_bio",
     r"apply_select_name_plate",
+    # Shared floors stay co-present when select nameplate touches hud_style.
+    r"MOVE_LIST_PLATE_MIN",
+    r"MOVE_LIST_TITLE_SIZE",
+    r"WALL_FLASH_ALPHA",
+    r"WALL_PLATE_MIN",
 ]
 
 PORTRAIT_MARKERS = [
@@ -47,8 +55,9 @@ TSCN_MARKERS = [
     r'name="P2Name"',
     r'name="P1Meta"',
     r'name="P2Meta"',
-    r"font_size = 28",
-    r"font_size = 18",
+    r"Vector2\(240,\s*300\)",
+    r"font_size = 32",
+    r"font_size = 20",
 ]
 
 
@@ -77,14 +86,29 @@ def main() -> int:
             errors.append(f"character_select.tscn missing /{pat}/")
 
     m = re.search(r"SELECT_NAME_MIN\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 16:
-        errors.append("hud_style.gd: SELECT_NAME_MIN must be >= 16")
-    m = re.search(r"SELECT_SIDE_NAME_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 28:
-        errors.append("hud_style.gd: SELECT_SIDE_NAME_SIZE must be >= 28")
-    m = re.search(r"SELECT_BIO_SIZE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 18:
-        errors.append("hud_style.gd: SELECT_BIO_SIZE must be >= 18")
+        errors.append("hud_style.gd: SELECT_NAME_MIN must be >= 18")
+    m = re.search(r"SELECT_SIDE_NAME_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 32:
+        errors.append("hud_style.gd: SELECT_SIDE_NAME_SIZE must be >= 32")
+    m = re.search(r"SELECT_BIO_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: SELECT_BIO_SIZE must be >= 20")
+    m = re.search(r"SELECT_BIO_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: SELECT_BIO_OUTLINE must be >= 7")
+    m = re.search(r"SELECT_CELL_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
+    if m is None or float(m.group(1)) < 148.0 or float(m.group(2)) < 176.0:
+        errors.append("hud_style.gd: SELECT_CELL_MIN must be at least 148x176")
+    m = re.search(r"SELECT_SIDE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
+    if m is None or float(m.group(1)) < 240.0 or float(m.group(2)) < 300.0:
+        errors.append("hud_style.gd: SELECT_SIDE_MIN must be at least 240x300")
+    alpha = re.search(
+        r"SELECT_NAME_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if alpha is None or float(alpha.group(1)) < 0.86:
+        errors.append("hud_style.gd: SELECT_NAME_PLATE alpha must be >= 0.86")
 
     # No card-y StyleBox panels for name plates — quiet wash only.
     if "StyleBoxFlat" in portrait and "name_plate" in portrait.lower():
@@ -103,7 +127,7 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_select_nameplate_chrome: OK (select name/bio plate floors)")
+    print("check_select_nameplate_chrome: OK (side name 32; MOVE_LIST + WALL coexist)")
     return 0
 
 
