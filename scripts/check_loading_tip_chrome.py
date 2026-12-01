@@ -39,7 +39,9 @@ STYLE_MARKERS = [
     r"LOAD_TIP_SIZE",
     r"LOAD_TIP_OUTLINE",
     r"LOAD_TIP_PLATE",
+    r"LOAD_TIP_PLATE_BORDER",
     r"LOAD_TIP_PLATE_MIN",
+    r"MOVE_LIST_PLATE_BORDER",
     r"apply_load_tip",
     r"apply_load_tip_plate",
     # Shared floors stay co-present when loading tip touches hud_style.
@@ -84,6 +86,29 @@ def main() -> int:
     )
     if alpha is None or float(alpha.group(1)) < 0.86:
         errors.append("hud_style.gd: LOAD_TIP_PLATE alpha must be >= 0.86")
+    tip_border = re.search(
+        r"LOAD_TIP_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if tip_border is None or float(tip_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: LOAD_TIP_PLATE_BORDER alpha must be >= 0.55")
+    if tip_border is not None and float(tip_border.group(1)) > 0.86:
+        errors.append("hud_style.gd: LOAD_TIP_PLATE_BORDER alpha must stay under soft-wash ≤0.86")
+    move_border = re.search(
+        r"MOVE_LIST_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if move_border is None or float(move_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: MOVE_LIST_PLATE_BORDER alpha must be >= 0.55 (peer)")
+    if move_border is not None and float(move_border.group(1)) > 0.86:
+        errors.append("hud_style.gd: MOVE_LIST_PLATE_BORDER alpha must stay under soft-wash ≤0.86")
+    # #147 RESULT_NAME_PLATE_BORDER coexistence floor.
+    result_border = re.search(
+        r"RESULT_NAME_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if result_border is None or float(result_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: RESULT_NAME_PLATE_BORDER alpha must remain >= 0.55 (coexist)")
 
     # Tip plate stays a quiet PanelContainer strip — no extra badge clutter widgets.
     if "LoadTipBadge" in gd or "LoadTipBadge" in tscn:
@@ -101,7 +126,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_loading_tip_chrome: OK (load tip 80h/26; SETUP + COUNTER coexist)")
+    print(
+        "check_loading_tip_chrome: OK "
+        "(LOAD_TIP + MOVE_LIST plate borders α0.55; RESULT_NAME_PLATE_BORDER α0.55 coexist)"
+    )
     return 0
 
 
