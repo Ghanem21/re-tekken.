@@ -393,8 +393,8 @@ const DUMMY_PLATE := Color(0.02, 0.1, 0.12, 0.86)
 ## Kid-readable practice dummy STATE strip — mode name + short status.
 const DUMMY_STATE_SIZE := 26
 const DUMMY_STATE_OUTLINE := 8
-const DUMMY_STATE_SUB_SIZE := 20
-const DUMMY_STATE_SUB_OUTLINE := 6
+const DUMMY_STATE_SUB_SIZE := 22
+const DUMMY_STATE_SUB_OUTLINE := 7
 const DUMMY_STATE_PLATE_MIN := Vector2(260, 80)
 const DUMMY_STATE_FG := Color(0.95, 0.99, 0.98, 1.0)
 const DUMMY_STATE_SUB_FG := Color(0.78, 0.94, 0.92, 1.0)
