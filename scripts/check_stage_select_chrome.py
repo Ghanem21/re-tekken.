@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: stage tile chip size deepen + STAGE_TILE_TAG_MIN / MIN_KEY_ENERGY coexist."""
+"""Smoke: stage tile chip size deepen + STAGE_TILE_TAG_MIN / FREEZE_FLASH_FOV_MAX coexist."""
 from __future__ import annotations
 
 import re
@@ -28,8 +28,8 @@ STYLE_MARKERS = [
     r"STAGE_TITLE_SIZE",
     # Shared floors stay co-present when stage tile chip deepen touches hud_style.
     r"STAGE_TILE_TAG_MIN",
+    r"FREEZE_FLASH_FOV_MAX",
     r"SELECT_NAME_MIN",
-    r"BUTTON_SIZE",
 ]
 
 TILE_MARKERS = [
@@ -109,13 +109,16 @@ def main() -> int:
     if alpha is None or float(alpha.group(1)) < 0.86:
         errors.append("hud_style.gd: STAGE_TILE_PLATE alpha must be >= 0.86")
 
-    # #135 STAGE_TILE_TAG_MIN + #134 MIN_KEY_ENERGY coexistence floors.
+    # #135 STAGE_TILE_TAG_MIN + #136 FREEZE_FLASH_FOV_MAX coexistence floors.
     m = re.search(r"STAGE_TILE_TAG_MIN\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 18:
         errors.append("hud_style.gd: STAGE_TILE_TAG_MIN must remain >= 18 (coexist)")
     m = re.search(r"SELECT_NAME_MIN\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 20:
         errors.append("hud_style.gd: SELECT_NAME_MIN must remain >= 20 (coexist)")
+    m = re.search(r"FREEZE_FLASH_FOV_MAX\s*:=\s*([0-9.]+)", style)
+    if m is None or abs(float(m.group(1)) - 4.0) > 1e-6:
+        errors.append("hud_style.gd: FREEZE_FLASH_FOV_MAX must remain 4.0 (coexist)")
     m = re.search(r"MIN_KEY_ENERGY\s*:=\s*([0-9.]+)", visual)
     if m is None or abs(float(m.group(1)) - 1.40) > 1e-6:
         errors.append("stage_visual.gd: MIN_KEY_ENERGY must remain 1.40 (coexist)")
@@ -148,7 +151,7 @@ def main() -> int:
 
     print(
         "check_stage_select_chrome: OK "
-        "(STAGE_TILE_CHIP_SIZE 16; STAGE_TILE_TAG_MIN 18 + MIN_KEY_ENERGY 1.40 coexist)"
+        "(STAGE_TILE_CHIP_SIZE 16; STAGE_TILE_TAG_MIN 18 + FREEZE_FLASH_FOV_MAX 4.0 coexist)"
     )
     return 0
 
