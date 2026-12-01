@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 MatchDirector="*res://combat/match_director.gd"
 InputAdapter="*res://input/input_adapter.gd"
+MatchSetup="*res://app/match_setup.gd"
 
 [display]
 

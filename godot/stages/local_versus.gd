@@ -1,4 +1,7 @@
-## Local versus — graybox stage, C01 vs C02, fixed-tick combat, virtual pad.
+## Local versus — graybox stage, fixed-tick combat, virtual pad.
+##
+## CharacterDefs come from MatchSetup (select screen). Scene defaults remain
+## C01/C02 only as editor fallback when MatchSetup is empty.
 extends Node3D
 
 @onready var p1: FighterController = $Fighters/P1
@@ -8,7 +11,11 @@ extends Node3D
 
 
 func _ready() -> void:
-	if hud.has_method("bind_fighters"):
+	if MatchSetup.p1_character != null:
+		p1.apply_character_def(MatchSetup.p1_character)
+	if MatchSetup.p2_character != null:
+		p2.apply_character_def(MatchSetup.p2_character)
+	if hud != null and hud.has_method("bind_fighters"):
 		hud.bind_fighters(p1, p2)
 	MatchDirector.start_match([p1, p2])
 

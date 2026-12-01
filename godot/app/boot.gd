@@ -1,14 +1,14 @@
-## App boot — loads local versus for the scaffold milestone.
+## App boot — routes through character select into local versus.
 extends Node
 
-@export var versus_scene: PackedScene
+@export var select_scene: PackedScene
 
 
 func _ready() -> void:
-	if versus_scene == null:
-		versus_scene = load("res://stages/local_versus.tscn") as PackedScene
-	if versus_scene != null:
+	if select_scene == null:
+		select_scene = load("res://ui/menus/character_select.tscn") as PackedScene
+	if select_scene != null:
 		# Deferred so Boot can finish entering the tree before the swap.
-		get_tree().change_scene_to_packed.call_deferred(versus_scene)
+		get_tree().change_scene_to_packed.call_deferred(select_scene)
 	else:
-		push_error("Re-Tekken: missing local_versus.tscn")
+		push_error("Re-Tekken: missing character_select.tscn")

@@ -1,0 +1,41 @@
+## One roster cell on the select grid — large touch target, bible public name.
+extends Button
+
+signal fighter_pressed(def: CharacterDef)
+
+var character_def: CharacterDef
+var _portrait: CharacterPortraitStub
+
+
+func setup(def: CharacterDef) -> void:
+	character_def = def
+	custom_minimum_size = Vector2(112, 132)
+	focus_mode = Control.FOCUS_ALL
+	flat = true
+	tooltip_text = "%s — %s" % [def.public_name, def.archetype]
+	_ensure_portrait()
+	_portrait.set_character(def)
+	pressed.connect(_on_pressed)
+
+
+func set_slot_highlight(tag: String) -> void:
+	_ensure_portrait()
+	_portrait.player_tag = tag
+	_portrait.set_selected(tag != "")
+
+
+func _ensure_portrait() -> void:
+	if _portrait != null:
+		return
+	_portrait = CharacterPortraitStub.new()
+	_portrait.name = "Portrait"
+	_portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_portrait.show_name = true
+	add_child(_portrait)
+	# Keep button clickable above portrait (portrait ignores mouse).
+	move_child(_portrait, 0)
+
+
+func _on_pressed() -> void:
+	if character_def != null:
+		fighter_pressed.emit(character_def)
