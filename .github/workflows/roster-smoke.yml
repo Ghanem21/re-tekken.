@@ -23,6 +23,8 @@ jobs:
         run: python3 scripts/check_select_portrait_motion.py
       - name: Verify select-grid tile / label / focus readability
         run: python3 scripts/check_select_grid_readability.py
+      - name: Verify select name / bio plate readability
+        run: python3 scripts/check_select_nameplate_chrome.py
       - name: Verify versus/training setup chrome
         run: python3 scripts/check_versus_setup_chrome.py
       - name: Verify main menu brand / visual polish

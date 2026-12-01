@@ -19,7 +19,7 @@ GD_MARKERS = [
     r"apply_setup_cta",
     r"apply_setup_badge",
     r"apply_setup_prompt",
-    r"apply_setup_meta",
+    r"apply_select_bio",
     r"_VERSUS_GOLD",
     r"_TRAIN_TEAL",
     r"Versus Setup",
@@ -28,7 +28,7 @@ GD_MARKERS = [
     r"PICK P1",
     r"PICK P2",
     r"READY ·",
-    r"PICKING",
+    r"tap a face",
 ]
 
 TSCN_MARKERS = [

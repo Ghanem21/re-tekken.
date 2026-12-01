@@ -249,28 +249,39 @@ func _draw_emissive_glow(
 
 func _draw_name_plate(rect: Rect2, label: String, code: String) -> void:
 	var font := ThemeDB.fallback_font
-	# HudStyle floors — compact grid names stay readable at phone tile size.
+	# HudStyle floors — denser plate + larger type so kids can read names on phones.
 	var font_size := clampi(
-		int(rect.size.y * (0.12 if compact else 0.135)),
+		int(rect.size.y * (0.13 if compact else 0.145)),
 		HudStyle.SELECT_NAME_MIN,
 		HudStyle.SELECT_NAME_MAX
 	)
-	var plate_h := float(font_size) + (18.0 if show_codename and code != "" else 14.0)
+	var show_bio := show_codename and code != "" and not compact
+	var bio_size := clampi(font_size - 2, HudStyle.SELECT_BIO_SIZE - 4, HudStyle.SELECT_BIO_SIZE)
+	var plate_h := float(font_size) + (22.0 if show_bio else 16.0)
 	var plate := Rect2(0, rect.size.y - plate_h, rect.size.x, plate_h)
-	draw_rect(plate, Color(0.02, 0.03, 0.05, 0.72))
-	var text_pos := Vector2(6.0, rect.size.y - 7.0)
-	draw_string(font, text_pos + Vector2(1, 1), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.7))
-	draw_string(font, text_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, 0.98))
-	if show_codename and code != "" and not compact:
-		var code_size := clampi(font_size - 2, HudStyle.SELECT_NAME_MIN - 2, HudStyle.SELECT_NAME_MAX - 2)
+	draw_rect(plate, HudStyle.SELECT_NAME_PLATE)
+	# Quiet top edge — plate, not a card frame.
+	draw_rect(
+		Rect2(0, plate.position.y, rect.size.x, 2.0),
+		HudStyle.SELECT_NAME_PLATE_EDGE
+	)
+	var name_y := rect.size.y - (10.0 if show_bio else 8.0)
+	var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var name_x := clampf((rect.size.x - tw) * 0.5, 4.0, rect.size.x)
+	var text_pos := Vector2(name_x, name_y)
+	draw_string(font, text_pos + Vector2(1, 1), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.85))
+	draw_string(font, text_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, 0.99))
+	if show_bio:
+		var bio_tw := font.get_string_size(code, HORIZONTAL_ALIGNMENT_LEFT, -1, bio_size).x
+		var bio_x := clampf((rect.size.x - bio_tw) * 0.5, 4.0, rect.size.x)
 		draw_string(
 			font,
-			Vector2(6.0, rect.size.y - plate_h + code_size + 2.0),
+			Vector2(bio_x, rect.size.y - plate_h + bio_size + 3.0),
 			code,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
-			code_size,
-			Color(0.85, 0.92, 0.95, 0.9)
+			bio_size,
+			HudStyle.SELECT_BIO_FG
 		)
 
 
