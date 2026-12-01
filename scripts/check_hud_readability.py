@@ -59,11 +59,13 @@ def main() -> int:
     )
     hud_style = (GODOT / "ui" / "hud" / "hud_style.gd").read_text(encoding="utf-8")
     m = re.search(r"BANNER_SIZE\s*:=\s*(\d+)", hud_style)
-    if m is None or int(m.group(1)) < 52:
-        errors.append("hud_style.gd: BANNER_SIZE must be >= 52 for phone shout readability")
+    if m is None or int(m.group(1)) < 58:
+        errors.append("hud_style.gd: BANNER_SIZE must be >= 58 for phone shout readability")
     m = re.search(r"BANNER_OUTLINE\s*:=\s*(\d+)", hud_style)
-    if m is None or int(m.group(1)) < 8:
-        errors.append("hud_style.gd: BANNER_OUTLINE must be >= 8")
+    if m is None or int(m.group(1)) < 10:
+        errors.append("hud_style.gd: BANNER_OUTLINE must be >= 10")
+    if "BANNER_TIME" not in hud_style or "apply_banner_plate" not in hud_style:
+        errors.append("hud_style.gd: missing BANNER_TIME / apply_banner_plate for TIME callouts")
     m = re.search(r"TIMER_SIZE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 44:
         errors.append("hud_style.gd: TIMER_SIZE must be >= 44 for phone clock glance")
@@ -89,14 +91,20 @@ def main() -> int:
             r"HudStyle",
             r"_show_banner",
             r"FIGHT!",
-            r"ROUND",
-            r"KO",
+            r"START",
+            r"K\.O\.",
+            r"TIME",
+            r"last_round_end_reason",
             r"BannerPlate",
             r"TimerPlate",
             r"apply_timer_label",
             r"apply_health_plate",
+            r"apply_banner_plate",
         ],
     )
+    director = (GODOT / "combat" / "match_director.gd").read_text(encoding="utf-8")
+    if "last_round_end_reason" not in director or '&"time"' not in director:
+        errors.append("match_director.gd: missing timeout TIME reason wiring")
     errors += must_contain(
         GODOT / "ui" / "hud" / "match_hud.tscn",
         [

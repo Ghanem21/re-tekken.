@@ -13,26 +13,29 @@ const TIMER_OUTLINE := 9
 const ROUND_SIZE := 20
 const ROUND_OUTLINE := 6
 const STAGE_SIZE := 16
-const BANNER_SIZE := 56
-const BANNER_OUTLINE := 10
+## Shout callout floors — ROUND START / FIGHT / KO / TIME on phones.
+const BANNER_SIZE := 60
+const BANNER_OUTLINE := 12
+const BANNER_SCALE_PUNCH := 1.36
 const BUTTON_SIZE := 18
 const BAR_HEIGHT := 34
 
 const P1_FILL := Color(0.18, 0.78, 0.42, 1.0)
 const P2_FILL := Color(0.95, 0.42, 0.28, 1.0)
 const BAR_BG := Color(0.05, 0.06, 0.08, 0.9)
-const OUTLINE := Color(0.0, 0.0, 0.0, 0.92)
+const OUTLINE := Color(0.0, 0.0, 0.0, 0.94)
 const LABEL_FG := Color(0.98, 0.98, 0.96, 1.0)
 const TIMER_FG := Color(1.0, 0.95, 0.55, 1.0)
 const TIMER_URGENT := Color(1.0, 0.42, 0.32, 1.0)
 const ROUND_FG := Color(0.94, 0.96, 0.98, 1.0)
 const STAGE_FG := Color(0.88, 0.93, 0.96, 1.0)
-const BANNER_ROUND := Color(1.0, 0.92, 0.45, 1.0)
-const BANNER_FIGHT := Color(1.0, 0.98, 0.92, 1.0)
-const BANNER_KO := Color(1.0, 0.35, 0.28, 1.0)
+const BANNER_ROUND := Color(1.0, 0.9, 0.35, 1.0)
+const BANNER_FIGHT := Color(1.0, 0.99, 0.94, 1.0)
+const BANNER_KO := Color(1.0, 0.28, 0.22, 1.0)
+const BANNER_TIME := Color(1.0, 0.78, 0.28, 1.0)
 const BANNER_WIN := Color(0.45, 0.95, 0.55, 1.0)
 const BANNER_DRAW := Color(0.75, 0.85, 1.0, 1.0)
-const BANNER_PLATE := Color(0.02, 0.03, 0.05, 0.72)
+const BANNER_PLATE := Color(0.01, 0.02, 0.04, 0.82)
 const HEALTH_PLATE := Color(0.03, 0.04, 0.06, 0.72)
 const TIMER_PLATE := Color(0.02, 0.03, 0.05, 0.62)
 
@@ -52,6 +55,8 @@ static func banner_color(kind: StringName) -> Color:
 			return BANNER_FIGHT
 		&"ko":
 			return BANNER_KO
+		&"time":
+			return BANNER_TIME
 		&"win":
 			return BANNER_WIN
 		&"draw":
@@ -60,8 +65,28 @@ static func banner_color(kind: StringName) -> Color:
 			return BANNER_ROUND
 
 
+static func banner_plate_color(kind: StringName = &"round") -> Color:
+	## Slight kind tint under the shout — still one quiet plate, no extra widgets.
+	var base := BANNER_PLATE
+	var tint := banner_color(kind)
+	return Color(
+		lerpf(base.r, tint.r, 0.18),
+		lerpf(base.g, tint.g, 0.18),
+		lerpf(base.b, tint.b, 0.18),
+		base.a
+	)
+
+
 static func apply_banner(label: Label, kind: StringName = &"round") -> void:
 	apply_outlined_label(label, BANNER_SIZE, banner_color(kind), BANNER_OUTLINE)
+
+
+static func apply_banner_plate(plate: ColorRect, kind: StringName = &"round") -> void:
+	if plate == null:
+		return
+	plate.color = banner_plate_color(kind)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
 
 
 static func apply_name_label(label: Label) -> void:

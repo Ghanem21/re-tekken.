@@ -184,7 +184,8 @@ func _on_round_started(round_index: int) -> void:
 	if MatchDirector.training_mode:
 		_show_banner("PRACTICE", &"round", 50)
 	else:
-		_show_banner("ROUND %d" % (round_index + 1), &"round", 50)
+		# Compact ROUND START shout — round index stays glanceable.
+		_show_banner("R%d  START" % (round_index + 1), &"round", 50)
 	_refresh_wins()
 	if sfx != null:
 		sfx.play_banner(&"round_start")
@@ -210,10 +211,24 @@ func _physics_process(_delta: float) -> void:
 
 
 func _on_round_ended(winner_slot: int) -> void:
-	if winner_slot == 0:
-		_show_banner("KO — P1", &"ko", 0)
+	var reason: StringName = MatchDirector.last_round_end_reason
+	if reason == &"time":
+		if winner_slot == 0:
+			_show_banner("TIME  ·  P1", &"time", 0)
+		elif winner_slot == 1:
+			_show_banner("TIME  ·  P2", &"time", 0)
+		else:
+			_show_banner("TIME!", &"time", 0)
+		if sfx != null:
+			sfx.play_banner(&"time")
+	elif winner_slot == 0:
+		_show_banner("K.O.  ·  P1", &"ko", 0)
+		if sfx != null:
+			sfx.play_banner(&"ko")
 	elif winner_slot == 1:
-		_show_banner("KO — P2", &"ko", 0)
+		_show_banner("K.O.  ·  P2", &"ko", 0)
+		if sfx != null:
+			sfx.play_banner(&"ko")
 	else:
 		_show_banner("DRAW", &"draw", 0)
 	_refresh_wins()
@@ -257,11 +272,12 @@ func _show_banner(text: String, kind: StringName, ticks: int) -> void:
 		return
 	banner.text = text
 	HudStyle.apply_banner(banner, kind)
-	banner.modulate = Color(1.15, 1.15, 1.1, 1.0)
-	banner.scale = Vector2(1.28, 1.28)
+	banner.modulate = Color(1.18, 1.18, 1.12, 1.0)
+	var punch := HudStyle.BANNER_SCALE_PUNCH
+	banner.scale = Vector2(punch, punch)
 	if banner_plate != null:
-		banner_plate.color = HudStyle.BANNER_PLATE
-		banner_plate.scale = Vector2(1.18, 1.18)
+		HudStyle.apply_banner_plate(banner_plate, kind)
+		banner_plate.scale = Vector2(1.22, 1.22)
 		banner_plate.visible = text != ""
 
 
@@ -277,8 +293,10 @@ func _clear_banner() -> void:
 func _hide_banner_plate() -> void:
 	if banner_plate == null:
 		return
-	banner_plate.color = Color(HudStyle.BANNER_PLATE.r, HudStyle.BANNER_PLATE.g, HudStyle.BANNER_PLATE.b, 0.0)
+	var c := HudStyle.BANNER_PLATE
+	banner_plate.color = Color(c.r, c.g, c.b, 0.0)
 	banner_plate.scale = Vector2.ONE
+	banner_plate.visible = false
 
 
 func _spawn_damage_pop(defender_slot: int, damage: float, blocked: bool) -> void:

@@ -46,6 +46,8 @@ var round_ticks_left: int = ROUND_TIME_SECONDS * FixedTick.FIXED_TICK_HZ
 var _phase_delay: int = 0
 var _hitstop_left: int = 0
 var _pending_round_winner: int = -1
+## Last round end reason for HUD callouts: &"ko" | &"time".
+var last_round_end_reason: StringName = &"ko"
 
 ## Bound fighters (slot 0 = P1, slot 1 = P2). Set by versus / training scenes.
 var fighters: Array = []
@@ -227,7 +229,7 @@ func _resolve_timeout() -> void:
 	elif p2.health > p1.health:
 		winner = 1
 	# Draw timeout: no round win awarded; still advance for playability.
-	_end_round(winner)
+	_end_round(winner, &"time")
 
 
 func _check_ko() -> void:
@@ -242,11 +244,11 @@ func _check_ko() -> void:
 			_training_reset()
 		return
 	if p1_dead and p2_dead:
-		_end_round(-1)
+		_end_round(-1, &"ko")
 	elif p1_dead:
-		_end_round(1)
+		_end_round(1, &"ko")
 	elif p2_dead:
-		_end_round(0)
+		_end_round(0, &"ko")
 
 
 func _training_reset() -> void:
@@ -259,11 +261,12 @@ func _training_reset() -> void:
 
 
 
-func _end_round(winner_slot: int) -> void:
+func _end_round(winner_slot: int, reason: StringName = &"ko") -> void:
 	if phase != MatchPhase.FIGHTING:
 		return
 	phase = MatchPhase.ROUND_END
 	_pending_round_winner = winner_slot
+	last_round_end_reason = reason
 	_phase_delay = ROUND_END_DELAY_TICKS
 	_set_fighters_input(false)
 	if winner_slot == 0:
