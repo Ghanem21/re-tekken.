@@ -18,6 +18,9 @@ extends Control
 @onready var pause_button: Button = $PauseButton
 @onready var health_plate: ColorRect = $HealthPlate
 @onready var timer_plate: ColorRect = $TimerPlate
+@onready var combo_hint_plate: ColorRect = $ComboHintPlate
+@onready var combo_hint_label: Label = $ComboHintLabel
+@onready var combo_hint_sub: Label = $ComboHintSub
 @onready var sfx: CombatSfx = $CombatSfx
 
 var _banner_ticks: int = 0
@@ -28,6 +31,8 @@ var _cpu_callback: Callable = Callable()
 var _dummy_callback: Callable = Callable()
 var _pause_callback: Callable = Callable()
 var _training_ui: bool = false
+var _combo_fighter: FighterController = null
+var _combo_hint_key: String = ""
 
 
 func _ready() -> void:
@@ -41,6 +46,7 @@ func _ready() -> void:
 	if dummy_button != null:
 		dummy_button.visible = false
 		dummy_button.pressed.connect(_on_dummy_pressed)
+	_set_combo_hint_visible(false)
 	MatchDirector.timer_changed.connect(_on_timer_changed)
 	MatchDirector.round_started.connect(_on_round_started)
 	MatchDirector.round_ended.connect(_on_round_ended)
@@ -71,6 +77,9 @@ func _apply_readability() -> void:
 		pause_button.tooltip_text = "Pause match"
 	HudStyle.apply_health_plate(health_plate)
 	HudStyle.apply_timer_plate(timer_plate)
+	HudStyle.apply_combo_hint_plate(combo_hint_plate)
+	HudStyle.apply_combo_hint(combo_hint_label)
+	HudStyle.apply_combo_hint_sub(combo_hint_sub)
 	_hide_banner_plate()
 
 
@@ -107,12 +116,14 @@ func set_stage_name(stage_name: String) -> void:
 
 func bind_cpu_toggle(is_cpu: bool, callback: Callable) -> void:
 	_training_ui = false
+	_combo_fighter = null
 	_cpu_on = is_cpu
 	_cpu_callback = callback
 	if cpu_toggle != null:
 		cpu_toggle.visible = true
 	if dummy_button != null:
 		dummy_button.visible = false
+	_set_combo_hint_visible(false)
 	_refresh_cpu_toggle()
 	_refresh_p2_label()
 
@@ -128,8 +139,18 @@ func bind_training_dummy(label: String, callback: Callable) -> void:
 		_apply_dummy_button_chrome()
 		dummy_button.text = label
 		dummy_button.tooltip_text = "Tap to cycle practice dummy mode"
+	_set_combo_hint_visible(true)
+	_refresh_combo_hint(true)
 	_refresh_p2_label()
 	_refresh_wins()
+
+
+func bind_combo_fighter(fighter: FighterController) -> void:
+	## Training-only: watch P1 current_move for phone-readable input cues.
+	_combo_fighter = fighter
+	if _training_ui:
+		_set_combo_hint_visible(true)
+		_refresh_combo_hint(true)
 
 
 func set_dummy_label(label: String) -> void:
@@ -200,6 +221,8 @@ func _physics_process(_delta: float) -> void:
 		banner_plate.scale = banner_plate.scale.lerp(Vector2.ONE, 0.22)
 	if banner != null and banner.modulate != Color.WHITE:
 		banner.modulate = banner.modulate.lerp(Color.WHITE, 0.28)
+	if _training_ui:
+		_refresh_combo_hint(false)
 	if _banner_ticks <= 0:
 		return
 	_banner_ticks -= 1
@@ -209,6 +232,40 @@ func _physics_process(_delta: float) -> void:
 			sfx.play_banner(&"fight")
 	elif _banner_ticks == 0 and MatchDirector.phase == MatchDirector.MatchPhase.FIGHTING:
 		_clear_banner()
+
+
+func _set_combo_hint_visible(show_hint: bool) -> void:
+	if combo_hint_plate != null:
+		combo_hint_plate.visible = show_hint
+	if combo_hint_label != null:
+		combo_hint_label.visible = show_hint
+	if combo_hint_sub != null:
+		combo_hint_sub.visible = show_hint
+
+
+func _refresh_combo_hint(force: bool = false) -> void:
+	if not _training_ui or combo_hint_label == null:
+		return
+	var move: MoveDef = null
+	if _combo_fighter != null:
+		move = _combo_fighter.current_move
+	var primary := ComboHint.primary_line(move)
+	var secondary := ComboHint.secondary_line(move)
+	var key := "%s|%s" % [primary, secondary]
+	if not force and key == _combo_hint_key:
+		return
+	_combo_hint_key = key
+	combo_hint_label.text = primary
+	HudStyle.apply_combo_hint(combo_hint_label)
+	if combo_hint_sub != null:
+		combo_hint_sub.text = secondary
+		combo_hint_sub.visible = secondary != ""
+		if secondary != "":
+			HudStyle.apply_combo_hint_sub(combo_hint_sub)
+	if combo_hint_plate != null:
+		HudStyle.apply_combo_hint_plate(combo_hint_plate)
+		combo_hint_plate.visible = true
+	combo_hint_label.visible = true
 
 
 func _on_round_ended(winner_slot: int) -> void:

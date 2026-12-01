@@ -35,6 +35,25 @@ func _run() -> void:
 	if bool(setup.call("is_training")):
 		push_error("set_versus left training mode on")
 		failures += 1
+	# Combo / input hint formatter smoke (phone captions, no glyph clutter).
+	if ComboHint.input_label(&"special") != "Down+LP":
+		push_error("ComboHint special caption wrong")
+		failures += 1
+	if ComboHint.input_label(&"throw") != "LP+LK":
+		push_error("ComboHint throw caption wrong")
+		failures += 1
+	var probe := MoveDef.new()
+	probe.move_id = &"lp"
+	probe.display_name = "Probe Jab"
+	probe.cancel_into = PackedStringArray(["rp", "string_a", "throw"])
+	var primary := ComboHint.primary_line(probe)
+	if not primary.contains("Probe Jab") or not primary.contains("LP"):
+		push_error("ComboHint primary_line missing name/input")
+		failures += 1
+	var secondary := ComboHint.secondary_line(probe)
+	if not secondary.begins_with("Next") or secondary.contains("→"):
+		push_error("ComboHint secondary_line clutter / missing Next")
+		failures += 1
 	if failures == 0:
 		print("validate_training: OK")
 		quit(0)
