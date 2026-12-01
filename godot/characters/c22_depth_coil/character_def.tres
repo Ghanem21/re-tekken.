@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CharacterDef" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://combat/character_def.gd" id="1_cd"]
 [ext_resource type="Resource" path="res://characters/c22_depth_coil/moves/lp.tres" id="2_lp"]
@@ -7,6 +7,9 @@
 [ext_resource type="Resource" path="res://characters/c22_depth_coil/moves/rk.tres" id="5_rk"]
 [ext_resource type="Resource" path="res://characters/c22_depth_coil/moves/launcher.tres" id="6_ln"]
 [ext_resource type="Resource" path="res://characters/c22_depth_coil/moves/special.tres" id="7_sp"]
+[ext_resource type="Resource" path="res://characters/c22_depth_coil/moves/string_a.tres" id="8_sa"]
+[ext_resource type="Resource" path="res://characters/c22_depth_coil/moves/string_b.tres" id="9_sb"]
+[ext_resource type="Resource" path="res://characters/c22_depth_coil/moves/throw.tres" id="10_th"]
 
 [resource]
 script = ExtResource("1_cd")
@@ -31,4 +34,4 @@ max_health = 1100.0
 walk_speed = 3.8
 dash_speed = 9.4
 jump_velocity = 7.6
-moves = Array[MoveDef]([ExtResource("2_lp"), ExtResource("3_rp"), ExtResource("4_lk"), ExtResource("5_rk"), ExtResource("6_ln"), ExtResource("7_sp")])
+moves = Array[MoveDef]([ExtResource("2_lp"), ExtResource("3_rp"), ExtResource("4_lk"), ExtResource("5_rk"), ExtResource("6_ln"), ExtResource("7_sp"), ExtResource("8_sa"), ExtResource("9_sb"), ExtResource("10_th")])

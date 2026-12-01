@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"string_a"
+display_name = "Commissioner’s Tax"
+startup = 6
+active = 2
+recovery = 12
+damage = 80.0
+chip_damage = 8.0
+hitstun = 16
+blockstun = 12
+knockback = 3.6
+launch_force = 0.0
+hit_height = 1
+cancel_windows = PackedInt32Array(6, 7, 8, 9, 10, 11, 12)
+cancel_into = PackedStringArray("string_b", "special")
+cancel_on_hit_only = true
+active_forward_boost = 1.2
+hitbox_center = Vector3(1.2, 1.15, 0)
+hitbox_half_extents = Vector3(0.34, 0.32, 0.26)
+
