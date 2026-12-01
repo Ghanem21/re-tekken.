@@ -25,6 +25,7 @@ extends Control
 @onready var stage_label: Label = $StageLabel
 @onready var cpu_toggle: Button = $CpuToggle
 @onready var dummy_button: Button = $DummyButton
+@onready var dummy_plate: ColorRect = $DummyPlate
 @onready var pause_button: Button = $PauseButton
 @onready var health_plate: ColorRect = $HealthPlate
 @onready var timer_plate: ColorRect = $TimerPlate
@@ -67,6 +68,8 @@ func _ready() -> void:
 	if dummy_button != null:
 		dummy_button.visible = false
 		dummy_button.pressed.connect(_on_dummy_pressed)
+	if dummy_plate != null:
+		dummy_plate.visible = false
 	_set_combo_hint_visible(false)
 	MatchDirector.timer_changed.connect(_on_timer_changed)
 	MatchDirector.round_started.connect(_on_round_started)
@@ -89,7 +92,8 @@ func _apply_readability() -> void:
 	HudStyle.apply_health_bar(p1_bar, HudStyle.P1_FILL)
 	HudStyle.apply_health_bar(p2_bar, HudStyle.P2_FILL)
 	HudStyle.apply_button(cpu_toggle)
-	HudStyle.apply_button(dummy_button)
+	HudStyle.apply_dummy_cta(dummy_button)
+	HudStyle.apply_dummy_plate(dummy_plate)
 	HudStyle.apply_button(pause_button)
 	HudStyle.apply_results_scrim(results_scrim)
 	HudStyle.apply_results_plate(results_plate)
@@ -154,6 +158,8 @@ func bind_cpu_toggle(is_cpu: bool, callback: Callable) -> void:
 		cpu_toggle.visible = true
 	if dummy_button != null:
 		dummy_button.visible = false
+	if dummy_plate != null:
+		dummy_plate.visible = false
 	_set_combo_hint_visible(false)
 	_refresh_cpu_toggle()
 	_refresh_p2_label()
@@ -165,11 +171,10 @@ func bind_training_dummy(label: String, callback: Callable) -> void:
 	_cpu_on = true
 	if cpu_toggle != null:
 		cpu_toggle.visible = false
+	_show_dummy_chrome(true)
+	_apply_dummy_button_chrome()
 	if dummy_button != null:
-		dummy_button.visible = true
-		_apply_dummy_button_chrome()
 		dummy_button.text = label
-		dummy_button.tooltip_text = "Tap to cycle practice dummy mode"
 	_set_combo_hint_visible(true)
 	_refresh_combo_hint(true)
 	_refresh_p2_label()
@@ -185,20 +190,24 @@ func bind_combo_fighter(fighter: FighterController) -> void:
 
 
 func set_dummy_label(label: String) -> void:
+	_apply_dummy_button_chrome()
 	if dummy_button != null:
-		_apply_dummy_button_chrome()
 		dummy_button.text = label
 
 
+func _show_dummy_chrome(is_visible: bool) -> void:
+	if dummy_plate != null:
+		dummy_plate.visible = is_visible
+	if dummy_button != null:
+		dummy_button.visible = is_visible
+
+
 func _apply_dummy_button_chrome() -> void:
-	if dummy_button == null:
-		return
-	# Oversized two-line target so "DUMMY / Block Low" reads on phones.
-	dummy_button.custom_minimum_size = Vector2(196, 72)
-	HudStyle.apply_button(dummy_button)
-	dummy_button.add_theme_font_size_override("font_size", 18)
-	dummy_button.add_theme_constant_override("outline_size", 5)
-	dummy_button.tooltip_text = "Tap to cycle practice dummy mode"
+	## Quiet plate + teal CTA so DUMMY / mode stays glanceable on phones.
+	HudStyle.apply_dummy_plate(dummy_plate)
+	HudStyle.apply_dummy_cta(dummy_button)
+	if dummy_button != null:
+		dummy_button.tooltip_text = "Tap to cycle practice dummy mode"
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -552,7 +561,7 @@ func _refresh_cpu_toggle() -> void:
 
 func _refresh_p2_label() -> void:
 	if _training_ui:
-		p2_name.text = "%s (Dummy)" % _p2_base_name
+		p2_name.text = "%s · Dummy" % _p2_base_name
 	elif _cpu_on:
 		p2_name.text = "%s (CPU)" % _p2_base_name
 	else:
@@ -569,7 +578,8 @@ func _on_dummy_pressed() -> void:
 func _refresh_wins() -> void:
 	if MatchDirector.training_mode:
 		round_label.text = "TRAINING"
+		HudStyle.apply_training_round(round_label)
 	else:
 		# Compact score under the clock — less chrome, same glance info.
 		round_label.text = "%d  —  %d" % [MatchDirector.p1_wins, MatchDirector.p2_wins]
-	HudStyle.apply_round_label(round_label)
+		HudStyle.apply_round_label(round_label)

@@ -216,19 +216,33 @@ grow_horizontal = 0
 theme_override_font_sizes/font_size = 18
 text = "CPU: ON"
 
-[node name="DummyButton" type="Button" parent="."]
+[node name="DummyPlate" type="ColorRect" parent="."]
 visible = false
-custom_minimum_size = Vector2(196, 72)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -236.0
-offset_top = 92.0
-offset_right = -24.0
-offset_bottom = 168.0
+offset_left = -248.0
+offset_top = 84.0
+offset_right = -16.0
+offset_bottom = 180.0
 grow_horizontal = 0
-theme_override_font_sizes/font_size = 18
+mouse_filter = 2
+color = Color(0.02, 0.1, 0.12, 0.72)
+
+[node name="DummyButton" type="Button" parent="."]
+visible = false
+custom_minimum_size = Vector2(220, 80)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -244.0
+offset_top = 92.0
+offset_right = -20.0
+offset_bottom = 176.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 20
 text = "DUMMY
 Stand Still"
 
