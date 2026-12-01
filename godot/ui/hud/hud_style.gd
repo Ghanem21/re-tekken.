@@ -22,7 +22,7 @@ const ROUND_PLATE := Color(0.02, 0.04, 0.07, 0.86)
 const WIN_PIP_FILLED := "●"
 const WIN_PIP_EMPTY := "○"
 const STAGE_SIZE := 20
-const STAGE_OUTLINE := 6
+const STAGE_OUTLINE := 7
 ## Stage-select venue tiles — tall phone targets, denser quiet name plate.
 const STAGE_TILE_MIN_HEIGHT := 144.0
 const STAGE_TILE_NAME_MIN := 24
