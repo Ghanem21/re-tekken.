@@ -67,16 +67,17 @@ const BANNER_PLATE_TINT := 0.26
 ## Quiet life-bar wash — denser strip under names + bars on busy stages.
 const HEALTH_PLATE_MIN := Vector2(0, 96)
 const HEALTH_PLATE := Color(0.02, 0.03, 0.05, 0.84)
-## Low-HP / danger edge floors — soft coral cue α ≤ ~0.34, distinct from KO wash.
-const DANGER_LABEL_SIZE := 28
-const DANGER_LABEL_OUTLINE := 7
+## Low-HP / danger edge floors — deepened coral cue α ≤ ~0.34, distinct from KO wash.
+const DANGER_LABEL_SIZE := 30
+const DANGER_LABEL_OUTLINE := 8
 const DANGER_FG := Color(1.0, 0.48, 0.34, 1.0)
-const DANGER_PLATE := Color(0.14, 0.03, 0.04, 0.82)
+const DANGER_PLATE := Color(0.14, 0.03, 0.04, 0.86)
+const DANGER_PLATE_MIN := Vector2(224, 48)
 const DANGER_FILL := Color(1.0, 0.34, 0.28, 1.0)
-const DANGER_FLASH_ALPHA := 0.26
+const DANGER_FLASH_ALPHA := 0.32
 const DANGER_FLASH_ALPHA_MAX := 0.34
-const DANGER_FLASH_HOLD := 0.16
-const DANGER_FLASH_DECAY := 0.16
+const DANGER_FLASH_HOLD := 0.2
+const DANGER_FLASH_DECAY := 0.18
 ## HP ratio at or below this reads as the danger edge on phones.
 const DANGER_HP_RATIO := 0.22
 ## Training combo / input hint floors — one quiet plate, two glance lines.
@@ -531,9 +532,10 @@ static func is_danger_hp(current: float, maximum: float) -> bool:
 
 
 static func apply_danger_plate(plate: ColorRect) -> void:
-	## Soft DANGER plate — low-HP edge cue, no glow spam.
+	## Deepened DANGER plate — low-HP edge cue for kids on phone, no glow.
 	if plate == null:
 		return
+	plate.custom_minimum_size = DANGER_PLATE_MIN
 	plate.color = DANGER_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
