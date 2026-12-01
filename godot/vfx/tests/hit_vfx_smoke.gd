@@ -1,15 +1,20 @@
-## Headless smoke: HitFeel timings + CombatJuice punch helpers.
+## Headless smoke: HitFeel timings + phone-readable spark materials + juice punch.
 ##
 ## Run:
 ##   godot --headless --path godot -s res://vfx/tests/hit_vfx_smoke.gd
 extends SceneTree
 
 
-func _initialize() -> void:
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
 	var failed := 0
 	failed += _test_hitfeel_scales()
 	failed += _test_block_shorter_than_launcher()
 	failed += _test_juice_punch_decays()
+	failed += _test_spark_materials_phone_readable()
 
 	if failed == 0:
 		print("hit_vfx_smoke: OK")
@@ -40,7 +45,7 @@ func _test_block_shorter_than_launcher() -> int:
 
 func _test_juice_punch_decays() -> int:
 	var juice := CombatJuice.new()
-	# Avoid MatchDirector signal connect side effects during headless: call punch directly.
+	root.add_child(juice)
 	juice._trigger_camera_punch(0, 1.0, false)
 	var before := juice.punch_fov_boost
 	juice._process(0.5)
@@ -48,7 +53,27 @@ func _test_juice_punch_decays() -> int:
 	var failed := 0
 	failed += _expect(before > 0.0, "expected fov boost on punch")
 	failed += _expect(after_off.length() >= 0.0, "punch offset readable")
-	juice.free()
+	juice.queue_free()
+	return failed
+
+
+func _test_spark_materials_phone_readable() -> int:
+	var burst := HitSparkBurst.new()
+	root.add_child(burst)
+	burst.play(Vector3.ZERO, false, 1.0)
+	var failed := 0
+	failed += _expect(HitSparkBurst.MIN_HIT_EMISSION >= 4.0, "hit emission floor too soft for phones")
+	failed += _expect(HitSparkBurst.SHARD_COUNT >= 10, "need enough shards for silhouette pop")
+	failed += _expect(burst.get_node_or_null("ImpactCore") != null, "missing ImpactCore flash mesh")
+	var any_hot := false
+	for child in burst.get_children():
+		if child is MeshInstance3D:
+			var mat := (child as MeshInstance3D).material_override as StandardMaterial3D
+			if mat != null and mat.emission_energy_multiplier >= HitSparkBurst.MIN_HIT_EMISSION:
+				any_hot = true
+				break
+	failed += _expect(any_hot, "no shard/core reached MIN_HIT_EMISSION on play")
+	burst.queue_free()
 	return failed
 
 
