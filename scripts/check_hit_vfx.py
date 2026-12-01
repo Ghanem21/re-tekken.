@@ -56,12 +56,16 @@ def main() -> int:
             r"SHARD_COUNT",
             r"MIN_HIT_EMISSION",
             r"MIN_BLOCK_EMISSION",
+            r"MAX_HIT_EMISSION",
+            r"MAX_BLOCK_EMISSION",
             r"CORE_RADIUS",
             r"HOLD_FRAC",
             r"ImpactCore",
+            r"ImpactRim",
             r"emission_energy_multiplier",
             r"SHADING_MODE_UNSHADED",
             r"no_depth_test",
+            r"CULL_FRONT",
         ],
     )
     burst_text = (GODOT / "vfx" / "hit_spark_burst.gd").read_text(encoding="utf-8")
@@ -71,15 +75,25 @@ def main() -> int:
     m = re.search(r"MIN_BLOCK_EMISSION\s*:=\s*([0-9.]+)", burst_text)
     if m is None or float(m.group(1)) < 3.8:
         errors.append("hit_spark_burst.gd: MIN_BLOCK_EMISSION must be >= 3.8")
+    m = re.search(r"MAX_HIT_EMISSION\s*:=\s*([0-9.]+)", burst_text)
+    if m is None or float(m.group(1)) > 7.0:
+        errors.append("hit_spark_burst.gd: MAX_HIT_EMISSION must be <= 7.0 (no glow spam)")
     m = re.search(r"SHARD_COUNT\s*:=\s*(\d+)", burst_text)
-    if m is None or int(m.group(1)) < 10:
-        errors.append("hit_spark_burst.gd: SHARD_COUNT must be >= 10")
+    if m is None or int(m.group(1)) < 10 or int(m.group(1)) > 12:
+        errors.append("hit_spark_burst.gd: SHARD_COUNT must be 10–12 (readable, not clutter)")
     m = re.search(r"CORE_RADIUS\s*:=\s*([0-9.]+)", burst_text)
-    if m is None or float(m.group(1)) < 0.25:
-        errors.append("hit_spark_burst.gd: CORE_RADIUS must be >= 0.25")
+    if m is None or float(m.group(1)) < 0.3:
+        errors.append("hit_spark_burst.gd: CORE_RADIUS must be >= 0.3")
     m = re.search(r"HOLD_FRAC\s*:=\s*([0-9.]+)", burst_text)
-    if m is None or float(m.group(1)) < 0.35:
-        errors.append("hit_spark_burst.gd: HOLD_FRAC must be >= 0.35 for glance hold")
+    if m is None or float(m.group(1)) < 0.45:
+        errors.append("hit_spark_burst.gd: HOLD_FRAC must be >= 0.45 for glance hold")
+    m = re.search(r"SHARD_SIZE\s*:=\s*Vector3\(([0-9.]+)", burst_text)
+    if m is None or float(m.group(1)) < 0.18:
+        errors.append("hit_spark_burst.gd: SHARD_SIZE too thin for phone fight-cam")
+    juice = (GODOT / "vfx" / "combat_juice.gd").read_text(encoding="utf-8")
+    # Soft flash ceiling — avoid bright full-screen glow spam.
+    if re.search(r"lerpf\(0\.2,\s*0\.34", juice) is None:
+        errors.append("combat_juice.gd: hit flash alpha should stay soft (<= ~0.34)")
     errors += must_contain(
         GODOT / "vfx" / "combat_juice.gd",
         [r"class_name CombatJuice", r"hit_connected", r"consume_punch_offset", r"bind_presentation"],
