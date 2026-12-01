@@ -85,8 +85,23 @@ def main() -> int:
         r"MATCH_NAME_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
         style,
     )
-    if border_a is None or float(border_a.group(1)) < 0.42:
-        errors.append("hud_style.gd: MATCH_NAME_PLATE_BORDER alpha must be >= 0.42")
+    if border_a is None or float(border_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: MATCH_NAME_PLATE_BORDER alpha must be >= 0.55")
+    if border_a is not None and float(border_a.group(1)) > 0.86:
+        errors.append("hud_style.gd: MATCH_NAME_PLATE_BORDER alpha must stay under soft-wash ≤0.86")
+    # #148 tip/movelist plate border coexistence floors.
+    tip_border = re.search(
+        r"LOAD_TIP_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if tip_border is None or float(tip_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: LOAD_TIP_PLATE_BORDER alpha must remain >= 0.55 (coexist)")
+    move_border = re.search(
+        r"MOVE_LIST_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if move_border is None or float(move_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: MOVE_LIST_PLATE_BORDER alpha must remain >= 0.55 (coexist)")
 
     # #140 STAGE_OUTLINE + #138 ROUND_END decay coexistence floors.
     m = re.search(r"STAGE_OUTLINE\s*:=\s*(\d+)", style)
@@ -110,7 +125,7 @@ def main() -> int:
         return 1
     print(
         "check_match_nameplate_chrome: OK "
-        "(MATCH_NAME_PLATE_BORDER α0.42; STAGE_OUTLINE 7 + ROUND_END decay 0.18 coexist)"
+        "(MATCH_NAME_PLATE_BORDER α0.55; tip/movelist borders α0.55 + STAGE_OUTLINE 7 coexist)"
     )
     return 0
 
