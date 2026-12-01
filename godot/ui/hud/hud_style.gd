@@ -64,7 +64,7 @@ const BANNER_TIME := Color(1.0, 0.78, 0.28, 1.0)
 const BANNER_WIN := Color(0.45, 0.95, 0.55, 1.0)
 const BANNER_DRAW := Color(0.75, 0.85, 1.0, 1.0)
 const BANNER_PLATE := Color(0.01, 0.02, 0.04, 0.86)
-const BANNER_PLATE_TINT := 0.3
+const BANNER_PLATE_TINT := 0.32
 ## Quiet life-bar wash — denser strip under names + bars on busy stages.
 const HEALTH_PLATE_MIN := Vector2(0, 104)
 const HEALTH_PLATE := Color(0.02, 0.03, 0.05, 0.86)
