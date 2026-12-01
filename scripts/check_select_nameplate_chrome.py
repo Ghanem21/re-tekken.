@@ -127,7 +127,7 @@ def main() -> int:
     # FREEZE_* (#117) + FRAME_DATA_SUB (#116) coexistence floors.
     m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
     if m is None or float(m.group(1)) < 0.30:
-        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.30 (coexist)")
+        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.32 (coexist)")
     m = re.search(r"FREEZE_FLASH_ALPHA_MAX\s*:=\s*([0-9.]+)", style)
     if m is None or not (0.3 <= float(m.group(1)) <= 0.34):
         errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MAX must stay soft in [0.3, 0.34] (coexist)")

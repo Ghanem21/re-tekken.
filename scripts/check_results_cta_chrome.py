@@ -145,11 +145,11 @@ def main() -> int:
 
     # #123 FREEZE/HIT α_min + #122 PAUSE_SCRIM coexistence floors.
     m = re.search(r"HIT_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) < 0.30:
-        errors.append("hud_style.gd: HIT_FLASH_ALPHA_MIN must remain >= 0.30 (coexist)")
+    if m is None or float(m.group(1)) < 0.32:
+        errors.append("hud_style.gd: HIT_FLASH_ALPHA_MIN must remain >= 0.32 (coexist)")
     m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
-    if m is None or float(m.group(1)) < 0.30:
-        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.30 (coexist)")
+    if m is None or float(m.group(1)) < 0.32:
+        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.32 (coexist)")
     pause_a = re.search(
         r"PAUSE_SCRIM\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
         style,
@@ -171,7 +171,7 @@ def main() -> int:
         return 1
     print(
         "check_results_cta_chrome: OK "
-        "(result hint 20/7; FREEZE/HIT α_min≥0.30 + PAUSE_SCRIM α0.86 coexist)"
+        "(result hint 20/7; FREEZE/HIT α_min≥0.32 + PAUSE_SCRIM α0.86 coexist)"
     )
     return 0
 
