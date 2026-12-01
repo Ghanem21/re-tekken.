@@ -53,6 +53,7 @@ STYLE_MARKERS = [
     r"DUMMY_STATE_SUB_SIZE",
     r"DUMMY_STATE_SUB_OUTLINE",
     r"DUMMY_STATE_PLATE",
+    r"DUMMY_STATE_PLATE_BORDER",
     r"DUMMY_STATE_PLATE_MIN",
     r"COMBO_HINT_PLATE_MIN",
     r"COMBO_HINT_SUB_SIZE",
@@ -106,6 +107,29 @@ def main() -> int:
     m = re.search(r"DUMMY_STATE_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
     if m is None or float(m.group(1)) < 260.0 or float(m.group(2)) < 80.0:
         errors.append("hud_style.gd: DUMMY_STATE_PLATE_MIN must be at least 260x80")
+    border_a = re.search(
+        r"DUMMY_STATE_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if border_a is None or float(border_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: DUMMY_STATE_PLATE_BORDER alpha must be >= 0.55")
+    if border_a is not None and float(border_a.group(1)) > 0.86:
+        errors.append(
+            "hud_style.gd: DUMMY_STATE_PLATE_BORDER alpha must stay under soft-wash ≤0.86"
+        )
+    # #150 QUIT / PAUSE_QUIT border coexistence floors.
+    quit_a = re.search(
+        r"QUIT_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if quit_a is None or float(quit_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: QUIT_BORDER alpha must remain >= 0.55 (coexist)")
+    pause_quit_a = re.search(
+        r"PAUSE_QUIT_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if pause_quit_a is None or float(pause_quit_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: PAUSE_QUIT_BORDER alpha must remain >= 0.55 (coexist)")
     m = re.search(r"DUMMY_CTA_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
     if m is None or float(m.group(1)) < 260.0 or float(m.group(2)) < 80.0:
         errors.append("hud_style.gd: DUMMY_CTA_MIN must be at least 260x80")
@@ -170,7 +194,7 @@ def main() -> int:
         return 1
     print(
         "check_training_dummy_state: OK "
-        "(dummy sub 22/7; BLOCK_* + COMBO_HINT_SUB coexist)"
+        "(DUMMY_STATE_PLATE_BORDER α0.55; QUIT + PAUSE_QUIT borders α0.55 coexist)"
     )
     return 0
 

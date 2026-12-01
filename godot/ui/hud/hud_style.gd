@@ -407,7 +407,7 @@ const DUMMY_STATE_PLATE_MIN := Vector2(260, 80)
 const DUMMY_STATE_FG := Color(0.95, 0.99, 0.98, 1.0)
 const DUMMY_STATE_SUB_FG := Color(0.78, 0.94, 0.92, 1.0)
 const DUMMY_STATE_PLATE := Color(0.03, 0.1, 0.12, 0.86)
-const DUMMY_STATE_PLATE_BORDER := Color(0.45, 0.9, 0.92, 0.5)
+const DUMMY_STATE_PLATE_BORDER := Color(0.45, 0.9, 0.92, 0.55)
 const TRAIN_ROUND_FG := Color(0.55, 0.95, 0.9, 1.0)
 ## Pause menu CTA floors — oversized RESUME / QUIT, quiet scrim, no clutter.
 const PAUSE_RESUME_MIN := Vector2(340, 88)
