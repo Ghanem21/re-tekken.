@@ -109,10 +109,12 @@ func _sync_input_facing() -> void:
 func _update_camera() -> void:
 	if p1 == null or p2 == null or camera == null:
 		return
-	var mid_x := (p1.global_position.x + p2.global_position.x) * 0.5
-	var dist := absf(p1.global_position.x - p2.global_position.x)
-	var target := Vector3(mid_x, 2.3, clampf(7.5 + dist * 0.35, 7.5, 11.0))
+	# Phone-readable dual-fighter framing (side pad + FOV/Z fit).
+	var punch := Vector3.ZERO
 	if juice != null:
-		target += juice.consume_punch_offset()
-	camera.global_position = camera.global_position.lerp(target, 0.08)
-	camera.look_at(Vector3(mid_x, 1.2, 0.0), Vector3.UP)
+		punch = juice.consume_punch_offset()
+	var base_fov := FightCamera.apply(camera, p1.global_position, p2.global_position, punch)
+	if juice != null and juice.has_method("set_framing_fov"):
+		juice.set_framing_fov(base_fov)
+	else:
+		camera.fov = lerpf(camera.fov, base_fov, FightCamera.FOV_LERP)
