@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: versus setup meta deepen + BLOCK_FLASH_DECAY/BANNER_PLATE_TINT/SELECT_BIO coexist."""
+"""Smoke: versus setup badge deepen + STAGE_SIZE / PUNCH_FOV_MAX coexist."""
 from __future__ import annotations
 
 import re
@@ -11,6 +11,7 @@ GODOT = ROOT / "godot"
 SELECT_GD = GODOT / "ui/menus/character_select.gd"
 SELECT_TSCN = GODOT / "ui/menus/character_select.tscn"
 HUD_STYLE = GODOT / "ui/hud/hud_style.gd"
+FIGHT_CAM = GODOT / "stages/fight_camera.gd"
 
 BANNED = ("kazuya", "heihachi", "mishima")
 
@@ -48,6 +49,7 @@ STYLE_MARKERS = [
     r"SETUP_PROMPT_OUTLINE",
     r"SETUP_META_SIZE",
     r"SETUP_META_OUTLINE",
+    r"SETUP_BADGE_SIZE",
     r"SETUP_CTA_MIN",
     r"SETUP_CTA_FONT",
     r"SETUP_CTA_OUTLINE",
@@ -55,23 +57,25 @@ STYLE_MARKERS = [
     r"apply_setup_prompt",
     r"apply_setup_cta",
     r"apply_setup_meta",
-    # Shared floors stay co-present when setup meta deepen touches hud_style.
-    r"BLOCK_FLASH_DECAY",
-    r"BANNER_PLATE_TINT",
+    r"apply_setup_badge",
+    # Shared floors stay co-present when setup badge deepen touches hud_style.
+    r"STAGE_SIZE",
+    r"STAGE_OUTLINE",
+    r"SETUP_META_SIZE",
     r"SELECT_BIO_SIZE",
-    r"SELECT_BIO_OUTLINE",
 ]
 
 
 def main() -> int:
     errors: list[str] = []
-    for path in (SELECT_GD, SELECT_TSCN, HUD_STYLE):
+    for path in (SELECT_GD, SELECT_TSCN, HUD_STYLE, FIGHT_CAM):
         if not path.is_file():
             errors.append(f"missing {path.relative_to(ROOT)}")
 
     gd = SELECT_GD.read_text(encoding="utf-8") if SELECT_GD.is_file() else ""
     tscn = SELECT_TSCN.read_text(encoding="utf-8") if SELECT_TSCN.is_file() else ""
     style = HUD_STYLE.read_text(encoding="utf-8") if HUD_STYLE.is_file() else ""
+    cam = FIGHT_CAM.read_text(encoding="utf-8") if FIGHT_CAM.is_file() else ""
 
     for pat in GD_MARKERS:
         if re.search(pat, gd) is None:
@@ -95,6 +99,16 @@ def main() -> int:
     m = re.search(r"SETUP_META_OUTLINE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 7:
         errors.append("hud_style.gd: SETUP_META_OUTLINE must be >= 7")
+    m = re.search(r"SETUP_BADGE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: SETUP_BADGE_SIZE must be >= 20")
+    # Scene seed keeps ModeBadge readable before apply_setup_badge runs.
+    m = re.search(
+        r'name="ModeBadge"[^\n]*\n(?:[^\n]*\n){0,6}?theme_override_font_sizes/font_size = (\d+)',
+        tscn,
+    )
+    if m is None or int(m.group(1)) < 20:
+        errors.append("character_select.tscn: ModeBadge font_size must be >= 20")
     m = re.search(r"SETUP_CTA_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
     if m is None or float(m.group(1)) < 300.0 or float(m.group(2)) < 84.0:
         errors.append("hud_style.gd: SETUP_CTA_MIN must be at least 300x84")
@@ -111,21 +125,18 @@ def main() -> int:
     if alpha is None or float(alpha.group(1)) < 0.84:
         errors.append("hud_style.gd: SETUP_CTA_PLATE alpha must be >= 0.84")
 
-    # #119 micro VFX + #118 SELECT_BIO coexistence floors.
-    m = re.search(r"BLOCK_FLASH_DECAY\s*:=\s*([0-9.]+)", style)
-    if m is None or abs(float(m.group(1)) - 0.18) > 1e-6:
-        errors.append("hud_style.gd: BLOCK_FLASH_DECAY must remain 0.18 (coexist)")
-    m = re.search(r"BANNER_PLATE_TINT\s*:=\s*([0-9.]+)", style)
-    if m is None or not (0.28 <= float(m.group(1)) <= 0.34):
-        errors.append("hud_style.gd: BANNER_PLATE_TINT must stay soft in [0.28, 0.34] (coexist)")
-    m = re.search(r"SELECT_BIO_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 22:
-        errors.append("hud_style.gd: SELECT_BIO_SIZE must remain >= 22 (coexist)")
-    m = re.search(r"SELECT_BIO_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 7:
-        errors.append("hud_style.gd: SELECT_BIO_OUTLINE must remain >= 7 (coexist)")
+    # #126 STAGE caption + #127 punch FOV micro coexistence floors.
+    m = re.search(r"STAGE_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 18:
+        errors.append("hud_style.gd: STAGE_SIZE must remain >= 18 (coexist)")
+    m = re.search(r"STAGE_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 6:
+        errors.append("hud_style.gd: STAGE_OUTLINE must remain >= 6 (coexist)")
+    m = re.search(r"PUNCH_FOV_MAX\s*:=\s*([0-9.]+)", cam)
+    if m is None or abs(float(m.group(1)) - 2.6) > 1e-6:
+        errors.append("fight_camera.gd: PUNCH_FOV_MAX must remain 2.6 (coexist)")
 
-    blob = (gd + "\n" + tscn + "\n" + style).lower()
+    blob = (gd + "\n" + tscn + "\n" + style + "\n" + cam).lower()
     blob = blob.replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
         if ban in blob:
@@ -140,7 +151,7 @@ def main() -> int:
         return 1
     print(
         "check_versus_setup_chrome: OK "
-        "(setup meta 20/7; BLOCK_FLASH_DECAY + BANNER_PLATE_TINT + SELECT_BIO coexist)"
+        "(SETUP_BADGE 20; STAGE_SIZE 18 + PUNCH_FOV_MAX 2.6 coexist)"
     )
     return 0
 
