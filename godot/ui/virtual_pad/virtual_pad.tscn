@@ -1,6 +1,106 @@
-[gd_scene load_steps=2 format=3 uid="uid://virtualpadstub01"]
+[gd_scene load_steps=10 format=3 uid="uid://virtualpadstub01"]
 
 [ext_resource type="Script" path="res://ui/virtual_pad/virtual_pad.gd" id="1_pad"]
+
+[sub_resource type="StyleBoxFlat" id="Style_stick_base"]
+bg_color = Color(0.12, 0.14, 0.18, 0.55)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.8, 0.88, 0.35)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+
+[sub_resource type="StyleBoxFlat" id="Style_stick_knob"]
+bg_color = Color(0.82, 0.86, 0.92, 0.7)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.45)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+
+[sub_resource type="StyleBoxFlat" id="Style_btn_normal"]
+bg_color = Color(0.16, 0.19, 0.24, 0.62)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.9, 0.95, 0.4)
+corner_radius_top_left = 52
+corner_radius_top_right = 52
+corner_radius_bottom_right = 52
+corner_radius_bottom_left = 52
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="Style_btn_pressed"]
+bg_color = Color(0.32, 0.55, 0.78, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.97, 1, 0.65)
+corner_radius_top_left = 52
+corner_radius_top_right = 52
+corner_radius_bottom_right = 52
+corner_radius_bottom_left = 52
+
+[sub_resource type="StyleBoxFlat" id="Style_btn_hover"]
+bg_color = Color(0.22, 0.28, 0.36, 0.7)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.93, 0.98, 0.5)
+corner_radius_top_left = 52
+corner_radius_top_right = 52
+corner_radius_bottom_right = 52
+corner_radius_bottom_left = 52
+
+[sub_resource type="StyleBoxFlat" id="Style_block_normal"]
+bg_color = Color(0.28, 0.22, 0.16, 0.68)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.8, 0.45, 0.5)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="Style_block_pressed"]
+bg_color = Color(0.55, 0.4, 0.18, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.55, 0.7)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="Style_dash_normal"]
+bg_color = Color(0.15, 0.22, 0.2, 0.62)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.9, 0.75, 0.4)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [node name="VirtualPad" type="Control"]
 layout_mode = 3
@@ -12,81 +112,158 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_pad")
 
-[node name="StickArea" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 32.0
-offset_top = 420.0
-offset_right = 232.0
-offset_bottom = 620.0
-color = Color(0.15, 0.18, 0.22, 0.45)
-
-[node name="Label" type="Label" parent="StickArea"]
+[node name="PadRoot" type="Control" parent="."]
 layout_mode = 1
-anchors_preset = 8
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="StickArea" type="Control" parent="PadRoot"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 472.0
+offset_right = 248.0
+offset_bottom = 692.0
+mouse_filter = 0
+
+[node name="Base" type="Panel" parent="PadRoot/StickArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_stick_base")
+
+[node name="Knob" type="Panel" parent="PadRoot/StickArea"]
+layout_mode = 0
+offset_left = 74.0
+offset_top = 74.0
+offset_right = 146.0
+offset_bottom = 146.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_stick_knob")
+
+[node name="Hint" type="Label" parent="PadRoot/StickArea"]
+layout_mode = 1
+anchors_preset = 7
 anchor_left = 0.5
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-anchor_bottom = 0.5
+anchor_bottom = 1.0
 offset_left = -40.0
-offset_top = -12.0
+offset_top = -22.0
 offset_right = 40.0
-offset_bottom = 12.0
+offset_bottom = -2.0
+theme_override_colors/font_color = Color(0.9, 0.93, 0.98, 0.55)
+theme_override_font_sizes/font_size = 12
 text = "MOVE"
 horizontal_alignment = 1
 
-[node name="Buttons" type="Control" parent="."]
+[node name="Buttons" type="Control" parent="PadRoot"]
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -360.0
-offset_top = 380.0
-offset_right = -24.0
-offset_bottom = 680.0
+offset_left = -468.0
+offset_top = 400.0
+offset_right = -28.0
+offset_bottom = 710.0
+mouse_filter = 2
 
-[node name="LP" type="Button" parent="Buttons"]
+[node name="LP" type="Button" parent="PadRoot/Buttons"]
 layout_mode = 0
-offset_left = 40.0
-offset_top = 80.0
-offset_right = 120.0
-offset_bottom = 160.0
+offset_left = 28.0
+offset_top = 92.0
+offset_right = 132.0
+offset_bottom = 196.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 0.95)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("Style_btn_normal")
+theme_override_styles/pressed = SubResource("Style_btn_pressed")
+theme_override_styles/hover = SubResource("Style_btn_hover")
+theme_override_styles/focus = SubResource("Style_btn_hover")
 text = "LP"
 
-[node name="RP" type="Button" parent="Buttons"]
+[node name="RP" type="Button" parent="PadRoot/Buttons"]
 layout_mode = 0
-offset_left = 140.0
-offset_top = 40.0
-offset_right = 220.0
-offset_bottom = 120.0
+offset_left = 118.0
+offset_top = 36.0
+offset_right = 222.0
+offset_bottom = 140.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 0.95)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("Style_btn_normal")
+theme_override_styles/pressed = SubResource("Style_btn_pressed")
+theme_override_styles/hover = SubResource("Style_btn_hover")
+theme_override_styles/focus = SubResource("Style_btn_hover")
 text = "RP"
 
-[node name="LK" type="Button" parent="Buttons"]
+[node name="LK" type="Button" parent="PadRoot/Buttons"]
 layout_mode = 0
-offset_left = 40.0
-offset_top = 180.0
-offset_right = 120.0
-offset_bottom = 260.0
+offset_left = 118.0
+offset_top = 168.0
+offset_right = 222.0
+offset_bottom = 272.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 0.95)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("Style_btn_normal")
+theme_override_styles/pressed = SubResource("Style_btn_pressed")
+theme_override_styles/hover = SubResource("Style_btn_hover")
+theme_override_styles/focus = SubResource("Style_btn_hover")
 text = "LK"
 
-[node name="RK" type="Button" parent="Buttons"]
+[node name="RK" type="Button" parent="PadRoot/Buttons"]
 layout_mode = 0
-offset_left = 140.0
-offset_top = 140.0
-offset_right = 220.0
-offset_bottom = 220.0
+offset_left = 208.0
+offset_top = 92.0
+offset_right = 312.0
+offset_bottom = 196.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 0.95)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("Style_btn_normal")
+theme_override_styles/pressed = SubResource("Style_btn_pressed")
+theme_override_styles/hover = SubResource("Style_btn_hover")
+theme_override_styles/focus = SubResource("Style_btn_hover")
 text = "RK"
 
-[node name="Block" type="Button" parent="Buttons"]
+[node name="Block" type="Button" parent="PadRoot/Buttons"]
 layout_mode = 0
-offset_left = 240.0
-offset_top = 80.0
-offset_right = 320.0
-offset_bottom = 140.0
+offset_left = 330.0
+offset_top = 72.0
+offset_right = 426.0
+offset_bottom = 160.0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.93, 0.75, 0.95)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("Style_block_normal")
+theme_override_styles/pressed = SubResource("Style_block_pressed")
+theme_override_styles/hover = SubResource("Style_block_normal")
+theme_override_styles/focus = SubResource("Style_block_normal")
 text = "BLK"
 
-[node name="Dash" type="Button" parent="Buttons"]
+[node name="Dash" type="Button" parent="PadRoot/Buttons"]
 layout_mode = 0
-offset_left = 240.0
-offset_top = 160.0
-offset_right = 320.0
-offset_bottom = 220.0
+offset_left = 330.0
+offset_top = 176.0
+offset_right = 426.0
+offset_bottom = 248.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.8, 0.98, 0.9, 0.95)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Style_dash_normal")
+theme_override_styles/pressed = SubResource("Style_btn_pressed")
+theme_override_styles/hover = SubResource("Style_dash_normal")
+theme_override_styles/focus = SubResource("Style_dash_normal")
 text = "DASH"
