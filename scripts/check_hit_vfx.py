@@ -51,8 +51,22 @@ def main() -> int:
     )
     errors += must_contain(
         GODOT / "vfx" / "hit_spark_burst.gd",
-        [r"class_name HitSparkBurst", r"SHARD_COUNT", r"emission"],
+        [
+            r"class_name HitSparkBurst",
+            r"SHARD_COUNT",
+            r"MIN_HIT_EMISSION",
+            r"ImpactCore",
+            r"emission_energy_multiplier",
+            r"SHADING_MODE_UNSHADED",
+        ],
     )
+    burst_text = (GODOT / "vfx" / "hit_spark_burst.gd").read_text(encoding="utf-8")
+    m = re.search(r"MIN_HIT_EMISSION\s*:=\s*([0-9.]+)", burst_text)
+    if m is None or float(m.group(1)) < 4.0:
+        errors.append("hit_spark_burst.gd: MIN_HIT_EMISSION must be >= 4.0 for phone contrast")
+    m = re.search(r"SHARD_COUNT\s*:=\s*(\d+)", burst_text)
+    if m is None or int(m.group(1)) < 10:
+        errors.append("hit_spark_burst.gd: SHARD_COUNT must be >= 10")
     errors += must_contain(
         GODOT / "vfx" / "combat_juice.gd",
         [r"class_name CombatJuice", r"hit_connected", r"consume_punch_offset", r"bind_presentation"],

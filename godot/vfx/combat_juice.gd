@@ -22,8 +22,18 @@ var _base_fov: float = 50.0
 
 func _ready() -> void:
 	_resolve_exports()
-	MatchDirector.hit_connected.connect(_on_hit_connected)
+	var director := _match_director()
+	if director != null and not director.hit_connected.is_connected(_on_hit_connected):
+		director.hit_connected.connect(_on_hit_connected)
 	set_process(true)
+
+
+func _match_director() -> Node:
+	## Prefer autoload node path so headless -s smokes still compile/load.
+	var tree := get_tree()
+	if tree == null:
+		return null
+	return tree.root.get_node_or_null("MatchDirector")
 
 
 func bind_presentation(cam: Camera3D, sparks: HitSparkPool, flash: ColorRect = null) -> void:
@@ -52,8 +62,9 @@ func _resolve_exports() -> void:
 
 
 func _exit_tree() -> void:
-	if MatchDirector.hit_connected.is_connected(_on_hit_connected):
-		MatchDirector.hit_connected.disconnect(_on_hit_connected)
+	var director := _match_director()
+	if director != null and director.hit_connected.is_connected(_on_hit_connected):
+		director.hit_connected.disconnect(_on_hit_connected)
 
 
 func _on_hit_connected(
@@ -82,10 +93,14 @@ func _on_hit_connected(
 
 
 func _fallback_impact(defender_slot: int) -> Vector3:
-	if defender_slot >= 0 and defender_slot < MatchDirector.fighters.size():
-		var f: FighterController = MatchDirector.fighters[defender_slot]
-		if f != null:
-			return f.global_position + Vector3(0.0, 1.05, 0.0)
+	var director := _match_director()
+	if director == null:
+		return Vector3.ZERO
+	var fighters: Array = director.get("fighters")
+	if defender_slot >= 0 and defender_slot < fighters.size():
+		var f = fighters[defender_slot]
+		if f != null and f is Node3D:
+			return (f as Node3D).global_position + Vector3(0.0, 1.05, 0.0)
 	return Vector3.ZERO
 
 
@@ -100,7 +115,8 @@ func _trigger_camera_punch(attacker_slot: int, strength: float, blocked: bool) -
 func _trigger_flash(blocked: bool, strength: float) -> void:
 	if _flash == null:
 		return
-	var c := Color(0.65, 0.8, 1.0, 0.18) if blocked else Color(1.0, 0.85, 0.55, lerpf(0.16, 0.32, strength))
+	# Stronger phone-readable punch — still brief, never obscures gameplay long.
+	var c := Color(0.55, 0.85, 1.0, 0.28) if blocked else Color(1.0, 0.78, 0.35, lerpf(0.24, 0.42, strength))
 	_flash.color = Color(c.r, c.g, c.b, 1.0)
 	_flash.modulate.a = c.a
 
