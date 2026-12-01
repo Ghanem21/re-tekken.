@@ -70,6 +70,18 @@ const SELECT_SIDE_NAME_OUTLINE := 6
 const SELECT_FOCUS_BORDER := 3
 const SELECT_GRID_SEP := 10
 const SELECT_FOCUS_HALO := 2.5
+## Versus/training setup floors — P1/P2 ready flow, large prompt + CTA.
+const SETUP_PROMPT_SIZE := 26
+const SETUP_PROMPT_OUTLINE := 7
+const SETUP_META_SIZE := 16
+const SETUP_META_OUTLINE := 5
+const SETUP_BADGE_SIZE := 17
+const SETUP_CTA_MIN := Vector2(280, 72)
+const SETUP_CTA_FONT := 28
+const SETUP_READY_FG := Color(1.0, 0.94, 0.55, 1.0)
+const SETUP_PICK_FG := Color(0.96, 0.98, 1.0, 1.0)
+const SETUP_META_READY := Color(0.55, 0.95, 0.7, 1.0)
+const SETUP_META_PICK := Color(1.0, 0.88, 0.4, 1.0)
 
 
 static func apply_outlined_label(label: Label, size: int, fg: Color = LABEL_FG, outline: int = 6) -> void:
@@ -165,6 +177,62 @@ static func apply_combo_hint_sub(label: Label) -> void:
 
 static func apply_select_side_name(label: Label) -> void:
 	apply_outlined_label(label, SELECT_SIDE_NAME_SIZE, LABEL_FG, SELECT_SIDE_NAME_OUTLINE)
+
+
+static func apply_setup_prompt(label: Label, ready: bool = false) -> void:
+	if label == null:
+		return
+	var fg := SETUP_READY_FG if ready else SETUP_PICK_FG
+	apply_outlined_label(label, SETUP_PROMPT_SIZE, fg, SETUP_PROMPT_OUTLINE)
+
+
+static func apply_setup_meta(label: Label, ready: bool = false, picking: bool = false) -> void:
+	if label == null:
+		return
+	var fg := LABEL_FG
+	if ready:
+		fg = SETUP_META_READY
+	elif picking:
+		fg = SETUP_META_PICK
+	apply_outlined_label(label, SETUP_META_SIZE, fg, SETUP_META_OUTLINE)
+
+
+static func apply_setup_badge(label: Label, fill: Color) -> void:
+	if label == null:
+		return
+	label.add_theme_font_size_override("font_size", SETUP_BADGE_SIZE)
+	label.add_theme_color_override("font_color", Color(0.06, 0.08, 0.1, 1.0))
+	label.add_theme_color_override("font_outline_color", fill)
+	label.add_theme_constant_override("outline_size", 11)
+
+
+static func apply_setup_cta(button: Button, fill: Color) -> void:
+	if button == null:
+		return
+	button.custom_minimum_size = SETUP_CTA_MIN
+	button.add_theme_font_size_override("font_size", SETUP_CTA_FONT)
+	button.add_theme_color_override("font_color", Color(0.08, 0.1, 0.12, 1.0))
+	button.add_theme_color_override("font_hover_color", Color(0.08, 0.1, 0.12, 1.0))
+	button.add_theme_color_override("font_disabled_color", Color(0.65, 0.68, 0.72, 1.0))
+	button.add_theme_color_override("font_outline_color", OUTLINE)
+	button.add_theme_constant_override("outline_size", 4)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = fill.darkened(0.06)
+	normal.set_corner_radius_all(12)
+	normal.set_border_width_all(3)
+	normal.border_color = fill.lightened(0.2)
+	normal.set_content_margin_all(14.0)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = fill.lightened(0.1)
+	hover.border_color = Color.WHITE
+	var disabled := normal.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color(0.18, 0.2, 0.24, 0.85)
+	disabled.border_color = Color(0.4, 0.42, 0.46, 0.7)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", hover)
+	button.add_theme_stylebox_override("disabled", disabled)
+	button.add_theme_stylebox_override("focus", hover)
 
 
 static func apply_select_cell(button: Button) -> void:

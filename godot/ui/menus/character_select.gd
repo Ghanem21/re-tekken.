@@ -89,8 +89,7 @@ func _apply_mode_chrome() -> void:
 	var accent := _TRAIN_TEAL if training else _VERSUS_GOLD
 	if mode_badge != null:
 		mode_badge.text = "  TRAINING SETUP  " if training else "  VERSUS SETUP  "
-		mode_badge.add_theme_color_override("font_color", Color(0.06, 0.08, 0.1, 1))
-		_style_badge_label(mode_badge, accent)
+		HudStyle.apply_setup_badge(mode_badge, accent)
 	if subtitle != null:
 		subtitle.text = (
 			"Aegis Circuit — Training Setup"
@@ -98,6 +97,7 @@ func _apply_mode_chrome() -> void:
 			else "Aegis Circuit — Versus Setup"
 		)
 		subtitle.add_theme_color_override("font_color", accent.lightened(0.35))
+		subtitle.add_theme_font_size_override("font_size", 17)
 	if stage_title != null:
 		stage_title.text = "2 · Pick venue"
 		_style_stage_heading(stage_title, accent)
@@ -106,7 +106,7 @@ func _apply_mode_chrome() -> void:
 		dummy_title.visible = training
 		dummy_title.text = "3 · Practice dummy"
 	fight_button.text = "PRACTICE" if training else "FIGHT"
-	_style_cta_button(fight_button, accent, training)
+	HudStyle.apply_setup_cta(fight_button, accent)
 	if cpu_toggle != null:
 		cpu_toggle.visible = not training
 	if dummy_row != null:
@@ -122,42 +122,6 @@ func _apply_mode_chrome() -> void:
 		)
 	_refresh_cpu_label()
 	_refresh_dummy_buttons()
-
-
-func _style_badge_label(label: Label, fill: Color) -> void:
-	# Approximate a pill with outline + solid fill via theme colors only.
-	label.add_theme_color_override("font_outline_color", fill)
-	label.add_theme_constant_override("outline_size", 10)
-	label.add_theme_color_override("font_color", Color(0.06, 0.08, 0.1, 1))
-	label.add_theme_font_size_override("font_size", 15)
-
-
-func _style_cta_button(btn: Button, fill: Color, training: bool) -> void:
-	if btn == null:
-		return
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = fill.darkened(0.08 if training else 0.05)
-	normal.set_corner_radius_all(12)
-	normal.set_border_width_all(2)
-	normal.border_color = fill.lightened(0.2)
-	normal.content_margin_left = 18
-	normal.content_margin_right = 18
-	normal.content_margin_top = 12
-	normal.content_margin_bottom = 12
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = fill.lightened(0.1)
-	var disabled := normal.duplicate() as StyleBoxFlat
-	disabled.bg_color = Color(0.18, 0.2, 0.24, 0.85)
-	disabled.border_color = Color(0.4, 0.42, 0.46, 0.7)
-	btn.add_theme_stylebox_override("normal", normal)
-	btn.add_theme_stylebox_override("hover", hover)
-	btn.add_theme_stylebox_override("pressed", hover)
-	btn.add_theme_stylebox_override("disabled", disabled)
-	btn.add_theme_color_override("font_color", Color(0.08, 0.1, 0.12, 1))
-	btn.add_theme_color_override("font_hover_color", Color(0.08, 0.1, 0.12, 1))
-	btn.add_theme_color_override("font_disabled_color", Color(0.65, 0.68, 0.72, 1))
-	btn.add_theme_font_size_override("font_size", 26)
-	btn.custom_minimum_size = Vector2(240, 64)
 
 
 func _build_grid() -> void:
@@ -299,37 +263,38 @@ func _on_fighter_pressed(def: CharacterDef) -> void:
 
 
 func _refresh_panels() -> void:
-	_apply_side(p1_portrait, p1_name, p1_meta, MatchSetup.p1_character, "P1")
-	_apply_side(p2_portrait, p2_name, p2_meta, MatchSetup.p2_character, "P2")
+	var both := MatchSetup.has_both()
+	if both:
+		_picking_slot = 0
+	elif MatchSetup.p1_character == null:
+		_picking_slot = 0
+	else:
+		_picking_slot = 1
+	var p1_active := (not both) and _picking_slot == 0
+	var p2_active := (not both) and _picking_slot == 1
+	_apply_side(p1_portrait, p1_name, p1_meta, MatchSetup.p1_character, "P1", p1_active)
+	_apply_side(p2_portrait, p2_name, p2_meta, MatchSetup.p2_character, "P2", p2_active)
 	_update_cell_tags()
 	_refresh_stage_buttons()
 	_refresh_dummy_buttons()
-	var both := MatchSetup.has_both()
 	fight_button.disabled = not both
+	var training := MatchSetup.is_training()
+	var accent := _TRAIN_TEAL if training else _VERSUS_GOLD
 	if both:
-		if MatchSetup.is_training():
-			prompt_label.text = "Ready · set dummy, then PRACTICE"
+		if training:
+			prompt_label.text = "READY · set dummy, then PRACTICE"
+			fight_button.text = "PRACTICE"
 		else:
-			prompt_label.text = "Ready · check venue, then FIGHT"
+			prompt_label.text = "READY · check venue, then FIGHT"
+			fight_button.text = "FIGHT"
 	elif MatchSetup.p1_character == null:
-		prompt_label.text = "1 · Pick Player 1"
-		_picking_slot = 0
+		prompt_label.text = "1 · PICK P1"
+		fight_button.text = "PRACTICE" if training else "FIGHT"
 	else:
-		prompt_label.text = (
-			"1 · Pick Dummy"
-			if MatchSetup.is_training()
-			else "1 · Pick Player 2"
-		)
-		_picking_slot = 1
-	_style_prompt_label()
-
-
-func _style_prompt_label() -> void:
-	if prompt_label == null:
-		return
-	prompt_label.add_theme_font_size_override("font_size", 22)
-	prompt_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.75))
-	prompt_label.add_theme_constant_override("outline_size", 5)
+		prompt_label.text = "1 · PICK DUMMY" if training else "1 · PICK P2"
+		fight_button.text = "PRACTICE" if training else "FIGHT"
+	HudStyle.apply_setup_prompt(prompt_label, both)
+	HudStyle.apply_setup_cta(fight_button, accent)
 
 
 func _style_stage_heading(label: Label, accent: Color) -> void:
@@ -355,7 +320,8 @@ func _apply_side(
 	name_label: Label,
 	meta: Label,
 	def: CharacterDef,
-	tag: String
+	tag: String,
+	picking: bool = false
 ) -> void:
 	portrait.player_tag = tag
 	portrait.set_selected(def != null)
@@ -366,17 +332,20 @@ func _apply_side(
 			side_tag = "DUMMY"
 		elif MatchSetup.p2_is_cpu:
 			side_tag = "P2 CPU"
+	var ready := def != null
 	if def == null:
-		name_label.text = "— choose —"
-		meta.text = side_tag
+		name_label.text = "— pick me —" if picking else "— waiting —"
+		meta.text = "%s · PICKING" % side_tag if picking else "%s · OPEN" % side_tag
 	else:
 		name_label.text = def.public_name
-		# Codename is the kid-readable select ID; archetype stays in tooltip/meta trail.
-		meta.text = "%s · %s" % [side_tag, def.codename]
+		# Codename is the kid-readable select ID; READY keeps the flow glanceable.
+		meta.text = "%s · READY · %s" % [side_tag, def.codename]
+	HudStyle.apply_select_side_name(name_label)
+	HudStyle.apply_setup_meta(meta, ready, picking and not ready)
 	portrait.show_codename = def != null
 	portrait.compact = false
-	# Side panels use selected + focused so locked-in fighters keep light motion.
-	portrait.set_focused(def != null)
+	# Active pick slot stays focused so phones see which side is next.
+	portrait.set_focused(ready or picking)
 
 
 func _update_cell_tags() -> void:
