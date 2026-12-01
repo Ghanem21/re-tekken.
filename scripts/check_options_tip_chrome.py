@@ -47,6 +47,8 @@ STYLE_MARKERS = [
     r"RESULTS_CTA_PLATE",
     r"KD_FLASH_ALPHA",
     r"JUMP_FLASH_ALPHA",
+    r"THROW_BREAK_FLASH_ALPHA",
+    r"THROW_FLASH_ALPHA",
 ]
 
 
@@ -105,7 +107,7 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_options_tip_chrome: OK (OPTIONS tip plate; RESULTS_CTA/KD/JUMP coexist)")
+    print("check_options_tip_chrome: OK (OPTIONS tip plate; MODE_HINT + THROW floors coexist)")
     return 0
 
 
