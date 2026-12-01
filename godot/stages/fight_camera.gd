@@ -30,8 +30,8 @@ const PUNCH_FOV_MIN := 1.0
 const PUNCH_FOV_MAX := 2.6
 const PUNCH_TIME_MIN := 0.12
 const PUNCH_TIME_MAX := 0.22
-const BLOCK_PUNCH_AMOUNT := 0.1
-const BLOCK_PUNCH_FOV := 0.9
+const BLOCK_PUNCH_AMOUNT := 0.12
+const BLOCK_PUNCH_FOV := 1.0
 const BLOCK_PUNCH_TIME := 0.12
 const PUNCH_FOV_LERP := 0.22
 
