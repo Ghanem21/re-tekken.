@@ -86,15 +86,18 @@ const SETUP_META_PICK := Color(1.0, 0.88, 0.4, 1.0)
 const MODE_TILE_MIN := Vector2(0, 92)
 const MODE_TILE_FONT := 32
 const MODE_TILE_OUTLINE := 5
-const MODE_HINT_SIZE := 18
-const MODE_HINT_OUTLINE := 5
+const MODE_HINT_SIZE := 22
+const MODE_HINT_OUTLINE := 7
+const MODE_HINT_PLATE_MIN := Vector2(0, 64)
 const MODE_FIGHT_FILL := Color(0.95, 0.78, 0.28, 1.0)
 const MODE_TRAIN_FILL := Color(0.35, 0.78, 0.82, 1.0)
 const MODE_OPTIONS_FILL := Color(0.55, 0.62, 0.72, 1.0)
 const MODE_FIGHT_TEXT := Color(0.08, 0.1, 0.12, 1.0)
 const MODE_TRAIN_TEXT := Color(0.04, 0.1, 0.12, 1.0)
 const MODE_OPTIONS_TEXT := Color(0.96, 0.98, 1.0, 1.0)
-const MODE_HINT_FG := Color(0.72, 0.82, 0.88, 1.0)
+const MODE_HINT_FG := Color(0.94, 0.97, 0.99, 1.0)
+const MODE_HINT_PLATE := Color(0.03, 0.06, 0.1, 0.82)
+const MODE_HINT_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.4)
 ## Block / stun HUD cue floors — distinct plate, no glow spam.
 const STUN_LABEL_SIZE := 28
 const STUN_LABEL_OUTLINE := 7
@@ -284,6 +287,24 @@ static func apply_mode_hint(label: Label) -> void:
 	if label == null:
 		return
 	apply_outlined_label(label, MODE_HINT_SIZE, MODE_HINT_FG, MODE_HINT_OUTLINE)
+
+
+static func apply_mode_hint_plate(panel: PanelContainer) -> void:
+	## Quiet tip plate under OPTIONS tips — one glance strip, no extra chrome.
+	if panel == null:
+		return
+	panel.custom_minimum_size = MODE_HINT_PLATE_MIN
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = MODE_HINT_PLATE
+	box.border_color = MODE_HINT_PLATE_BORDER
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(12)
+	box.content_margin_left = 16
+	box.content_margin_right = 16
+	box.content_margin_top = 12
+	box.content_margin_bottom = 12
+	panel.add_theme_stylebox_override("panel", box)
 
 
 static func apply_setup_cta(button: Button, fill: Color) -> void:
