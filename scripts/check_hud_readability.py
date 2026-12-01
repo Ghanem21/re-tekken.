@@ -79,8 +79,10 @@ def main() -> int:
     if m is None or int(m.group(1)) < 24:
         errors.append("hud_style.gd: NAME_SIZE must be >= 24")
     m = re.search(r"BAR_HEIGHT\s*:=\s*(\d+)", hud_style)
-    if m is None or int(m.group(1)) < 32:
-        errors.append("hud_style.gd: BAR_HEIGHT must be >= 32")
+    if m is None or int(m.group(1)) < 40:
+        errors.append("hud_style.gd: BAR_HEIGHT must be >= 40 for phone life-bar glance")
+    if "HEALTH_PLATE_MIN" not in hud_style or "BAR_BORDER_WIDTH" not in hud_style:
+        errors.append("hud_style.gd: missing HEALTH_PLATE_MIN / BAR_BORDER_WIDTH for quiet life wash")
     m = re.search(r"ROUND_SIZE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 20:
         errors.append("hud_style.gd: ROUND_SIZE must be >= 20")

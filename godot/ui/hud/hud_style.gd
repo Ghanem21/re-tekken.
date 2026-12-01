@@ -19,11 +19,15 @@ const BANNER_OUTLINE := 14
 const BANNER_SCALE_PUNCH := 1.42
 const BANNER_PLATE_MIN := Vector2(760, 132)
 const BUTTON_SIZE := 18
-const BAR_HEIGHT := 34
+## Life-bar floors — thicker chrome so kids can track HP on phones.
+const BAR_HEIGHT := 40
+const BAR_BORDER_WIDTH := 3
+const BAR_CORNER := 8
 
-const P1_FILL := Color(0.18, 0.78, 0.42, 1.0)
-const P2_FILL := Color(0.95, 0.42, 0.28, 1.0)
-const BAR_BG := Color(0.05, 0.06, 0.08, 0.9)
+const P1_FILL := Color(0.16, 0.86, 0.48, 1.0)
+const P2_FILL := Color(1.0, 0.38, 0.28, 1.0)
+const BAR_BG := Color(0.04, 0.05, 0.07, 0.94)
+const BAR_BORDER := Color(1.0, 1.0, 1.0, 0.48)
 const OUTLINE := Color(0.0, 0.0, 0.0, 0.94)
 const LABEL_FG := Color(0.98, 0.98, 0.96, 1.0)
 const TIMER_FG := Color(1.0, 0.95, 0.55, 1.0)
@@ -42,7 +46,9 @@ const BANNER_WIN := Color(0.45, 0.95, 0.55, 1.0)
 const BANNER_DRAW := Color(0.75, 0.85, 1.0, 1.0)
 const BANNER_PLATE := Color(0.01, 0.02, 0.04, 0.86)
 const BANNER_PLATE_TINT := 0.26
-const HEALTH_PLATE := Color(0.03, 0.04, 0.06, 0.72)
+## Quiet life-bar wash — denser strip under names + bars on busy stages.
+const HEALTH_PLATE_MIN := Vector2(0, 96)
+const HEALTH_PLATE := Color(0.02, 0.03, 0.05, 0.84)
 ## Training combo / input hint floors — one quiet plate, two glance lines.
 const COMBO_HINT_SIZE := 22
 const COMBO_HINT_OUTLINE := 6
@@ -318,10 +324,13 @@ static func apply_round_label(label: Label) -> void:
 
 
 static func apply_health_plate(plate: ColorRect) -> void:
+	## Quiet life-bar wash — taller phone strip under the HP chrome.
 	if plate == null:
 		return
+	plate.custom_minimum_size = HEALTH_PLATE_MIN
 	plate.color = HEALTH_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
 
 
 static func apply_timer_plate(plate: ColorRect, urgent: bool = false) -> void:
@@ -815,20 +824,21 @@ static func apply_select_cell(button: Button) -> void:
 
 
 static func apply_health_bar(bar: ProgressBar, fill_color: Color) -> void:
+	## Kid-readable life bar — taller fill, denser track, stronger rim.
 	if bar == null:
 		return
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = fill_color
-	fill.set_corner_radius_all(6)
+	fill.set_corner_radius_all(BAR_CORNER)
 	fill.content_margin_left = 2
 	fill.content_margin_right = 2
 	fill.content_margin_top = 2
 	fill.content_margin_bottom = 2
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = BAR_BG
-	bg.set_corner_radius_all(6)
-	bg.border_color = Color(1, 1, 1, 0.32)
-	bg.set_border_width_all(2)
+	bg.set_corner_radius_all(BAR_CORNER)
+	bg.border_color = BAR_BORDER
+	bg.set_border_width_all(BAR_BORDER_WIDTH)
 	bar.add_theme_stylebox_override("fill", fill)
 	bar.add_theme_stylebox_override("background", bg)
 	bar.custom_minimum_size.y = BAR_HEIGHT
