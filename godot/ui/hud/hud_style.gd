@@ -12,6 +12,8 @@ const NAME_OUTLINE := 9
 const MATCH_NAME_PLATE_MIN := Vector2(172, 48)
 const MATCH_NAME_PLATE := Color(0.02, 0.04, 0.07, 0.86)
 const MATCH_NAME_PLATE_BORDER := Color(0.92, 0.96, 1.0, 0.55)
+## Shared plate-helper rim width — peer floors for match/dummy/mode/tip/list/result.
+const PLATE_BORDER_WIDTH := 3
 const TIMER_SIZE := 52
 const TIMER_OUTLINE := 11
 ## Round-win pip floors — kid glanceable score under the match clock.
@@ -494,7 +496,7 @@ static func apply_match_name_plate(panel: PanelContainer) -> void:
 	var box := StyleBoxFlat.new()
 	box.bg_color = MATCH_NAME_PLATE
 	box.border_color = MATCH_NAME_PLATE_BORDER
-	box.set_border_width_all(2)
+	box.set_border_width_all(PLATE_BORDER_WIDTH)
 	box.set_corner_radius_all(8)
 	box.set_content_margin_all(8)
 	panel.add_theme_stylebox_override("panel", box)
@@ -1046,7 +1048,7 @@ static func apply_dummy_state_plate(panel: PanelContainer) -> void:
 	var box := StyleBoxFlat.new()
 	box.bg_color = DUMMY_STATE_PLATE
 	box.border_color = DUMMY_STATE_PLATE_BORDER
-	box.set_border_width_all(2)
+	box.set_border_width_all(PLATE_BORDER_WIDTH)
 	box.set_corner_radius_all(12)
 	box.content_margin_left = 12
 	box.content_margin_right = 12
@@ -1208,7 +1210,7 @@ static func apply_mode_hint_plate(panel: PanelContainer) -> void:
 	var box := StyleBoxFlat.new()
 	box.bg_color = MODE_HINT_PLATE
 	box.border_color = MODE_HINT_PLATE_BORDER
-	box.set_border_width_all(2)
+	box.set_border_width_all(PLATE_BORDER_WIDTH)
 	box.set_corner_radius_all(12)
 	box.content_margin_left = 20
 	box.content_margin_right = 20
@@ -1241,7 +1243,7 @@ static func apply_load_tip_plate(panel: PanelContainer) -> void:
 	var box := StyleBoxFlat.new()
 	box.bg_color = LOAD_TIP_PLATE
 	box.border_color = LOAD_TIP_PLATE_BORDER
-	box.set_border_width_all(2)
+	box.set_border_width_all(PLATE_BORDER_WIDTH)
 	box.set_corner_radius_all(12)
 	box.content_margin_left = 20
 	box.content_margin_right = 20
@@ -1273,7 +1275,7 @@ static func apply_move_list_plate(panel: PanelContainer) -> void:
 	var box := StyleBoxFlat.new()
 	box.bg_color = MOVE_LIST_PLATE
 	box.border_color = MOVE_LIST_PLATE_BORDER
-	box.set_border_width_all(2)
+	box.set_border_width_all(PLATE_BORDER_WIDTH)
 	box.set_corner_radius_all(12)
 	box.content_margin_left = 18
 	box.content_margin_right = 18
@@ -1445,7 +1447,7 @@ static func apply_results_name_plate(panel: PanelContainer) -> void:
 	var box := StyleBoxFlat.new()
 	box.bg_color = RESULT_NAME_PLATE
 	box.border_color = RESULT_NAME_PLATE_BORDER
-	box.set_border_width_all(2)
+	box.set_border_width_all(PLATE_BORDER_WIDTH)
 	box.set_corner_radius_all(12)
 	box.content_margin_left = 14
 	box.content_margin_right = 14
