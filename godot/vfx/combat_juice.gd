@@ -1,7 +1,7 @@
-## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / wall / air flash.
+## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / wall / air / danger flash.
 ##
 ## Listens to MatchDirector.hit_connected + round_ended. Does not change combat rules.
-## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / wall / air without wash.
+## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / wall / air / danger without wash.
 class_name CombatJuice
 extends Node
 
@@ -30,6 +30,7 @@ var _throw_flash_armed: bool = false
 var _throw_break_flash_armed: bool = false
 var _wall_flash_armed: bool = false
 var _juggle_flash_armed: bool = false
+var _danger_flash_armed: bool = false
 
 
 func _ready() -> void:
@@ -309,6 +310,45 @@ func _trigger_juggle_flash() -> void:
 	_flash.modulate.a = alpha
 
 
+func _poll_danger_hp() -> void:
+	## Soft coral flash once when any fighter crosses the low-HP danger edge.
+	var danger := _any_danger_hp()
+	if danger and not _danger_flash_armed:
+		_trigger_danger_flash()
+		_danger_flash_armed = true
+	elif not danger:
+		_danger_flash_armed = false
+
+
+func _any_danger_hp() -> bool:
+	var director := _match_director()
+	if director == null:
+		return false
+	var fighters: Array = director.get("fighters")
+	if fighters == null or fighters.is_empty():
+		return false
+	for f in fighters:
+		if f == null or not (f is FighterController):
+			continue
+		var fighter := f as FighterController
+		if HudStyle.is_danger_hp(fighter.health, fighter.get_max_health()):
+			return true
+	return false
+
+
+func _trigger_danger_flash() -> void:
+	if _flash == null:
+		return
+	var tint := HudStyle.DANGER_FG
+	var alpha := minf(HudStyle.DANGER_FLASH_ALPHA, HudStyle.DANGER_FLASH_ALPHA_MAX)
+	alpha = minf(alpha, HudStyle.HIT_FLASH_ALPHA_MAX)
+	_freeze_alpha = alpha
+	_freeze_hold = HudStyle.DANGER_FLASH_HOLD
+	_flash_decay = HudStyle.DANGER_FLASH_DECAY
+	_flash.color = Color(tint.r, tint.g, tint.b, 1.0)
+	_flash.modulate.a = alpha
+
+
 func _on_hit_connected(
 	attacker_slot: int,
 	defender_slot: int,
@@ -428,6 +468,7 @@ func _process(delta: float) -> void:
 	_poll_throw_telegraph()
 	_poll_wall_splat()
 	_poll_juggle_airborne()
+	_poll_danger_hp()
 	if _punch_time > 0.0:
 		_punch_time = maxf(0.0, _punch_time - delta)
 		punch_offset = punch_offset.lerp(_punch_vel, 0.55)
@@ -443,7 +484,7 @@ func _process(delta: float) -> void:
 	if _flash != null:
 		if _freeze_hold > 0.0:
 			_freeze_hold = maxf(0.0, _freeze_hold - delta)
-			# Soft hold at peak α — readable freeze/KO/throw/break/wall/air, never wash above floors.
+			# Soft hold at peak α — readable freeze/KO/throw/break/wall/air/danger, never wash above floors.
 			_flash.modulate.a = minf(
 				_freeze_alpha,
 				minf(
@@ -454,7 +495,10 @@ func _process(delta: float) -> void:
 							HudStyle.THROW_FLASH_ALPHA_MAX,
 							minf(
 								HudStyle.THROW_BREAK_FLASH_ALPHA_MAX,
-								minf(HudStyle.WALL_FLASH_ALPHA_MAX, HudStyle.JUGGLE_FLASH_ALPHA_MAX)
+								minf(
+									HudStyle.WALL_FLASH_ALPHA_MAX,
+									minf(HudStyle.JUGGLE_FLASH_ALPHA_MAX, HudStyle.DANGER_FLASH_ALPHA_MAX)
+								)
 							)
 						)
 					)

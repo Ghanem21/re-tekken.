@@ -50,6 +50,8 @@ extends Control
 @onready var wall_label: Label = $WallPlate/WallLabel
 @onready var air_plate: ColorRect = $AirPlate
 @onready var air_label: Label = $AirPlate/AirLabel
+@onready var danger_plate: ColorRect = $DangerPlate
+@onready var danger_label: Label = $DangerPlate/DangerLabel
 @onready var sfx: CombatSfx = $CombatSfx
 
 var _banner_ticks: int = 0
@@ -72,6 +74,7 @@ var _throw_cue_visible: bool = false
 var _break_cue_visible: bool = false
 var _wall_cue_visible: bool = false
 var _air_cue_visible: bool = false
+var _danger_cue_visible: bool = false
 var _load_tip_index: int = 0
 
 const _MATCH_START_TIPS := [
@@ -163,6 +166,7 @@ func _apply_readability() -> void:
 	_hide_break_cue()
 	_hide_wall_cue()
 	_hide_air_cue()
+	_hide_danger_cue()
 
 
 func bind_pause(callback: Callable) -> void:
@@ -292,11 +296,26 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_p1_health(current: float, maximum: float) -> void:
 	p1_bar.max_value = maximum
 	p1_bar.value = current
+	_refresh_health_bar_danger(p1_bar, current, maximum, HudStyle.P1_FILL)
 
 
 func _on_p2_health(current: float, maximum: float) -> void:
 	p2_bar.max_value = maximum
 	p2_bar.value = current
+	_refresh_health_bar_danger(p2_bar, current, maximum, HudStyle.P2_FILL)
+
+
+func _refresh_health_bar_danger(
+	bar: ProgressBar,
+	current: float,
+	maximum: float,
+	safe_fill: Color
+) -> void:
+	## Soft coral fill on the low-HP edge — presentation only, no combat change.
+	if bar == null:
+		return
+	var fill := HudStyle.DANGER_FILL if HudStyle.is_danger_hp(current, maximum) else safe_fill
+	HudStyle.apply_health_bar(bar, fill)
 
 
 func _on_timer_changed(seconds_left: int) -> void:
@@ -338,6 +357,7 @@ func _physics_process(_delta: float) -> void:
 	_tick_throw_cue()
 	_tick_wall_cue()
 	_tick_air_cue()
+	_tick_danger_cue()
 	_tick_stun_cue()
 	if _banner_ticks <= 0:
 		return
@@ -616,9 +636,10 @@ func _show_wall_cue() -> void:
 	if _wall_cue_visible:
 		return
 	_wall_cue_visible = true
-	# Prefer WALL over throw / break telegraph if both somehow overlap.
+	# Prefer WALL over throw / break / danger telegraph if both somehow overlap.
 	_hide_throw_cue()
 	_hide_break_cue()
+	_hide_danger_cue()
 	if wall_label != null:
 		wall_label.text = "WALL"
 		HudStyle.apply_wall_label(wall_label)
@@ -664,6 +685,7 @@ func _show_air_cue() -> void:
 	_air_cue_visible = true
 	_hide_throw_cue()
 	_hide_break_cue()
+	_hide_danger_cue()
 	if air_label != null:
 		air_label.text = "AIR"
 		HudStyle.apply_juggle_label(air_label)
@@ -676,6 +698,45 @@ func _hide_air_cue() -> void:
 		air_plate.visible = false
 	if air_label != null:
 		air_label.text = ""
+
+
+func _tick_danger_cue() -> void:
+	## Soft DANGER plate on low-HP edge — defer to WALL / BREAK / THROW / AIR moments.
+	if _fighter_wall_splat() or _fighter_throw_break() or _fighter_throwing_startup() \
+			or _fighter_juggle_airborne():
+		_hide_danger_cue()
+		return
+	if _fighter_danger_hp():
+		_show_danger_cue()
+	else:
+		_hide_danger_cue()
+
+
+func _fighter_danger_hp() -> bool:
+	for f in [_p1_fighter, _p2_fighter]:
+		if f == null:
+			continue
+		if HudStyle.is_danger_hp(f.health, f.get_max_health()):
+			return true
+	return false
+
+
+func _show_danger_cue() -> void:
+	if _danger_cue_visible:
+		return
+	_danger_cue_visible = true
+	if danger_label != null:
+		danger_label.text = "DANGER"
+		HudStyle.apply_danger_label(danger_label)
+	HudStyle.apply_danger_plate(danger_plate)
+
+
+func _hide_danger_cue() -> void:
+	_danger_cue_visible = false
+	if danger_plate != null:
+		danger_plate.visible = false
+	if danger_label != null:
+		danger_label.text = ""
 
 
 func _show_banner(text: String, kind: StringName, ticks: int) -> void:
@@ -757,6 +818,7 @@ func _show_results(winner_slot: int) -> void:
 	_hide_break_cue()
 	_hide_wall_cue()
 	_hide_air_cue()
+	_hide_danger_cue()
 	_result_kind = &"win"
 	var title := "MATCH OVER"
 	if winner_slot == 0:
