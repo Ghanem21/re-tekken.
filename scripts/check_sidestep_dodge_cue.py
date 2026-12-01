@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: sidestep / dash SIDE trail cue — soft α ≤ ~0.34, HudStyle floors, INPUT_BUFFER coexist."""
+"""Smoke: sidestep / dash SIDE trail cue — deepened soft α ≤ ~0.34, HudStyle floors."""
 from __future__ import annotations
 
 import re
@@ -13,7 +13,7 @@ JUICE = GODOT / "vfx/combat_juice.gd"
 HUD = GODOT / "ui/hud/match_hud.gd"
 HUD_SCENE = GODOT / "ui/hud/match_hud.tscn"
 
-BANNED = ("kazuya", "heihachi", "mishima", "electric wind")
+BANNED = ("kazuya", "heihachi", "mishima", "electric wind", "tekken")
 
 
 def main() -> int:
@@ -28,6 +28,7 @@ def main() -> int:
         "SIDE_LABEL_OUTLINE",
         "SIDE_FG",
         "SIDE_PLATE",
+        "SIDE_PLATE_MIN",
         "SIDE_FLASH_ALPHA",
         "SIDE_FLASH_ALPHA_MAX",
         "SIDE_TRAIL_ALPHA",
@@ -37,29 +38,35 @@ def main() -> int:
         "SIDE_TRAIL_HOLD",
         "func apply_side_plate",
         "func apply_side_label",
-        # Prefer #77 input-buffer merge floors stay present when both touch hud_style.
+        # Prefer shared floors stay present when UI + visual both touch hud_style.
         "INPUT_BUFFER_SIZE",
         "INPUT_BUFFER_OUTLINE",
         "INPUT_BUFFER_FG",
         "INPUT_BUFFER_PLATE",
+        "INPUT_BUFFER_PLATE_MIN",
         "INPUT_BUFFER_MAX_EVENTS",
         "func apply_input_buffer_plate",
         "func apply_input_buffer_label",
         "func format_input_buffer_line",
+        "WAKE_FLASH_ALPHA",
+        "WAKE_PLATE_MIN",
+        "RESULT_NAME_SIZE",
+        "RESULT_NAME_PLATE",
+        "RESULT_NAME_PLATE_MIN",
     ):
         if needle not in style:
             errors.append(f"hud_style.gd missing {needle}")
 
     floors = {
-        "SIDE_FLASH_ALPHA": (0.18, 0.34),
-        "SIDE_FLASH_ALPHA_MAX": (0.2, 0.34),
-        "SIDE_TRAIL_ALPHA": (0.18, 0.34),
-        "SIDE_TRAIL_ALPHA_MAX": (0.2, 0.34),
-        "SIDE_FLASH_HOLD": (0.08, 0.28),
-        "SIDE_FLASH_DECAY": (0.1, 0.25),
+        "SIDE_FLASH_ALPHA": (0.3, 0.34),
+        "SIDE_FLASH_ALPHA_MAX": (0.3, 0.34),
+        "SIDE_TRAIL_ALPHA": (0.3, 0.34),
+        "SIDE_TRAIL_ALPHA_MAX": (0.3, 0.34),
+        "SIDE_FLASH_HOLD": (0.16, 0.28),
+        "SIDE_FLASH_DECAY": (0.12, 0.25),
         "SIDE_TRAIL_HOLD": (0.1, 0.4),
-        "SIDE_LABEL_SIZE": (24, 34),
-        "SIDE_LABEL_OUTLINE": (5, 9),
+        "SIDE_LABEL_SIZE": (28, 34),
+        "SIDE_LABEL_OUTLINE": (7, 9),
     }
     for key, (lo, hi) in floors.items():
         m = re.search(rf"{key}\s*:=\s*([0-9.]+)", style)
@@ -68,7 +75,7 @@ def main() -> int:
             continue
         val = float(m.group(1))
         if val < lo or val > hi + 1e-6:
-            errors.append(f"{key}={val} outside soft phone band [{lo}, {hi}]")
+            errors.append(f"{key}={val} outside deepened phone band [{lo}, {hi}]")
 
     for key in (
         "SIDE_FLASH_ALPHA",
@@ -80,15 +87,65 @@ def main() -> int:
         if m is None or float(m.group(1)) > 0.34 + 1e-6:
             errors.append(f"{key} must be <= 0.34 (no wash)")
 
+    m = re.search(
+        r"SIDE_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)",
+        style,
+    )
+    if m is None or float(m.group(1)) < 200.0 or float(m.group(2)) < 44.0:
+        errors.append("SIDE_PLATE_MIN must be at least 200x44")
+    alpha = re.search(
+        r"SIDE_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if alpha is None or float(alpha.group(1)) < 0.84:
+        errors.append("SIDE_PLATE alpha must be >= 0.84")
+
+    # INPUT_BUFFER_* (#102) + WAKE (#101) + RESULT (#100).
     m = re.search(r"INPUT_BUFFER_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 20:
-        errors.append("hud_style.gd: INPUT_BUFFER_SIZE must remain >= 20 (coexist with #77)")
+    if m is None or int(m.group(1)) < 24:
+        errors.append("INPUT_BUFFER_SIZE must be >= 24 (#102)")
     m = re.search(r"INPUT_BUFFER_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 5:
-        errors.append("hud_style.gd: INPUT_BUFFER_OUTLINE must remain >= 5 (coexist with #77)")
+    if m is None or int(m.group(1)) < 7:
+        errors.append("INPUT_BUFFER_OUTLINE must be >= 7 (#102)")
+    m = re.search(
+        r"INPUT_BUFFER_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)",
+        style,
+    )
+    if m is None or float(m.group(2)) < 64.0:
+        errors.append("INPUT_BUFFER_PLATE_MIN height must be >= 64 (#102)")
+    buf_alpha = re.search(
+        r"INPUT_BUFFER_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if buf_alpha is None or float(buf_alpha.group(1)) < 0.86:
+        errors.append("INPUT_BUFFER_PLATE alpha must be >= 0.86 (#102)")
     m = re.search(r"INPUT_BUFFER_MAX_EVENTS\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 4:
-        errors.append("hud_style.gd: INPUT_BUFFER_MAX_EVENTS must remain >= 4 (coexist with #77)")
+        errors.append("INPUT_BUFFER_MAX_EVENTS must remain >= 4")
+    m = re.search(r"WAKE_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 0.3:
+        errors.append("WAKE_FLASH_ALPHA must be >= 0.3 (#101 deepen)")
+    m = re.search(
+        r"WAKE_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)",
+        style,
+    )
+    if m is None or float(m.group(1)) < 200.0 or float(m.group(2)) < 44.0:
+        errors.append("WAKE_PLATE_MIN must be at least 200x44 (#101)")
+    m = re.search(r"RESULT_NAME_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 28:
+        errors.append("RESULT_NAME_SIZE must be >= 28 (#100)")
+    m = re.search(
+        r"RESULT_NAME_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)",
+        style,
+    )
+    if m is None or float(m.group(2)) < 96.0:
+        errors.append("RESULT_NAME_PLATE_MIN height must be >= 96 (#100)")
+    result_alpha = re.search(
+        r"RESULT_NAME_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if result_alpha is None or float(result_alpha.group(1)) < 0.86:
+        errors.append("RESULT_NAME_PLATE alpha must be >= 0.86 (#100)")
 
     juice = JUICE.read_text(encoding="utf-8") if JUICE.is_file() else ""
     for needle in (
@@ -141,7 +198,9 @@ def main() -> int:
         if needle not in scene:
             errors.append(f"match_hud.tscn missing {needle}")
 
-    blob = "\n".join([style, juice, hud]).lower()
+    blob = "\n".join([style, juice, hud]).lower().replace(
+        "re-tekken", ""
+    ).replace("retekken", "")
     for ban in BANNED:
         if ban in blob:
             errors.append(f"banned IP string {ban!r}")
@@ -151,7 +210,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_sidestep_dodge_cue: OK (soft SIDE trail ≤0.34; INPUT_BUFFER floors coexist)")
+    print(
+        "check_sidestep_dodge_cue: OK "
+        "(deepened soft SIDE ≤0.34; INPUT_BUFFER + WAKE + RESULT coexist)"
+    )
     return 0
 
 
