@@ -1,7 +1,7 @@
-## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / launch / wall / air / danger flash.
+## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / launch / perfect / wall / air / danger flash.
 ##
 ## Listens to MatchDirector.hit_connected + round_ended. Does not change combat rules.
-## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / launch / wall / air / danger without wash.
+## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / launch / perfect / wall / air / danger without wash.
 class_name CombatJuice
 extends Node
 
@@ -356,7 +356,8 @@ func _on_hit_connected(
 	blocked: bool,
 	impact_point: Vector3 = Vector3.ZERO,
 	is_launcher: bool = false,
-	is_counter: bool = false
+	is_counter: bool = false,
+	is_perfect: bool = false
 ) -> void:
 	var strength := clampf(damage / 120.0, 0.35, 1.25)
 	if blocked:
@@ -365,6 +366,8 @@ func _on_hit_connected(
 		strength = maxf(strength, 0.95)
 	if is_counter and not blocked:
 		strength = maxf(strength, 0.85)
+	if is_perfect and blocked:
+		strength = maxf(strength, 0.7)
 
 	var at := impact_point
 	if at == Vector3.ZERO:
@@ -374,7 +377,7 @@ func _on_hit_connected(
 		_sparks.spawn(at, blocked, strength)
 
 	_trigger_camera_punch(attacker_slot, strength, blocked)
-	_trigger_flash(blocked, strength, is_launcher, is_counter)
+	_trigger_flash(blocked, strength, is_launcher, is_counter, is_perfect)
 
 
 func _fallback_impact(defender_slot: int) -> Vector3:
@@ -416,14 +419,21 @@ func _trigger_flash(
 	blocked: bool,
 	strength: float,
 	is_launcher: bool = false,
-	is_counter: bool = false
+	is_counter: bool = false,
+	is_perfect: bool = false
 ) -> void:
 	if _flash == null:
 		return
 	# Soft impact-freeze flash — hold through presentation hitstop, then decay.
-	# Hit: warm lerpf; counter: lime; launcher: violet; block: ice — all ≤ ~0.34.
+	# Hit: warm; counter: lime; launcher: violet; perfect: ice-white; block: ice — ≤ ~0.34.
 	var c: Color
-	if blocked:
+	if blocked and is_perfect:
+		var perfect_a := minf(HudStyle.PERFECT_FLASH_ALPHA, HudStyle.PERFECT_FLASH_ALPHA_MAX)
+		perfect_a = minf(perfect_a, HudStyle.HIT_FLASH_ALPHA_MAX)
+		var tint := HudStyle.PERFECT_FG
+		c = Color(tint.r, tint.g, tint.b, perfect_a)
+		_flash_decay = 0.14
+	elif blocked:
 		var block_a := minf(HudStyle.BLOCK_FLASH_ALPHA, HudStyle.FREEZE_FLASH_ALPHA_MAX)
 		c = Color(0.42, 0.84, 1.0, block_a)
 		_flash_decay = 0.16
@@ -505,7 +515,10 @@ func _process(delta: float) -> void:
 									HudStyle.WALL_FLASH_ALPHA_MAX,
 									minf(
 										HudStyle.JUGGLE_FLASH_ALPHA_MAX,
-										minf(HudStyle.DANGER_FLASH_ALPHA_MAX, HudStyle.LAUNCH_FLASH_ALPHA_MAX)
+										minf(
+											HudStyle.DANGER_FLASH_ALPHA_MAX,
+											minf(HudStyle.LAUNCH_FLASH_ALPHA_MAX, HudStyle.PERFECT_FLASH_ALPHA_MAX)
+										)
 									)
 								)
 							)

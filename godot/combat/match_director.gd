@@ -10,7 +10,7 @@ signal round_ended(winner_slot: int)
 signal match_ended(winner_slot: int)
 signal tick_advanced(tick: int)
 signal timer_changed(seconds_left: int)
-## impact_point / is_launcher / is_counter optional for presentation listeners (CombatJuice).
+## impact_point / is_launcher / is_counter / is_perfect optional for presentation listeners.
 signal hit_connected(
 	attacker_slot: int,
 	defender_slot: int,
@@ -18,7 +18,8 @@ signal hit_connected(
 	blocked: bool,
 	impact_point: Vector3,
 	is_launcher: bool,
-	is_counter: bool
+	is_counter: bool,
+	is_perfect: bool
 )
 signal rematch_ready()
 
@@ -355,6 +356,8 @@ func _try_hit(attacker: FighterController, defender: FighterController, atk_slot
 	var result: Dictionary = defender.apply_hit(move, attacker.facing)
 	var blocked := bool(result.get("blocked", false))
 	var is_counter := was_offensive and not blocked
+	# Presentation just-guard: early BLOCK window flagged by FighterController.
+	var is_perfect := blocked and bool(result.get("perfect", false))
 	_hitstop_left = HitFeel.hitstop_ticks(move, blocked)
 	var impact := _impact_point(attacker, defender, hitbox, hurt)
 	var launcher := move.is_launcher or move.launch_force > 0.0
@@ -365,7 +368,8 @@ func _try_hit(attacker: FighterController, defender: FighterController, atk_slot
 		blocked,
 		impact,
 		launcher,
-		is_counter
+		is_counter,
+		is_perfect
 	)
 
 

@@ -95,6 +95,8 @@ jobs:
         run: python3 scripts/check_low_hp_danger_cue.py
       - name: Verify block/stun readability (rim + stun plate)
         run: python3 scripts/check_block_stun_readability.py
+      - name: Verify perfect-block / just-guard flash readability (soft α)
+        run: python3 scripts/check_perfect_block_flash.py
       - name: Verify damage popup HIT/BLOCK readability
         run: python3 scripts/check_damage_pop_readability.py
       - name: Verify fight camera phone framing
