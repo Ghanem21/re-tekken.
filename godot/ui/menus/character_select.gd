@@ -72,12 +72,14 @@ func _ready() -> void:
 
 
 func _apply_select_readability() -> void:
-	## HudStyle floors: larger side names/portraits + grid spacing, no extra widgets.
+	## HudStyle floors: larger side names/bios + grid spacing, no card clutter.
 	if grid != null:
 		grid.add_theme_constant_override("h_separation", HudStyle.SELECT_GRID_SEP)
 		grid.add_theme_constant_override("v_separation", HudStyle.SELECT_GRID_SEP)
 	HudStyle.apply_select_side_name(p1_name)
 	HudStyle.apply_select_side_name(p2_name)
+	HudStyle.apply_select_bio(p1_meta)
+	HudStyle.apply_select_bio(p2_meta)
 	if p1_portrait != null:
 		p1_portrait.custom_minimum_size = HudStyle.SELECT_SIDE_MIN
 	if p2_portrait != null:
@@ -334,14 +336,14 @@ func _apply_side(
 			side_tag = "P2 CPU"
 	var ready := def != null
 	if def == null:
-		name_label.text = "— pick me —" if picking else "— waiting —"
-		meta.text = "%s · PICKING" % side_tag if picking else "%s · OPEN" % side_tag
+		name_label.text = "Pick a fighter" if picking else "Waiting…"
+		meta.text = "%s · tap a face" % side_tag if picking else "%s · open" % side_tag
 	else:
 		name_label.text = def.public_name
-		# Codename is the kid-readable select ID; READY keeps the flow glanceable.
+		# Codename is the kid-readable bio ID; READY keeps the flow glanceable.
 		meta.text = "%s · READY · %s" % [side_tag, def.codename]
 	HudStyle.apply_select_side_name(name_label)
-	HudStyle.apply_setup_meta(meta, ready, picking and not ready)
+	HudStyle.apply_select_bio(meta, ready, picking and not ready)
 	portrait.show_codename = def != null
 	portrait.compact = false
 	# Active pick slot stays focused so phones see which side is next.

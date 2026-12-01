@@ -46,8 +46,11 @@ def main() -> int:
     if m is None or int(m.group(1)) < 228 or int(m.group(2)) < 288:
         errors.append("hud_style.gd: SELECT_SIDE_MIN must be >= 228x288")
     m = re.search(r"SELECT_NAME_MIN\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 14:
-        errors.append("hud_style.gd: SELECT_NAME_MIN must be >= 14")
+    if m is None or int(m.group(1)) < 16:
+        errors.append("hud_style.gd: SELECT_NAME_MIN must be >= 16")
+    m = re.search(r"SELECT_SIDE_NAME_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 28:
+        errors.append("hud_style.gd: SELECT_SIDE_NAME_SIZE must be >= 28")
     m = re.search(r"SELECT_FOCUS_BORDER\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 3:
         errors.append("hud_style.gd: SELECT_FOCUS_BORDER must be >= 3")

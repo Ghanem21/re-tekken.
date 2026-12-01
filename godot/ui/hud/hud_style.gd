@@ -68,13 +68,19 @@ const QUIT_TEXT := Color(0.96, 0.97, 0.98, 1.0)
 ## Character-select grid floors — larger tiles/labels, clearer focus, no clutter.
 const SELECT_CELL_MIN := Vector2(140, 168)
 const SELECT_SIDE_MIN := Vector2(228, 288)
-const SELECT_NAME_MIN := 14
-const SELECT_NAME_MAX := 22
-const SELECT_SIDE_NAME_SIZE := 24
-const SELECT_SIDE_NAME_OUTLINE := 6
+const SELECT_NAME_MIN := 16
+const SELECT_NAME_MAX := 24
+const SELECT_SIDE_NAME_SIZE := 28
+const SELECT_SIDE_NAME_OUTLINE := 8
+const SELECT_BIO_SIZE := 18
+const SELECT_BIO_OUTLINE := 6
 const SELECT_FOCUS_BORDER := 3
 const SELECT_GRID_SEP := 10
 const SELECT_FOCUS_HALO := 2.5
+## Quiet name/bio plate wash — readable over silhouettes, not a card.
+const SELECT_NAME_PLATE := Color(0.02, 0.04, 0.07, 0.82)
+const SELECT_NAME_PLATE_EDGE := Color(0.55, 0.85, 0.9, 0.35)
+const SELECT_BIO_FG := Color(0.88, 0.95, 0.98, 1.0)
 ## Versus/training setup floors — P1/P2 ready flow, large prompt + CTA.
 const SETUP_PROMPT_SIZE := 26
 const SETUP_PROMPT_OUTLINE := 7
@@ -248,7 +254,27 @@ static func apply_combo_hint_sub(label: Label) -> void:
 
 
 static func apply_select_side_name(label: Label) -> void:
+	## Big fighter name under the side portrait — kid glanceable on phones.
 	apply_outlined_label(label, SELECT_SIDE_NAME_SIZE, LABEL_FG, SELECT_SIDE_NAME_OUTLINE)
+
+
+static func apply_select_bio(label: Label, ready: bool = false, picking: bool = false) -> void:
+	## Codename / READY line under the name — one quiet bio strip, no cards.
+	if label == null:
+		return
+	var fg := SELECT_BIO_FG
+	if ready:
+		fg = SETUP_META_READY
+	elif picking:
+		fg = SETUP_META_PICK
+	apply_outlined_label(label, SELECT_BIO_SIZE, fg, SELECT_BIO_OUTLINE)
+
+
+static func apply_select_name_plate(plate: ColorRect) -> void:
+	if plate == null:
+		return
+	plate.color = SELECT_NAME_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 static func apply_stun_plate(plate: ColorRect, blocked: bool) -> void:
