@@ -34,6 +34,10 @@ enum HitHeight { HIGH, MID, LOW }
 @export_group("Cancel")
 ## Logical frame indices (from move start) where cancels are allowed.
 @export var cancel_windows: PackedInt32Array = PackedInt32Array()
+## Move IDs that may be cancelled into during cancel_windows (data-driven strings).
+@export var cancel_into: PackedStringArray = PackedStringArray()
+## When true, cancels only arm after this move has connected (hit or block).
+@export var cancel_on_hit_only: bool = true
 
 @export_group("Movement")
 ## Forward displacement applied once when the move becomes active (fighter-local +X * facing).
@@ -53,3 +57,22 @@ func total_frames() -> int:
 
 func is_active_on_frame(frame: int) -> bool:
 	return frame >= startup and frame < startup + active
+
+
+func allows_cancel_at(frame: int) -> bool:
+	if cancel_windows.is_empty():
+		return false
+	for window_frame in cancel_windows:
+		if int(window_frame) == frame:
+			return true
+	return false
+
+
+func can_cancel_into(move_id: StringName) -> bool:
+	if move_id == &"" or cancel_into.is_empty():
+		return false
+	var needle := String(move_id)
+	for entry in cancel_into:
+		if String(entry) == needle:
+			return true
+	return false
