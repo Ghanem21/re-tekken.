@@ -34,7 +34,7 @@ PORTRAIT_MARKERS = [
 
 CELL_MARKERS = [
     r"compact\s*=\s*true",
-    r"Vector2\(124,\s*148\)",
+    r"HudStyle\.apply_select_cell",
 ]
 
 SILHOUETTE_MARKERS = [
@@ -51,7 +51,7 @@ SILHOUETTE_MARKERS = [
 
 SELECT_MARKERS = [
     r"show_codename\s*=\s*true",
-    r"Vector2\(210,\s*268\)",
+    r"Vector2\(228,\s*288\)",
 ]
 
 

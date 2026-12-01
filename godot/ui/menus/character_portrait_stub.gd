@@ -102,10 +102,10 @@ func _draw() -> void:
 
 	# Soft rim / select + focus chrome — thicker when locked or hovered.
 	var rim := accent if selected else punch.darkened(0.15)
-	rim = rim.lerp(Color.WHITE, 0.12 * _pulse + 0.16 * _focus_pulse)
-	var rim_w := (2.0 if compact else 3.0) + 2.5 * _pulse + 1.5 * _focus_pulse
+	rim = rim.lerp(Color.WHITE, 0.14 * _pulse + 0.22 * _focus_pulse)
+	var rim_w := (2.5 if compact else 3.5) + 2.8 * _pulse + 2.0 * _focus_pulse
 	draw_rect(rect, rim, false, rim_w)
-	if _focus_pulse > 0.05:
+	if _focus_pulse > 0.04:
 		_draw_focus_halo(rect, accent)
 
 	var breath := _idle_offset(kind)
@@ -194,9 +194,14 @@ func _idle_sway(kind: String) -> float:
 
 
 func _draw_focus_halo(rect: Rect2, accent: Color) -> void:
-	var halo := accent.lightened(0.25)
-	halo.a = 0.1 + 0.18 * _focus_pulse
-	draw_rect(rect.grow(-3.0), halo, false, 2.0 + 2.0 * _focus_pulse)
+	## Inner accent ring — pairs with HudStyle cell focus border (no extra badges).
+	var halo := accent.lightened(0.28)
+	halo.a = 0.14 + 0.28 * _focus_pulse
+	var base_w := HudStyle.SELECT_FOCUS_HALO
+	draw_rect(rect.grow(-2.0), halo, false, base_w + 2.4 * _focus_pulse)
+	# Quiet outer tick so focus survives busy silhouettes on phones.
+	var outer := Color(1.0, 0.96, 0.78, 0.18 + 0.28 * _focus_pulse)
+	draw_rect(rect.grow(1.0), outer, false, 1.5 + 1.2 * _focus_pulse)
 
 
 func _draw_ground_shadow(rect: Rect2, breath: float, sway: float) -> void:
@@ -244,15 +249,20 @@ func _draw_emissive_glow(
 
 func _draw_name_plate(rect: Rect2, label: String, code: String) -> void:
 	var font := ThemeDB.fallback_font
-	var font_size := clampi(int(rect.size.y * (0.11 if compact else 0.13)), 10, 20)
-	var plate_h := float(font_size) + (18.0 if show_codename and code != "" else 12.0)
+	# HudStyle floors — compact grid names stay readable at phone tile size.
+	var font_size := clampi(
+		int(rect.size.y * (0.12 if compact else 0.135)),
+		HudStyle.SELECT_NAME_MIN,
+		HudStyle.SELECT_NAME_MAX
+	)
+	var plate_h := float(font_size) + (18.0 if show_codename and code != "" else 14.0)
 	var plate := Rect2(0, rect.size.y - plate_h, rect.size.x, plate_h)
-	draw_rect(plate, Color(0.02, 0.03, 0.05, 0.62))
-	var text_pos := Vector2(6.0, rect.size.y - 6.0)
-	draw_string(font, text_pos + Vector2(1, 1), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.55))
-	draw_string(font, text_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, 0.96))
+	draw_rect(plate, Color(0.02, 0.03, 0.05, 0.72))
+	var text_pos := Vector2(6.0, rect.size.y - 7.0)
+	draw_string(font, text_pos + Vector2(1, 1), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.7))
+	draw_string(font, text_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, 0.98))
 	if show_codename and code != "" and not compact:
-		var code_size := clampi(font_size - 2, 9, 16)
+		var code_size := clampi(font_size - 2, HudStyle.SELECT_NAME_MIN - 2, HudStyle.SELECT_NAME_MAX - 2)
 		draw_string(
 			font,
 			Vector2(6.0, rect.size.y - plate_h + code_size + 2.0),
@@ -307,7 +317,7 @@ func _draw_silhouette(
 ) -> void:
 	var cx := rect.size.x * 0.5 + sway
 	var cy := rect.size.y * (0.44 if compact else 0.46) + breath
-	var scale_up := 1.0 + 0.04 * _focus_pulse
+	var scale_up := 1.0 + 0.055 * _focus_pulse
 	var body_w := rect.size.x * (0.26 if compact else 0.28) * scale_up
 	var body_h := rect.size.y * (0.42 if compact else 0.46) * scale_up
 

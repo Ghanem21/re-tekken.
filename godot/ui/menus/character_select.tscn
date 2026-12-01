@@ -105,12 +105,12 @@ theme_override_constants/separation = 14
 
 [node name="P1Panel" type="VBoxContainer" parent="RootMargin/VBox/Body"]
 layout_mode = 2
-custom_minimum_size = Vector2(210, 0)
+custom_minimum_size = Vector2(228, 0)
 theme_override_constants/separation = 8
 
 [node name="P1Portrait" type="Control" parent="RootMargin/VBox/Body/P1Panel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(210, 268)
+custom_minimum_size = Vector2(228, 288)
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("2_portrait")
@@ -122,7 +122,7 @@ player_tag = "P1"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.98, 0.95, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "— choose —"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -146,18 +146,18 @@ horizontal_scroll_mode = 0
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
 columns = 5
 
 [node name="P2Panel" type="VBoxContainer" parent="RootMargin/VBox/Body"]
 layout_mode = 2
-custom_minimum_size = Vector2(210, 0)
+custom_minimum_size = Vector2(228, 0)
 theme_override_constants/separation = 8
 
 [node name="P2Portrait" type="Control" parent="RootMargin/VBox/Body/P2Panel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(210, 268)
+custom_minimum_size = Vector2(228, 288)
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("2_portrait")
@@ -169,7 +169,7 @@ player_tag = "P2"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.98, 0.95, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "— choose —"
 horizontal_alignment = 1
 autowrap_mode = 2
