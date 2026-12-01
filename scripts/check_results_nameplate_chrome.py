@@ -55,6 +55,7 @@ STYLE_MARKERS = [
     r"RESULT_QUOTE_SIZE",
     r"RESULT_QUOTE_OUTLINE",
     r"RESULT_NAME_PLATE",
+    r"RESULT_NAME_PLATE_BORDER",
     r"RESULT_NAME_PLATE_MIN",
     r"apply_results_name",
     r"apply_results_quote",
@@ -115,6 +116,29 @@ def main() -> int:
     )
     if alpha is None or float(alpha.group(1)) < 0.86:
         errors.append("hud_style.gd: RESULT_NAME_PLATE alpha must be >= 0.86")
+    border_a = re.search(
+        r"RESULT_NAME_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if border_a is None or float(border_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: RESULT_NAME_PLATE_BORDER alpha must be >= 0.55")
+    if border_a is not None and float(border_a.group(1)) > 0.86:
+        errors.append(
+            "hud_style.gd: RESULT_NAME_PLATE_BORDER alpha must stay under soft-wash ≤0.86"
+        )
+    # #146 SELECT_NAME_PLATE_EDGE + #145 BAR_BORDER coexistence floors.
+    edge_a = re.search(
+        r"SELECT_NAME_PLATE_EDGE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if edge_a is None or float(edge_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: SELECT_NAME_PLATE_EDGE alpha must remain >= 0.55 (coexist)")
+    bar_a = re.search(
+        r"BAR_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if bar_a is None or float(bar_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: BAR_BORDER alpha must remain >= 0.55 (coexist)")
 
     # STAGE_TILE_* (#98) + DANGER_* (#99) coexistence floors.
     m = re.search(r"STAGE_TILE_MIN_HEIGHT\s*:=\s*([0-9.]+)", style)
@@ -161,7 +185,7 @@ def main() -> int:
         return 1
     print(
         "check_results_nameplate_chrome: OK "
-        "(name 28 / quote 22 / plate 96h α0.86; STAGE_TILE + DANGER coexist)"
+        "(RESULT_NAME_PLATE_BORDER α0.55; SELECT_NAME_PLATE_EDGE + BAR_BORDER α0.55 coexist)"
     )
     return 0
 
