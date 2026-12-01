@@ -49,6 +49,8 @@ var _pending_round_winner: int = -1
 
 ## Bound fighters (slot 0 = P1, slot 1 = P2). Set by versus / training scenes.
 var fighters: Array = []
+## Training: infinite timer + KO resets positions/health instead of match end.
+var training_mode: bool = false
 
 
 func _ready() -> void:
@@ -66,6 +68,7 @@ func _physics_process(delta: float) -> void:
 
 func start_match(fighter_nodes: Array) -> void:
 	fighters = fighter_nodes
+	training_mode = MatchSetup.is_training()
 	round_index = 0
 	p1_wins = 0
 	p2_wins = 0
@@ -174,6 +177,12 @@ func _tick_fight() -> void:
 
 
 func _tick_round_timer() -> void:
+	if training_mode:
+		# Infinite practice clock — keep UI at full for readability.
+		if round_ticks_left != ROUND_TIME_SECONDS * FixedTick.FIXED_TICK_HZ:
+			round_ticks_left = ROUND_TIME_SECONDS * FixedTick.FIXED_TICK_HZ
+			timer_changed.emit(get_seconds_left())
+		return
 	var prev_sec := get_seconds_left()
 	round_ticks_left = maxi(0, round_ticks_left - 1)
 	var sec := get_seconds_left()
@@ -184,6 +193,8 @@ func _tick_round_timer() -> void:
 
 
 func _resolve_timeout() -> void:
+	if training_mode:
+		return
 	if fighters.size() < 2:
 		return
 	var p1: FighterController = fighters[0]
@@ -204,12 +215,26 @@ func _check_ko() -> void:
 	var p2: FighterController = fighters[1]
 	var p1_dead := p1 != null and p1.health <= 0.0
 	var p2_dead := p2 != null and p2.health <= 0.0
+	if training_mode:
+		if p1_dead or p2_dead:
+			_training_reset()
+		return
 	if p1_dead and p2_dead:
 		_end_round(-1)
 	elif p1_dead:
 		_end_round(1)
 	elif p2_dead:
 		_end_round(0)
+
+
+func _training_reset() -> void:
+	## Soft reset after a practice KO — stay in FIGHTING, no round score.
+	_reset_fighters_for_round()
+	_set_fighters_input(true)
+	_hitstop_left = 0
+	round_ticks_left = ROUND_TIME_SECONDS * FixedTick.FIXED_TICK_HZ
+	timer_changed.emit(get_seconds_left())
+
 
 
 func _end_round(winner_slot: int) -> void:

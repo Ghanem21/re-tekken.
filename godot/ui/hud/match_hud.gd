@@ -11,11 +11,14 @@ extends Control
 @onready var rematch_button: Button = $RematchButton
 @onready var stage_label: Label = $StageLabel
 @onready var cpu_toggle: Button = $CpuToggle
+@onready var dummy_button: Button = $DummyButton
 
 var _banner_ticks: int = 0
 var _p2_base_name: String = "P2"
 var _cpu_on: bool = false
 var _cpu_callback: Callable = Callable()
+var _dummy_callback: Callable = Callable()
+var _training_ui: bool = false
 
 
 func _ready() -> void:
@@ -23,6 +26,9 @@ func _ready() -> void:
 	rematch_button.pressed.connect(_on_rematch_pressed)
 	if cpu_toggle != null:
 		cpu_toggle.pressed.connect(_on_cpu_toggle_pressed)
+	if dummy_button != null:
+		dummy_button.visible = false
+		dummy_button.pressed.connect(_on_dummy_pressed)
 	MatchDirector.timer_changed.connect(_on_timer_changed)
 	MatchDirector.round_started.connect(_on_round_started)
 	MatchDirector.round_ended.connect(_on_round_ended)
@@ -60,10 +66,34 @@ func set_stage_name(stage_name: String) -> void:
 
 
 func bind_cpu_toggle(is_cpu: bool, callback: Callable) -> void:
+	_training_ui = false
 	_cpu_on = is_cpu
 	_cpu_callback = callback
+	if cpu_toggle != null:
+		cpu_toggle.visible = true
+	if dummy_button != null:
+		dummy_button.visible = false
 	_refresh_cpu_toggle()
 	_refresh_p2_label()
+
+
+func bind_training_dummy(label: String, callback: Callable) -> void:
+	_training_ui = true
+	_dummy_callback = callback
+	_cpu_on = true
+	if cpu_toggle != null:
+		cpu_toggle.visible = false
+	if dummy_button != null:
+		dummy_button.visible = true
+		dummy_button.text = label
+	_refresh_p2_label()
+	if round_label != null:
+		round_label.text = "TRAINING"
+
+
+func set_dummy_label(label: String) -> void:
+	if dummy_button != null:
+		dummy_button.text = label
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -88,12 +118,18 @@ func _on_p2_health(current: float, maximum: float) -> void:
 
 
 func _on_timer_changed(seconds_left: int) -> void:
-	timer_label.text = "%02d" % seconds_left
+	if MatchDirector.training_mode:
+		timer_label.text = "∞"
+	else:
+		timer_label.text = "%02d" % seconds_left
 
 
 func _on_round_started(round_index: int) -> void:
 	rematch_button.visible = false
-	banner.text = "Round %d" % (round_index + 1)
+	if MatchDirector.training_mode:
+		banner.text = "Practice"
+	else:
+		banner.text = "Round %d" % (round_index + 1)
 	_banner_ticks = 50
 	_refresh_wins()
 
@@ -170,11 +206,21 @@ func _refresh_cpu_toggle() -> void:
 
 
 func _refresh_p2_label() -> void:
-	if _cpu_on:
+	if _training_ui:
+		p2_name.text = "%s (Dummy)" % _p2_base_name
+	elif _cpu_on:
 		p2_name.text = "%s (CPU)" % _p2_base_name
 	else:
 		p2_name.text = _p2_base_name
 
 
+func _on_dummy_pressed() -> void:
+	if _dummy_callback.is_valid():
+		_dummy_callback.call()
+
+
 func _refresh_wins() -> void:
-	round_label.text = "Rounds  %d  -  %d" % [MatchDirector.p1_wins, MatchDirector.p2_wins]
+	if MatchDirector.training_mode:
+		round_label.text = "TRAINING"
+	else:
+		round_label.text = "Rounds  %d  -  %d" % [MatchDirector.p1_wins, MatchDirector.p2_wins]

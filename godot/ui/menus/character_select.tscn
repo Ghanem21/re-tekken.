@@ -74,6 +74,7 @@ theme_override_font_sizes/font_size = 36
 text = "RE-TEKKEN"
 
 [node name="Subtitle" type="Label" parent="RootMargin/VBox/Header/BrandBlock"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.86, 0.9, 1)
 theme_override_font_sizes/font_size = 16
@@ -188,6 +189,22 @@ text = "Arena: Saltglass Pier"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
+
+[node name="DummyBlock" type="VBoxContainer" parent="RootMargin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DummyHint" type="Label" parent="RootMargin/VBox/DummyBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.92, 1)
+theme_override_font_sizes/font_size = 16
+text = "Practice dummy"
+
+[node name="DummyRow" type="HBoxContainer" parent="RootMargin/VBox/DummyBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="Footer" type="HBoxContainer" parent="RootMargin/VBox"]
 layout_mode = 2

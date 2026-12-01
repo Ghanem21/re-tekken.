@@ -84,8 +84,11 @@ def main() -> int:
             errors.append(f"missing UI file: {path.relative_to(ROOT)}")
 
     boot = (GODOT / "app/boot.gd").read_text(encoding="utf-8")
-    if "character_select.tscn" not in boot:
-        errors.append("boot.gd does not route to character_select.tscn")
+    menu = (GODOT / "ui/menus/main_menu.gd").read_text(encoding="utf-8")
+    if "main_menu.tscn" not in boot:
+        errors.append("boot.gd does not route to main_menu.tscn")
+    if "character_select.tscn" not in menu:
+        errors.append("main_menu.gd does not route to character_select.tscn")
 
     project = (GODOT / "project.godot").read_text(encoding="utf-8")
     if "MatchSetup=" not in project:

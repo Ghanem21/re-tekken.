@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://localversus001"]
+[gd_scene load_steps=17 format=3 uid="uid://localversus001"]
 
 [ext_resource type="Script" path="res://stages/local_versus.gd" id="1_vs"]
 [ext_resource type="PackedScene" uid="uid://bqfightershared01" path="res://characters/_shared/fighter.tscn" id="2_fighter"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://ai/simple_cpu_controller.gd" id="7_cpu"]
 [ext_resource type="Script" path="res://vfx/hit_spark_pool.gd" id="8_sparks"]
 [ext_resource type="Script" path="res://vfx/combat_juice.gd" id="9_juice"]
+[ext_resource type="Script" path="res://training/training_dummy_controller.gd" id="10_dummy"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.22, 0.24, 0.28, 1)
@@ -111,6 +112,10 @@ pool_size = 8
 
 [node name="CombatJuice" type="Node" parent="."]
 script = ExtResource("9_juice")
+
+[node name="TrainingDummy" type="Node" parent="."]
+script = ExtResource("10_dummy")
+dummy_slot = 1
 
 [node name="UI" type="CanvasLayer" parent="."]
 

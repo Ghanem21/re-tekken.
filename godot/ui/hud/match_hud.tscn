@@ -129,6 +129,21 @@ grow_horizontal = 0
 theme_override_font_sizes/font_size = 16
 text = "CPU: ON"
 
+
+[node name="DummyButton" type="Button" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 86.0
+offset_right = -24.0
+offset_bottom = 126.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 15
+text = "Dummy: Stand"
+
 [node name="RematchButton" type="Button" parent="."]
 visible = false
 layout_mode = 1

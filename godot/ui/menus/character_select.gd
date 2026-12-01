@@ -1,7 +1,8 @@
-## Character select — all 25 bible public names + stage pick, then local versus.
+## Character select — roster + stage pick, then versus or training practice.
 extends Control
 
 @export var versus_scene: PackedScene
+@export var menu_scene: PackedScene
 
 @onready var grid: GridContainer = %RosterGrid
 @onready var p1_portrait: CharacterPortraitStub = %P1Portrait
@@ -16,28 +17,34 @@ extends Control
 @onready var stage_row: HBoxContainer = %StageRow
 @onready var stage_hint: Label = %StageHint
 @onready var cpu_toggle: CheckButton = %CpuToggle
+@onready var subtitle: Label = %Subtitle
+@onready var dummy_row: HBoxContainer = %DummyRow
 
 var _roster: Array[CharacterDef] = []
 var _stages: Array[StageDef] = []
 var _cells: Array[Button] = []
 var _stage_buttons: Array[Button] = []
+var _dummy_buttons: Array[Button] = []
 var _picking_slot: int = 0  # 0 = P1, 1 = P2
 
 
 func _ready() -> void:
 	if versus_scene == null:
 		versus_scene = load("res://stages/local_versus.tscn") as PackedScene
+	if menu_scene == null:
+		menu_scene = load("res://ui/menus/main_menu.tscn") as PackedScene
 	_roster = RosterCatalog.load_all()
 	_stages = StageCatalog.load_all()
 	MatchSetup.ensure_stage()
 	_build_grid()
 	_build_stage_row()
+	_build_dummy_row()
 	fight_button.pressed.connect(_on_fight_pressed)
 	fight_button.disabled = true
 	if cpu_toggle != null:
 		cpu_toggle.button_pressed = MatchSetup.p2_is_cpu
 		cpu_toggle.toggled.connect(_on_cpu_toggled)
-		_refresh_cpu_label()
+	_apply_mode_chrome()
 	_refresh_panels()
 	status_label.text = "%d fighters · %d stages" % [_roster.size(), _stages.size()]
 	if _roster.size() != RosterCatalog.expected_count():
@@ -50,6 +57,24 @@ func _ready() -> void:
 			"Character select expected %d stages, got %d"
 			% [StageCatalog.expected_count(), _stages.size()]
 		)
+
+
+func _apply_mode_chrome() -> void:
+	var training := MatchSetup.is_training()
+	if subtitle != null:
+		subtitle.text = (
+			"Aegis Circuit — Training Setup"
+			if training
+			else "Aegis Circuit — Character Select"
+		)
+	fight_button.text = "PRACTICE" if training else "FIGHT"
+	if cpu_toggle != null:
+		cpu_toggle.visible = not training
+	if dummy_row != null:
+		dummy_row.visible = training
+		dummy_row.get_parent().visible = training
+	_refresh_cpu_label()
+	_refresh_dummy_buttons()
 
 
 func _build_grid() -> void:
@@ -84,6 +109,23 @@ func _build_stage_row() -> void:
 	_refresh_stage_buttons()
 
 
+func _build_dummy_row() -> void:
+	if dummy_row == null:
+		return
+	for child in dummy_row.get_children():
+		child.queue_free()
+	_dummy_buttons.clear()
+	for mode in TrainingDummy.MODE_ORDER:
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(150, 44)
+		btn.toggle_mode = true
+		btn.text = TrainingDummy.label_for(mode).replace("Dummy: ", "")
+		btn.focus_mode = Control.FOCUS_ALL
+		btn.pressed.connect(_on_dummy_mode_pressed.bind(mode))
+		dummy_row.add_child(btn)
+		_dummy_buttons.append(btn)
+
+
 func _style_stage_button(btn: Button, stage: StageDef, selected: bool) -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = stage.floor_color.darkened(0.15 if selected else 0.35)
@@ -107,6 +149,13 @@ func _on_stage_pressed(stage: StageDef) -> void:
 	_refresh_stage_buttons()
 
 
+func _on_dummy_mode_pressed(mode: StringName) -> void:
+	MatchSetup.dummy_mode = mode
+	MatchSetup.p2_is_cpu = TrainingDummy.is_cpu_mode(mode)
+	_refresh_dummy_buttons()
+	_refresh_panels()
+
+
 func _refresh_stage_buttons() -> void:
 	var current := MatchSetup.ensure_stage()
 	var current_id := current.stage_id if current != null else ""
@@ -119,6 +168,15 @@ func _refresh_stage_buttons() -> void:
 		stage_hint.text = "Arena: %s" % current.public_name
 	else:
 		stage_hint.text = "Arena: —"
+
+
+func _refresh_dummy_buttons() -> void:
+	if not MatchSetup.is_training():
+		return
+	for i in range(_dummy_buttons.size()):
+		var mode: StringName = TrainingDummy.MODE_ORDER[i]
+		var selected := mode == MatchSetup.dummy_mode
+		_dummy_buttons[i].button_pressed = selected
 
 
 func _on_fighter_pressed(def: CharacterDef) -> void:
@@ -138,15 +196,19 @@ func _refresh_panels() -> void:
 	_apply_side(p2_portrait, p2_name, p2_meta, MatchSetup.p2_character, "P2")
 	_update_cell_tags()
 	_refresh_stage_buttons()
+	_refresh_dummy_buttons()
 	var both := MatchSetup.has_both()
 	fight_button.disabled = not both
 	if both:
-		prompt_label.text = "Ready — pick arena if needed, then FIGHT"
+		if MatchSetup.is_training():
+			prompt_label.text = "Ready — set dummy options, then PRACTICE"
+		else:
+			prompt_label.text = "Ready — pick arena if needed, then FIGHT"
 	elif MatchSetup.p1_character == null:
 		prompt_label.text = "Pick Player 1"
 		_picking_slot = 0
 	else:
-		prompt_label.text = "Pick Player 2"
+		prompt_label.text = "Pick Dummy / Player 2" if MatchSetup.is_training() else "Pick Player 2"
 		_picking_slot = 1
 
 
@@ -161,8 +223,11 @@ func _apply_side(
 	portrait.set_selected(def != null)
 	portrait.set_character(def)
 	var side_tag := tag
-	if tag == "P2" and MatchSetup.p2_is_cpu:
-		side_tag = "P2 CPU"
+	if tag == "P2":
+		if MatchSetup.is_training():
+			side_tag = "DUMMY"
+		elif MatchSetup.p2_is_cpu:
+			side_tag = "P2 CPU"
 	if def == null:
 		name_label.text = "— choose —"
 		meta.text = side_tag
@@ -192,6 +257,8 @@ func _update_cell_tags() -> void:
 
 
 func _on_cpu_toggled(pressed: bool) -> void:
+	if MatchSetup.is_training():
+		return
 	MatchSetup.p2_is_cpu = pressed
 	_refresh_cpu_label()
 	_refresh_panels()
@@ -210,7 +277,10 @@ func _on_fight_pressed() -> void:
 	if versus_scene == null:
 		push_error("Character select: missing local_versus.tscn")
 		return
-	MatchSetup.p2_is_cpu = cpu_toggle.button_pressed if cpu_toggle != null else MatchSetup.p2_is_cpu
+	if MatchSetup.is_training():
+		MatchSetup.p2_is_cpu = TrainingDummy.is_cpu_mode(MatchSetup.dummy_mode)
+	elif cpu_toggle != null:
+		MatchSetup.p2_is_cpu = cpu_toggle.button_pressed
 	get_tree().change_scene_to_packed(versus_scene)
 
 
@@ -219,10 +289,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_fight_pressed()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel"):
-		MatchSetup.clear()
-		_picking_slot = 0
-		if cpu_toggle != null:
-			cpu_toggle.button_pressed = MatchSetup.p2_is_cpu
-			_refresh_cpu_label()
-		_refresh_panels()
+		# Back to main menu so Versus/Training can be re-picked.
+		if menu_scene != null:
+			get_tree().change_scene_to_packed(menu_scene)
+		else:
+			MatchSetup.clear()
+			_picking_slot = 0
+			_refresh_panels()
 		get_viewport().set_input_as_handled()

@@ -1,14 +1,13 @@
-## App boot — routes through character select into local versus.
+## App boot — routes through main menu (Versus / Training).
 extends Node
 
-@export var select_scene: PackedScene
+@export var menu_scene: PackedScene
 
 
 func _ready() -> void:
-	if select_scene == null:
-		select_scene = load("res://ui/menus/character_select.tscn") as PackedScene
-	if select_scene != null:
-		# Deferred so Boot can finish entering the tree before the swap.
-		get_tree().change_scene_to_packed.call_deferred(select_scene)
+	if menu_scene == null:
+		menu_scene = load("res://ui/menus/main_menu.tscn") as PackedScene
+	if menu_scene != null:
+		get_tree().change_scene_to_packed.call_deferred(menu_scene)
 	else:
-		push_error("Re-Tekken: missing character_select.tscn")
+		push_error("Re-Tekken: missing main_menu.tscn")
