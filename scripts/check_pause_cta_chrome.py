@@ -39,6 +39,8 @@ TSCN_MARKERS = [
 HUD_MARKERS = [
     r"PAUSE_RESUME_MIN",
     r"PAUSE_QUIT_MIN",
+    r"PAUSE_QUIT_BORDER",
+    r"QUIT_BORDER",
     r"PAUSE_SCRIM",
     r"apply_pause_resume_cta",
     r"apply_pause_quit_cta",
@@ -91,6 +93,29 @@ def main() -> int:
     m = re.search(r"PAUSE_CTA_OUTLINE\s*:=\s*(\d+)", hud)
     if m is None or int(m.group(1)) < 7:
         errors.append("hud_style.gd: PAUSE_CTA_OUTLINE must be >= 7")
+    pause_quit_a = re.search(
+        r"PAUSE_QUIT_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        hud,
+    )
+    if pause_quit_a is None or float(pause_quit_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: PAUSE_QUIT_BORDER alpha must be >= 0.55")
+    if pause_quit_a is not None and float(pause_quit_a.group(1)) > 0.86:
+        errors.append("hud_style.gd: PAUSE_QUIT_BORDER alpha must stay under soft-wash ≤0.86")
+    quit_a = re.search(
+        r"QUIT_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        hud,
+    )
+    if quit_a is None or float(quit_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: QUIT_BORDER alpha must be >= 0.55 (peer)")
+    if quit_a is not None and float(quit_a.group(1)) > 0.86:
+        errors.append("hud_style.gd: QUIT_BORDER alpha must stay under soft-wash ≤0.86")
+    # #149 MATCH_NAME_PLATE_BORDER coexistence floor.
+    match_border = re.search(
+        r"MATCH_NAME_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        hud,
+    )
+    if match_border is None or float(match_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: MATCH_NAME_PLATE_BORDER alpha must remain >= 0.55 (coexist)")
 
     # #129 BANNER tint + #128 SETUP_BADGE coexistence floors.
     m = re.search(r"BANNER_PLATE_TINT\s*:=\s*([0-9.]+)", hud)
@@ -115,7 +140,7 @@ def main() -> int:
         return 1
     print(
         "check_pause_cta_chrome: OK "
-        "(PAUSE_CTA_OUTLINE 7; BANNER_PLATE_TINT 0.32 + SETUP_BADGE 20 coexist)"
+        "(PAUSE_QUIT + QUIT borders α0.55; MATCH_NAME_PLATE_BORDER α0.55 coexist)"
     )
     return 0
 

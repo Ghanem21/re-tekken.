@@ -17,6 +17,8 @@ BANNED = ("kazuya", "heihachi", "mishima", "jin kazama", "nina williams")
 STYLE_MARKERS = [
     r"REMATCH_MIN",
     r"QUIT_MIN",
+    r"QUIT_BORDER",
+    r"PAUSE_QUIT_BORDER",
     r"REMATCH_FONT",
     r"QUIT_FONT",
     r"REMATCH_OUTLINE",
@@ -132,6 +134,29 @@ def main() -> int:
     q = re.search(r"QUIT_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
     if m and q and (m.group(1), m.group(2)) != (q.group(1), q.group(2)):
         errors.append("hud_style.gd: QUIT_MIN should match PAUSE_QUIT_MIN floors")
+    quit_a = re.search(
+        r"QUIT_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if quit_a is None or float(quit_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: QUIT_BORDER alpha must be >= 0.55")
+    if quit_a is not None and float(quit_a.group(1)) > 0.86:
+        errors.append("hud_style.gd: QUIT_BORDER alpha must stay under soft-wash ≤0.86")
+    pause_quit_a = re.search(
+        r"PAUSE_QUIT_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if pause_quit_a is None or float(pause_quit_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: PAUSE_QUIT_BORDER alpha must be >= 0.55 (peer)")
+    if pause_quit_a is not None and float(pause_quit_a.group(1)) > 0.86:
+        errors.append("hud_style.gd: PAUSE_QUIT_BORDER alpha must stay under soft-wash ≤0.86")
+    # #149 MATCH_NAME_PLATE_BORDER coexistence floor.
+    match_border = re.search(
+        r"MATCH_NAME_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if match_border is None or float(match_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: MATCH_NAME_PLATE_BORDER alpha must remain >= 0.55 (coexist)")
 
     # Scene mirror: ResultsHint ships at deepened floor.
     hint_block = re.search(
@@ -168,7 +193,7 @@ def main() -> int:
         return 1
     print(
         "check_results_cta_chrome: OK "
-        "(CTA outlines 7; BANNER_PLATE_TINT 0.32 + SETUP_BADGE 20 coexist)"
+        "(QUIT + PAUSE_QUIT borders α0.55; MATCH_NAME_PLATE_BORDER α0.55 coexist)"
     )
     return 0
 

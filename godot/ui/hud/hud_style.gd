@@ -156,7 +156,7 @@ const REMATCH_FILL := Color(0.92, 0.74, 0.22, 0.96)
 const REMATCH_BORDER := Color(1.0, 0.95, 0.7, 0.95)
 const REMATCH_TEXT := Color(0.08, 0.09, 0.1, 1.0)
 const QUIT_FILL := Color(0.12, 0.16, 0.22, 0.94)
-const QUIT_BORDER := Color(0.85, 0.9, 0.96, 0.5)
+const QUIT_BORDER := Color(0.85, 0.9, 0.96, 0.55)
 const QUIT_TEXT := Color(0.96, 0.97, 0.98, 1.0)
 ## Character-select grid floors — oversized tiles/labels, clearer focus, no clutter.
 const SELECT_CELL_MIN := Vector2(148, 176)
@@ -420,7 +420,7 @@ const PAUSE_RESUME_FILL := Color(0.92, 0.74, 0.22, 0.96)
 const PAUSE_RESUME_BORDER := Color(1.0, 0.95, 0.7, 0.95)
 const PAUSE_RESUME_TEXT := Color(0.08, 0.09, 0.1, 1.0)
 const PAUSE_QUIT_FILL := Color(0.12, 0.16, 0.22, 0.94)
-const PAUSE_QUIT_BORDER := Color(0.85, 0.9, 0.96, 0.5)
+const PAUSE_QUIT_BORDER := Color(0.85, 0.9, 0.96, 0.55)
 const PAUSE_QUIT_TEXT := Color(0.96, 0.97, 0.98, 1.0)
 
 
