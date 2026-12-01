@@ -73,19 +73,28 @@ def main() -> int:
             r"MIN_ATTACK_BTN",
             r"MIN_STICK",
             r"MIN_OPACITY",
+            r"MIN_BLOCK_BTN",
+            r"MIN_DASH_BTN",
             r"apply_attack_button",
+            r"apply_readable_captions",
+            r"L PUNCH",
+            r"BLOCK",
         ],
     )
     pad_style = (GODOT / "ui" / "virtual_pad" / "pad_style.gd").read_text(encoding="utf-8")
     m = re.search(r"MIN_ATTACK_BTN\s*:=\s*([0-9.]+)", pad_style)
-    if m is None or float(m.group(1)) < 120.0:
-        errors.append("pad_style.gd: MIN_ATTACK_BTN must be >= 120 for kid/phone hit targets")
+    if m is None or float(m.group(1)) < 132.0:
+        errors.append("pad_style.gd: MIN_ATTACK_BTN must be >= 132 for kid/phone hit targets")
     m = re.search(r"MIN_STICK\s*:=\s*([0-9.]+)", pad_style)
-    if m is None or float(m.group(1)) < 260.0:
-        errors.append("pad_style.gd: MIN_STICK must be >= 260")
+    if m is None or float(m.group(1)) < 280.0:
+        errors.append("pad_style.gd: MIN_STICK must be >= 280")
     m = re.search(r"MIN_OPACITY\s*:=\s*([0-9.]+)", pad_style)
-    if m is None or float(m.group(1)) < 0.65:
-        errors.append("pad_style.gd: MIN_OPACITY must be >= 0.65")
+    if m is None or float(m.group(1)) < 0.7:
+        errors.append("pad_style.gd: MIN_OPACITY must be >= 0.7")
+    errors += must_contain(
+        GODOT / "ui" / "virtual_pad" / "virtual_pad.gd",
+        [r"apply_readable_captions", r"MIN_BLOCK_BTN", r"MIN_DASH_BTN"],
+    )
 
     settings = (GODOT / "app" / "settings_stub.gd").read_text(encoding="utf-8")
     m = re.search(r"virtual_pad_opacity:\s*float\s*=\s*([0-9.]+)", settings)

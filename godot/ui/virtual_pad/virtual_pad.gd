@@ -60,7 +60,7 @@ func apply_settings(settings: SettingsStub) -> void:
 
 
 func _apply_visual_style() -> void:
-	modulate = Color(1, 1, 1, clampf(_opacity, PadStyle.MIN_OPACITY, 0.92))
+	modulate = Color(1, 1, 1, clampf(_opacity, PadStyle.MIN_OPACITY, 0.94))
 	PadStyle.apply_stick_panels(stick_base, stick_knob)
 	PadStyle.apply_hint(stick_hint)
 	PadStyle.apply_attack_button(btn_lp)
@@ -69,6 +69,7 @@ func _apply_visual_style() -> void:
 	PadStyle.apply_attack_button(btn_rk)
 	PadStyle.apply_block_button(btn_block)
 	PadStyle.apply_dash_button(btn_dash)
+	PadStyle.apply_readable_captions(btn_lp, btn_rp, btn_lk, btn_rk, btn_block, btn_dash)
 	for b in [btn_lp, btn_rp, btn_lk, btn_rk, btn_block, btn_dash]:
 		b.focus_mode = Control.FOCUS_NONE
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -82,9 +83,9 @@ func _layout_pad() -> void:
 	if vp.x <= 1.0 or vp.y <= 1.0:
 		vp = get_viewport_rect().size
 	var s := clampf(_scale, 0.95, 1.35)
-	var margin := 22.0 * s
+	var margin := 20.0 * s
 	var stick_size := Vector2(PadStyle.MIN_STICK, PadStyle.MIN_STICK) * s
-	var cluster := Vector2(520, 360) * s
+	var cluster := Vector2(560, 390) * s
 
 	root_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -106,15 +107,15 @@ func _layout_pad() -> void:
 func _place_attack_cluster(s: float) -> void:
 	## Arcade diamond: RP top, LP left, RK right, LK bottom; Block / Dash beside.
 	var btn := PadStyle.MIN_ATTACK_BTN * s
-	var gap := 16.0 * s
-	var origin := Vector2(24.0 * s, 28.0 * s)
+	var gap := 18.0 * s
+	var origin := Vector2(20.0 * s, 24.0 * s)
 	_set_btn(btn_rp, origin + Vector2(btn + gap * 0.5, 0.0), btn)
 	_set_btn(btn_lp, origin + Vector2(0.0, btn * 0.55), btn)
 	_set_btn(btn_rk, origin + Vector2(btn * 1.15 + gap, btn * 0.55), btn)
 	_set_btn(btn_lk, origin + Vector2(btn + gap * 0.5, btn * 1.1), btn)
-	var side_x := origin.x + btn * 2.35 + gap * 2.0
-	_set_btn(btn_block, Vector2(side_x, origin.y + btn * 0.3), Vector2(112.0 * s, 100.0 * s))
-	_set_btn(btn_dash, Vector2(side_x, origin.y + btn * 1.2), Vector2(112.0 * s, 84.0 * s))
+	var side_x := origin.x + btn * 2.4 + gap * 2.0
+	_set_btn(btn_block, Vector2(side_x, origin.y + btn * 0.25), PadStyle.MIN_BLOCK_BTN * s)
+	_set_btn(btn_dash, Vector2(side_x, origin.y + btn * 1.15), PadStyle.MIN_DASH_BTN * s)
 
 
 func _set_btn(button: Button, pos: Vector2, size_val) -> void:
