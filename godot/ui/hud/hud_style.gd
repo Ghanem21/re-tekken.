@@ -109,6 +109,14 @@ const STUN_PLATE := Color(0.12, 0.06, 0.02, 0.82)
 const BLOCK_PLATE := Color(0.04, 0.12, 0.18, 0.82)
 const BLOCK_FLASH_ALPHA := 0.3
 const HIT_FLASH_ALPHA_MAX := 0.34
+## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
+const DAMAGE_HIT_SIZE := 40
+const DAMAGE_HIT_OUTLINE := 8
+const DAMAGE_BLOCK_SIZE := 30
+const DAMAGE_BLOCK_OUTLINE := 8
+const DAMAGE_HIT_FG := Color(1.0, 0.9, 0.32, 1.0)
+const DAMAGE_BLOCK_FG := Color(0.68, 0.9, 1.0, 1.0)
+const DAMAGE_POP_MIN := Vector2(148, 48)
 
 
 static func apply_outlined_label(label: Label, size: int, fg: Color = LABEL_FG, outline: int = 6) -> void:
@@ -219,6 +227,17 @@ static func apply_stun_label(label: Label, blocked: bool) -> void:
 		apply_outlined_label(label, BLOCK_LABEL_SIZE, BLOCK_FG, BLOCK_LABEL_OUTLINE)
 	else:
 		apply_outlined_label(label, STUN_LABEL_SIZE, STUN_FG, STUN_LABEL_OUTLINE)
+
+
+static func apply_damage_pop(label: Label, blocked: bool) -> void:
+	## Floating combat numeral — HIT amber vs BLOCK ice, heavy outline for phones.
+	if label == null:
+		return
+	if blocked:
+		apply_outlined_label(label, DAMAGE_BLOCK_SIZE, DAMAGE_BLOCK_FG, DAMAGE_BLOCK_OUTLINE)
+	else:
+		apply_outlined_label(label, DAMAGE_HIT_SIZE, DAMAGE_HIT_FG, DAMAGE_HIT_OUTLINE)
+	label.custom_minimum_size = DAMAGE_POP_MIN
 
 
 static func apply_setup_prompt(label: Label, ready: bool = false) -> void:

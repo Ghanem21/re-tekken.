@@ -2,10 +2,10 @@
 class_name DamagePop
 extends Label
 
-const LIFE := 0.85
+const LIFE := 0.9
 
 var _age: float = 0.0
-var _rise: float = 48.0
+var _rise: float = 56.0
 
 
 static func spawn(parent: Control, at: Vector2, amount: float, blocked: bool) -> void:
@@ -22,13 +22,8 @@ func _setup(at: Vector2, amount: float, blocked: bool) -> void:
 	z_index = 20
 	text = "BLOCK" if blocked else str(int(round(amount)))
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if blocked:
-		HudStyle.apply_outlined_label(
-			self, HudStyle.BLOCK_LABEL_SIZE, HudStyle.BLOCK_FG, HudStyle.BLOCK_LABEL_OUTLINE
-		)
-	else:
-		HudStyle.apply_outlined_label(self, 34, Color(1.0, 0.92, 0.35), 6)
-	custom_minimum_size = Vector2(120, 40)
+	# Distinct HIT amber vs BLOCK ice via HudStyle floors — outline only, no glow.
+	HudStyle.apply_damage_pop(self, blocked)
 	size = custom_minimum_size
 	pivot_offset = size * 0.5
 
@@ -37,7 +32,8 @@ func _process(delta: float) -> void:
 	_age += delta
 	var t := clampf(_age / LIFE, 0.0, 1.0)
 	position.y -= _rise * delta
+	# Fade only — keep solid color readable; no brighten/glow pulse.
 	modulate.a = 1.0 - t
-	scale = Vector2.ONE * (1.0 + 0.15 * (1.0 - t))
+	scale = Vector2.ONE * (1.0 + 0.12 * (1.0 - t))
 	if _age >= LIFE:
 		queue_free()

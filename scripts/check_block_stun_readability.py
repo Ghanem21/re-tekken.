@@ -90,14 +90,10 @@ def main() -> int:
             r'name="StunLabel"',
         ],
     )
-    errors += must_contain(
-        GODOT / "ui/hud/damage_pop.gd",
-        [
-            r"HudStyle\.BLOCK_LABEL_SIZE",
-            r"HudStyle\.BLOCK_FG",
-            r"HudStyle\.BLOCK_LABEL_OUTLINE",
-        ],
-    )
+    # Damage popup BLOCK cue may use dedicated DAMAGE_BLOCK_* floors via apply_damage_pop.
+    pop = (GODOT / "ui/hud/damage_pop.gd").read_text(encoding="utf-8")
+    if "apply_damage_pop" not in pop and "BLOCK_LABEL_SIZE" not in pop and "DAMAGE_BLOCK" not in pop:
+        errors.append("damage_pop.gd: BLOCK cue floors missing (apply_damage_pop / DAMAGE_BLOCK_*)")
 
     for rel in (
         "ui/hud/hud_style.gd",
