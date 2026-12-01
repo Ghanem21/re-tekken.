@@ -51,6 +51,8 @@ var _jump_started: bool = false
 var _active_boost_applied: bool = false
 ## Frames spent in BLOCK this hold — used for soft PERFECT cue only.
 var block_age_frames: int = 0
+## Presentation-only — held down while grounded free stance reads as DUCK cue.
+var holding_down: bool = false
 
 ## Visual root — color-block silhouette placeholder until authored meshes land.
 @onready var visual_root: Node3D = $Visual
@@ -108,6 +110,7 @@ func reset_for_round(origin: Vector3, face: float) -> void:
 	_jump_started = false
 	_active_boost_applied = false
 	block_age_frames = 0
+	holding_down = false
 	_prev_buttons.clear()
 	_set_state(FighterState.IDLE)
 	health_changed.emit(health, get_max_health())
@@ -121,6 +124,7 @@ func sim_tick(_tick: int) -> void:
 	else:
 		actions = _neutral_actions()
 
+	holding_down = bool(actions.get("down", false))
 	_face_opponent_if_free()
 	_update_state(actions)
 	if state == FighterState.BLOCK:
@@ -471,6 +475,13 @@ func can_be_hit() -> bool:
 
 func is_blocking() -> bool:
 	return state == FighterState.BLOCK
+
+
+func is_presentation_crouch() -> bool:
+	## Soft DUCK cue (presentation-only) — down held on floor in free stance / block; no combat rule change.
+	if not holding_down or not is_on_floor():
+		return false
+	return state == FighterState.IDLE or state == FighterState.WALK or state == FighterState.BLOCK
 
 
 func apply_hit(move: MoveDef, attack_facing: float) -> Dictionary:

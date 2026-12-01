@@ -300,6 +300,15 @@ const SIDE_TRAIL_ALPHA_MAX := 0.34
 const SIDE_FLASH_HOLD := 0.14
 const SIDE_FLASH_DECAY := 0.16
 const SIDE_TRAIL_HOLD := 0.22
+## Crouch / duck floors — soft steel cue α ≤ ~0.34, distinct from SIDE/BLOCK, no wash.
+const CROUCH_LABEL_SIZE := 28
+const CROUCH_LABEL_OUTLINE := 7
+const CROUCH_FG := Color(0.72, 0.84, 0.98, 1.0)
+const CROUCH_PLATE := Color(0.04, 0.07, 0.12, 0.82)
+const CROUCH_FLASH_ALPHA := 0.24
+const CROUCH_FLASH_ALPHA_MAX := 0.34
+const CROUCH_FLASH_HOLD := 0.14
+const CROUCH_FLASH_DECAY := 0.16
 ## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
 const DAMAGE_HIT_SIZE := 40
 const DAMAGE_HIT_OUTLINE := 8
@@ -818,6 +827,21 @@ static func apply_side_label(label: Label) -> void:
 	if label == null:
 		return
 	apply_outlined_label(label, SIDE_LABEL_SIZE, SIDE_FG, SIDE_LABEL_OUTLINE)
+
+
+static func apply_crouch_plate(plate: ColorRect) -> void:
+	## Soft DUCK plate — crouch cue for kids on phone, no glow spam.
+	if plate == null:
+		return
+	plate.color = CROUCH_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_crouch_label(label: Label) -> void:
+	if label == null:
+		return
+	apply_outlined_label(label, CROUCH_LABEL_SIZE, CROUCH_FG, CROUCH_LABEL_OUTLINE)
 
 
 static func apply_damage_pop(label: Label, blocked: bool) -> void:
