@@ -33,6 +33,10 @@ Mobile default pairs `simplified_specials` + `mobile`.
 
 Keyboard and joypad maps in `project.godot` (`p1_*` / `p2_*`) remain the physical path. Virtual overlay merges on top when the on-screen pad is used (editor preview / phone).
 
+## Simple CPU opponent
+
+`SimpleCpuController` (`godot/ai/`) drives **P2** through the same `InputAdapter` virtual API (approach, block, poke, occasional down+LP special). Toggle on character select (`MatchSetup.p2_is_cpu`) or the versus HUD. When CPU is on, P2 device input is muted so keyboard cannot fight the brain.
+
 ## Smoke
 
 - Static: `python3 scripts/check_mobile_controls.py`

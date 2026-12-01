@@ -50,6 +50,11 @@ REQUIRED_UI = [
     GODOT / "app/match_setup.gd",
 ]
 
+REQUIRED_SELECT_MARKERS = [
+    (GODOT / "ui/menus/character_select.tscn", [r'name="CpuToggle"', r"CheckButton"]),
+    (GODOT / "app/match_setup.gd", [r"p2_is_cpu"]),
+]
+
 
 def parse_tres_field(text: str, key: str) -> str | None:
     m = re.search(rf'^{re.escape(key)}\s*=\s*"([^"]*)"', text, re.M)
@@ -115,6 +120,12 @@ def main() -> int:
     for folder in FOLDERS:
         if folder not in catalog:
             errors.append(f"RosterCatalog missing folder {folder}")
+
+    for path, patterns in REQUIRED_SELECT_MARKERS:
+        text = path.read_text(encoding="utf-8")
+        for pat in patterns:
+            if re.search(pat, text, re.M) is None:
+                errors.append(f"{path.relative_to(ROOT)}: missing /{pat}/")
 
     if errors:
         print("FAIL")

@@ -6,6 +6,8 @@ extends Node
 var p1_character: CharacterDef
 var p2_character: CharacterDef
 var stage: StageDef
+## When true, P2 is driven by SimpleCpuController via InputAdapter.
+var p2_is_cpu: bool = true
 
 
 func _ready() -> void:
@@ -16,6 +18,7 @@ func _ready() -> void:
 func clear() -> void:
 	p1_character = null
 	p2_character = null
+	p2_is_cpu = true
 	# Keep last stage pick across rematch clears from select cancel;
 	# reset to default if unset.
 	if stage == null:

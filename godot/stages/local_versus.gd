@@ -2,6 +2,7 @@
 ##
 ## CharacterDefs + StageDef come from MatchSetup (select screen). Scene defaults
 ## remain C01/C02 + Saltglass Pier only as editor fallback when MatchSetup is empty.
+## Optional SimpleCpuController drives P2 through InputAdapter when enabled.
 extends Node3D
 
 @onready var stage_root: Node3D = $Stage
@@ -9,6 +10,7 @@ extends Node3D
 @onready var p2: FighterController = $Fighters/P2
 @onready var camera: Camera3D = $Camera3D
 @onready var hud = $UI/MatchHUD
+@onready var cpu: SimpleCpuController = $SimpleCpu
 
 
 func _ready() -> void:
@@ -22,7 +24,26 @@ func _ready() -> void:
 		hud.bind_fighters(p1, p2)
 	if hud != null and hud.has_method("set_stage_name") and stage_def != null:
 		hud.set_stage_name(stage_def.public_name)
+	_configure_cpu(MatchSetup.p2_is_cpu)
+	if hud != null and hud.has_method("bind_cpu_toggle"):
+		hud.bind_cpu_toggle(MatchSetup.p2_is_cpu, Callable(self, "set_cpu_enabled"))
 	MatchDirector.start_match([p1, p2])
+
+
+func set_cpu_enabled(is_enabled: bool) -> void:
+	MatchSetup.p2_is_cpu = is_enabled
+	_configure_cpu(is_enabled)
+
+
+func _configure_cpu(is_enabled: bool) -> void:
+	if cpu == null:
+		return
+	cpu.configure(1, p2, p1, is_enabled)
+
+
+func _exit_tree() -> void:
+	InputAdapter.set_device_muted(1, false)
+	InputAdapter.clear_virtual(1)
 
 
 func _process(_delta: float) -> void:
