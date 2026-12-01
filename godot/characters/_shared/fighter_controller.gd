@@ -189,8 +189,11 @@ func _update_state(actions: Dictionary) -> void:
 				_set_state(FighterState.IDLE)
 			elif _wants_attack(actions):
 				_begin_attack(actions)
-		FighterState.ATTACK, FighterState.SPECIAL:
-			_tick_attack_active()
+		FighterState.ATTACK, FighterState.SPECIAL, FighterState.THROW:
+			if _try_cancel(actions):
+				pass
+			else:
+				_tick_attack_active()
 		FighterState.HITSTUN:
 			stun_frames -= 1
 			if stun_frames <= 0:
@@ -235,8 +238,17 @@ func _update_ground_neutral(actions: Dictionary) -> void:
 
 
 func _wants_attack(actions: Dictionary) -> bool:
-	return _edge(actions, "lp") or _edge(actions, "rp") \
+	return _wants_throw(actions) or _edge(actions, "lp") or _edge(actions, "rp") \
 		or _edge(actions, "lk") or _edge(actions, "rk")
+
+
+func _wants_throw(actions: Dictionary) -> bool:
+	## Compact throw: LP+LK pressed together (either edge while the other is held).
+	var lp := bool(actions.get("lp", false))
+	var lk := bool(actions.get("lk", false))
+	if not (lp and lk):
+		return false
+	return _edge(actions, "lp") or _edge(actions, "lk")
 
 
 func _edge(actions: Dictionary, key: String) -> bool:
@@ -250,6 +262,10 @@ func _store_prev_buttons(actions: Dictionary) -> void:
 
 func _begin_attack(actions: Dictionary) -> void:
 	var move_id := _resolve_move_id(actions)
+	_start_move(move_id)
+
+
+func _start_move(move_id: StringName) -> void:
 	var move: MoveDef = null
 	if character_def != null:
 		move = character_def.find_move(move_id)
@@ -259,14 +275,37 @@ func _begin_attack(actions: Dictionary) -> void:
 	move_frame = 0
 	move_has_hit = false
 	_active_boost_applied = false
-	if move_id == &"special":
+	if move.is_throw:
+		_set_state(FighterState.THROW)
+	elif move_id == &"special":
 		_set_state(FighterState.SPECIAL)
 	else:
 		_set_state(FighterState.ATTACK)
 
 
+func _try_cancel(actions: Dictionary) -> bool:
+	if current_move == null:
+		return false
+	if current_move.cancel_on_hit_only and not move_has_hit:
+		return false
+	if not current_move.allows_cancel_at(move_frame):
+		return false
+	if not _wants_attack(actions):
+		return false
+	var next_id := _resolve_cancel_move_id(actions)
+	if next_id == &"":
+		return false
+	if not current_move.can_cancel_into(next_id):
+		return false
+	_start_move(next_id)
+	return current_move != null and current_move.move_id == next_id
+
+
 func _resolve_move_id(actions: Dictionary) -> StringName:
 	var down := bool(actions.get("down", false))
+	# Throw beats normals when LP+LK land together.
+	if _wants_throw(actions) and character_def != null and character_def.find_move(&"throw") != null:
+		return &"throw"
 	# Simplified mobile special / launcher paths (held down + button).
 	if down and _edge(actions, "rk"):
 		return &"launcher"
@@ -283,6 +322,36 @@ func _resolve_move_id(actions: Dictionary) -> StringName:
 	return &"lp"
 
 
+func _resolve_cancel_move_id(actions: Dictionary) -> StringName:
+	## Prefer string follow-ups when listed in cancel_into; fall back to normals.
+	if current_move == null:
+		return &""
+	var candidates: Array[StringName] = []
+	if _wants_throw(actions):
+		candidates.append(&"throw")
+	var down := bool(actions.get("down", false))
+	if down and _edge(actions, "rk"):
+		candidates.append(&"launcher")
+	if down and _edge(actions, "lp"):
+		candidates.append(&"special")
+	if _edge(actions, "lp"):
+		candidates.append(&"string_a")
+		candidates.append(&"lp")
+	if _edge(actions, "rp"):
+		candidates.append(&"string_b")
+		candidates.append(&"rp")
+	if _edge(actions, "lk"):
+		candidates.append(&"lk")
+	if _edge(actions, "rk"):
+		candidates.append(&"string_b")
+		candidates.append(&"rk")
+	for candidate in candidates:
+		if current_move.can_cancel_into(candidate) and character_def != null \
+				and character_def.find_move(candidate) != null:
+			return candidate
+	return &""
+
+
 func _tick_attack_active() -> void:
 	if current_move == null:
 		_set_state(FighterState.IDLE)
@@ -295,6 +364,8 @@ func _tick_attack_active() -> void:
 
 func _finalize_attack_frame() -> void:
 	if current_move == null:
+		return
+	if state != FighterState.ATTACK and state != FighterState.SPECIAL and state != FighterState.THROW:
 		return
 	move_frame += 1
 	if move_frame >= current_move.total_frames():
@@ -328,7 +399,7 @@ func _apply_locomotion(actions: Dictionary) -> void:
 			if absf(h) > 0.1:
 				dash_dir = signf(h)
 			velocity.x = dash_dir * dash
-		FighterState.BLOCK, FighterState.ATTACK, FighterState.SPECIAL, FighterState.WAKEUP:
+		FighterState.BLOCK, FighterState.ATTACK, FighterState.SPECIAL, FighterState.THROW, FighterState.WAKEUP:
 			velocity.x = move_toward(velocity.x, 0.0, walk * 0.35)
 		FighterState.HITSTUN, FighterState.KNOCKDOWN:
 			pass
@@ -371,7 +442,7 @@ func get_pushbox_aabb() -> AABB:
 func get_active_hitbox_aabb() -> AABB:
 	if current_move == null or move_has_hit:
 		return AABB()
-	if state != FighterState.ATTACK and state != FighterState.SPECIAL:
+	if state != FighterState.ATTACK and state != FighterState.SPECIAL and state != FighterState.THROW:
 		return AABB()
 	if not current_move.is_active_on_frame(move_frame):
 		return AABB()
@@ -398,7 +469,8 @@ func apply_hit(move: MoveDef, attack_facing: float) -> Dictionary:
 		return result
 
 	var blocked := false
-	if is_blocking():
+	# Throws are unblockable by design (close-range command grab).
+	if is_blocking() and not move.is_throw:
 		if move.hit_height == MoveDef.HitHeight.LOW:
 			blocked = false
 		else:
