@@ -1,7 +1,7 @@
-## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / wall / air / danger flash.
+## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / launch / wall / air / danger flash.
 ##
 ## Listens to MatchDirector.hit_connected + round_ended. Does not change combat rules.
-## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / wall / air / danger without wash.
+## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / launch / wall / air / danger without wash.
 class_name CombatJuice
 extends Node
 
@@ -421,7 +421,7 @@ func _trigger_flash(
 	if _flash == null:
 		return
 	# Soft impact-freeze flash — hold through presentation hitstop, then decay.
-	# Hit: warm lerpf floors; counter: soft lime; block: ice α — all ≤ ~0.34.
+	# Hit: warm lerpf; counter: lime; launcher: violet; block: ice — all ≤ ~0.34.
 	var c: Color
 	if blocked:
 		var block_a := minf(HudStyle.BLOCK_FLASH_ALPHA, HudStyle.FREEZE_FLASH_ALPHA_MAX)
@@ -432,6 +432,12 @@ func _trigger_flash(
 		counter_a = minf(counter_a, HudStyle.HIT_FLASH_ALPHA_MAX)
 		var tint := HudStyle.COUNTER_FG
 		c = Color(tint.r, tint.g, tint.b, counter_a)
+		_flash_decay = 0.18
+	elif is_launcher:
+		var launch_a := minf(HudStyle.LAUNCH_FLASH_ALPHA, HudStyle.LAUNCH_FLASH_ALPHA_MAX)
+		launch_a = minf(launch_a, HudStyle.HIT_FLASH_ALPHA_MAX)
+		var tint := HudStyle.LAUNCH_FG
+		c = Color(tint.r, tint.g, tint.b, launch_a)
 		_flash_decay = 0.18
 	else:
 		var hit_a := lerpf(
@@ -497,7 +503,10 @@ func _process(delta: float) -> void:
 								HudStyle.THROW_BREAK_FLASH_ALPHA_MAX,
 								minf(
 									HudStyle.WALL_FLASH_ALPHA_MAX,
-									minf(HudStyle.JUGGLE_FLASH_ALPHA_MAX, HudStyle.DANGER_FLASH_ALPHA_MAX)
+									minf(
+										HudStyle.JUGGLE_FLASH_ALPHA_MAX,
+										minf(HudStyle.DANGER_FLASH_ALPHA_MAX, HudStyle.LAUNCH_FLASH_ALPHA_MAX)
+									)
 								)
 							)
 						)
