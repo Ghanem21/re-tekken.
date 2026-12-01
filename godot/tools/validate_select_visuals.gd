@@ -28,6 +28,14 @@ func _run() -> void:
 		if probe.get_child_count() < 2:
 			push_error("%s silhouette too thin (%d parts)" % [def.character_id, probe.get_child_count()])
 			failures += 1
+		var has_punch := false
+		for child in probe.get_children():
+			if child.name == SilhouetteVisual.PUNCH_NAME or child.name == SilhouetteVisual.PROP_NAME:
+				has_punch = true
+				break
+		if not has_punch:
+			push_error("%s missing punch/prop block for select readability" % def.character_id)
+			failures += 1
 		probe.free()
 	var select_packed := load("res://ui/menus/character_select.tscn")
 	if select_packed == null:

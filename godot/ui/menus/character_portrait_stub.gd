@@ -1,11 +1,14 @@
 ## CharacterPortraitStub — kid-readable select/portrait presence without muddy gray.
 ##
-## Draws silhouette + color blocks from CharacterDef. Idle micro-motion via pulse.
+## Draws silhouette + color blocks from CharacterDef. Uses material contrast fields
+## for sheen/emissive cues. Idle micro-motion is silhouette-kind aware.
 class_name CharacterPortraitStub
 extends Control
 
 @export var character_def: CharacterDef
 @export var show_name: bool = true
+@export var show_codename: bool = false
+@export var compact: bool = false
 @export var selected: bool = false
 @export var player_tag: String = ""
 
@@ -29,12 +32,29 @@ func set_selected(is_selected: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	_idle_phase += delta * 2.4
+	var speed := _idle_speed()
+	_idle_phase += delta * speed
 	var target := 1.0 if selected else 0.0
 	_pulse = move_toward(_pulse, target, delta * 6.0)
 	# Subtle breathing idle even when not selected — select-screen presence.
-	if character_def != null:
+	if character_def != null or _pulse > 0.01:
 		queue_redraw()
+
+
+func _idle_speed() -> float:
+	if character_def == null:
+		return 2.0
+	match character_def.silhouette_kind:
+		"small_limbs", "athletic_palm":
+			return 3.4
+		"beast", "dive_coil":
+			return 2.0
+		"plated_wide", "wide_bulk", "tall_slab", "heavy_apron", "broad_elder":
+			return 1.6
+		"ghost_offset":
+			return 2.8
+		_:
+			return 2.4
 
 
 func _draw() -> void:
@@ -42,52 +62,219 @@ func _draw() -> void:
 	if rect.size.x < 2.0 or rect.size.y < 2.0:
 		return
 
-	var base := Color(0.18, 0.2, 0.24)
-	var accent := Color(0.55, 0.55, 0.58)
-	var punch := Color(0.85, 0.85, 0.88)
-	var kind := "medium_square"
-	var label := ""
-	if character_def != null:
-		base = character_def.base_color
-		accent = character_def.accent_color
-		punch = character_def.punch_color
-		kind = character_def.silhouette_kind
-		label = character_def.public_name
+	if character_def == null:
+		_draw_empty(rect)
+		return
 
-	# Ground bounce + panel.
-	var bg := base.darkened(0.35)
+	var base := character_def.base_color
+	var accent := character_def.accent_color
+	var punch := character_def.punch_color
+	var kind := character_def.silhouette_kind
+	var label := character_def.public_name
+	var code := character_def.codename
+	var roughness := character_def.accent_roughness
+	var metallic := character_def.accent_metallic
+	var emissive := character_def.punch_emissive
+
+	# Studio panel: dark base wash + soft top light for phone readability.
+	var bg := base.darkened(0.42)
 	bg.a = 1.0
 	draw_rect(rect, bg)
-	var band := Rect2(0, rect.size.y * 0.72, rect.size.x, rect.size.y * 0.28)
-	draw_rect(band, base.lightened(0.08))
+	_draw_studio_wash(rect, base, punch)
 
-	# Soft rim / select chrome.
-	var rim := accent if selected else punch.darkened(0.2)
-	rim = rim.lerp(Color.WHITE, 0.15 * _pulse)
-	draw_rect(rect, rim, false, 3.0 + 2.0 * _pulse)
+	# Floor band — grounds the figure like a select poster crop.
+	var band_h := rect.size.y * (0.22 if compact else 0.26)
+	var band := Rect2(0, rect.size.y - band_h, rect.size.x, band_h)
+	draw_rect(band, base.lightened(0.06))
+	draw_rect(Rect2(0, band.position.y, rect.size.x, 2.0), accent.darkened(0.15))
 
-	var breath := sin(_idle_phase) * (3.0 + 2.0 * _pulse)
+	# Soft rim / select chrome — thicker when locked in.
+	var rim := accent if selected else punch.darkened(0.15)
+	rim = rim.lerp(Color.WHITE, 0.18 * _pulse)
+	var rim_w := (2.0 if compact else 3.0) + 2.5 * _pulse
+	draw_rect(rect, rim, false, rim_w)
+
+	var breath := _idle_offset(kind)
 	_draw_silhouette(rect, kind, base, accent, punch, breath)
+	_draw_material_sheen(rect, accent, roughness, metallic, breath)
+	if emissive > 0.001:
+		_draw_emissive_glow(rect, punch, emissive, breath)
 
+	# Name / codename plate with scrim so text survives busy silhouettes.
 	if show_name and label != "":
-		var font := ThemeDB.fallback_font
-		var font_size := clampi(int(rect.size.y * 0.14), 11, 22)
-		var text_pos := Vector2(6.0, rect.size.y - 8.0)
-		draw_string(font, text_pos + Vector2(1, 1), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.55))
-		draw_string(font, text_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, 0.95))
+		_draw_name_plate(rect, label, code)
+	elif show_codename and code != "":
+		_draw_codename_chip(rect, code)
 
 	if player_tag != "":
-		var tag_font := ThemeDB.fallback_font
-		var tag_size := clampi(int(rect.size.y * 0.16), 12, 24)
-		draw_string(tag_font, Vector2(8, tag_size + 4), player_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, tag_size, accent.lightened(0.25))
+		_draw_player_tag(rect, accent)
+
+
+func _draw_empty(rect: Rect2) -> void:
+	draw_rect(rect, Color(0.12, 0.14, 0.18, 1))
+	var inset := rect.grow(-8.0)
+	draw_rect(inset, Color(0.22, 0.26, 0.32, 1), false, 2.0)
+	var font := ThemeDB.fallback_font
+	var font_size := clampi(int(rect.size.y * 0.12), 12, 20)
+	var hint := "Tap a fighter"
+	var tw := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	draw_string(
+		font,
+		Vector2((rect.size.x - tw) * 0.5, rect.size.y * 0.52),
+		hint,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		font_size,
+		Color(0.75, 0.82, 0.88, 0.85)
+	)
+	if player_tag != "":
+		_draw_player_tag(rect, Color(0.55, 0.7, 0.8))
+
+
+func _draw_studio_wash(rect: Rect2, base: Color, punch: Color) -> void:
+	# Cheap vertical “key light” without textures — top third lifts toward punch.
+	var steps := 6
+	for i in range(steps):
+		var t := float(i) / float(steps)
+		var c := base.darkened(0.35).lerp(punch.lightened(0.15), 0.22 * (1.0 - t))
+		c.a = 0.22 * (1.0 - t)
+		var y0 := rect.size.y * t / float(steps) * 2.2
+		var h := rect.size.y / float(steps) * 1.15
+		draw_rect(Rect2(0, y0, rect.size.x, h), c)
+
+
+func _idle_offset(kind: String) -> float:
+	var amp := 2.5 + 2.5 * _pulse
+	match kind:
+		"small_limbs", "athletic_palm":
+			return absf(sin(_idle_phase)) * (amp + 1.5)
+		"beast", "dive_coil":
+			return sin(_idle_phase) * amp * 0.7 + cos(_idle_phase * 0.5) * 1.2
+		"ghost_offset":
+			return sin(_idle_phase * 1.3) * (amp + 1.0)
+		"carnival_mask":
+			return sin(_idle_phase) * amp * 0.5
+		"plated_wide", "wide_bulk", "tall_slab", "heavy_apron", "broad_elder":
+			return sin(_idle_phase) * amp * 0.45
+		_:
+			return sin(_idle_phase) * amp
+
+
+func _draw_material_sheen(
+	rect: Rect2, accent: Color, roughness: float, metallic: float, breath: float
+) -> void:
+	# Glossy / metallic pieces get a bright diagonal streak — toyetic material cue.
+	var gloss := clampf(1.0 - roughness, 0.0, 1.0)
+	var strength := clampf(gloss * 0.45 + metallic * 0.55, 0.0, 1.0)
+	if strength < 0.12:
+		return
+	var sheen := Color.WHITE
+	sheen.a = 0.12 + 0.28 * strength + 0.08 * _pulse
+	var x0 := rect.size.x * (0.15 + 0.02 * sin(_idle_phase))
+	var y0 := rect.size.y * 0.18 + breath * 0.25
+	var w := rect.size.x * (0.12 + 0.1 * metallic)
+	draw_rect(Rect2(x0, y0, w, rect.size.y * 0.42), sheen)
+	# Thin accent specular edge.
+	var edge := accent.lightened(0.35)
+	edge.a = 0.2 + 0.25 * strength
+	draw_rect(Rect2(rect.size.x * 0.72, y0 + 8.0, 3.0 + 2.0 * metallic, rect.size.y * 0.28), edge)
+
+
+func _draw_emissive_glow(rect: Rect2, punch: Color, emissive: float, breath: float) -> void:
+	var glow := punch.lightened(0.2)
+	glow.a = clampf(0.12 + emissive * 0.45, 0.1, 0.55)
+	var cx := rect.size.x * 0.5
+	var cy := rect.size.y * 0.28 + breath * 0.3
+	var r := rect.size.x * (0.12 + 0.1 * emissive)
+	draw_circle(Vector2(cx, cy), r * 1.6, glow)
+	glow.a *= 1.3
+	draw_circle(Vector2(cx, cy), r * 0.7, glow)
+
+
+func _draw_name_plate(rect: Rect2, label: String, code: String) -> void:
+	var font := ThemeDB.fallback_font
+	var font_size := clampi(int(rect.size.y * (0.11 if compact else 0.13)), 10, 20)
+	var plate_h := float(font_size) + (18.0 if show_codename and code != "" else 12.0)
+	var plate := Rect2(0, rect.size.y - plate_h, rect.size.x, plate_h)
+	draw_rect(plate, Color(0.02, 0.03, 0.05, 0.62))
+	var text_pos := Vector2(6.0, rect.size.y - 6.0)
+	draw_string(font, text_pos + Vector2(1, 1), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.55))
+	draw_string(font, text_pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, 0.96))
+	if show_codename and code != "" and not compact:
+		var code_size := clampi(font_size - 2, 9, 16)
+		draw_string(
+			font,
+			Vector2(6.0, rect.size.y - plate_h + code_size + 2.0),
+			code,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			code_size,
+			Color(0.85, 0.92, 0.95, 0.9)
+		)
+
+
+func _draw_codename_chip(rect: Rect2, code: String) -> void:
+	var font := ThemeDB.fallback_font
+	var font_size := clampi(int(rect.size.y * 0.1), 11, 18)
+	var pad := Vector2(10, 6)
+	var tw := font.get_string_size(code, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var chip := Rect2(8, rect.size.y - font_size - pad.y * 2 - 6, tw + pad.x * 2, font_size + pad.y * 2)
+	draw_rect(chip, Color(0.05, 0.07, 0.1, 0.72))
+	draw_rect(chip, Color(1, 1, 1, 0.2), false, 1.5)
+	draw_string(
+		font,
+		chip.position + Vector2(pad.x, chip.size.y - pad.y),
+		code,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		font_size,
+		Color(0.95, 0.97, 1.0, 0.95)
+	)
+
+
+func _draw_player_tag(rect: Rect2, accent: Color) -> void:
+	var tag_font := ThemeDB.fallback_font
+	var tag_size := clampi(int(rect.size.y * (0.12 if compact else 0.15)), 11, 24)
+	# Pill backdrop so tag survives punch colors.
+	var tw := tag_font.get_string_size(player_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, tag_size).x
+	var pill := Rect2(6, 6, tw + 14, tag_size + 10)
+	draw_rect(pill, Color(0.04, 0.05, 0.07, 0.7))
+	draw_rect(pill, accent.lightened(0.15), false, 1.5)
+	draw_string(
+		tag_font,
+		Vector2(13, tag_size + 8),
+		player_tag,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		tag_size,
+		accent.lightened(0.3)
+	)
 
 
 func _draw_silhouette(rect: Rect2, kind: String, base: Color, accent: Color, punch: Color, breath: float) -> void:
 	var cx := rect.size.x * 0.5
-	var cy := rect.size.y * 0.48 + breath
-	var body_w := rect.size.x * 0.28
-	var body_h := rect.size.y * 0.46
+	var cy := rect.size.y * (0.44 if compact else 0.46) + breath
+	var body_w := rect.size.x * (0.26 if compact else 0.28)
+	var body_h := rect.size.y * (0.42 if compact else 0.46)
 
+	# Dark outline pass under the fill — phone-thumbnail silhouette edge.
+	var outline := Color(0.02, 0.03, 0.04, 0.55)
+	_draw_silhouette_kind(rect, kind, outline, outline, outline, breath, body_w * 1.08, body_h * 1.04, cx, cy)
+	_draw_silhouette_kind(rect, kind, base, accent, punch, breath, body_w, body_h, cx, cy)
+
+
+func _draw_silhouette_kind(
+	_rect: Rect2,
+	kind: String,
+	base: Color,
+	accent: Color,
+	punch: Color,
+	_breath: float,
+	body_w: float,
+	body_h: float,
+	cx: float,
+	cy: float
+) -> void:
 	match kind:
 		"beast":
 			_poly([
@@ -123,6 +310,8 @@ func _draw_silhouette(rect: Rect2, kind: String, base: Color, accent: Color, pun
 			_body_capsule(cx, cy + 6.0, body_w * 0.85, body_h * 0.8, base)
 			draw_rect(Rect2(cx + body_w * 0.55, cy - body_h * 0.5, body_w * 0.12, body_h * 0.55), accent)
 			draw_circle(Vector2(cx, cy - body_h * 0.55), body_w * 0.38, punch)
+			# Ribbon tip — coral punch flag.
+			draw_rect(Rect2(cx + body_w * 0.7, cy - body_h * 0.75, body_w * 0.45, body_h * 0.1), punch)
 		"lean_forward", "narrow_lean", "slim_athletic":
 			_body_capsule(cx + 4.0, cy, body_w * 0.85, body_h, base)
 			draw_rect(Rect2(cx + body_w * 0.7, cy - body_h * 0.35, body_w * 0.16, body_h * 0.7), accent)
@@ -148,6 +337,19 @@ func _draw_silhouette(rect: Rect2, kind: String, base: Color, accent: Color, pun
 			_body_capsule(cx, cy, body_w, body_h, base)
 			draw_rect(Rect2(cx - body_w * 0.85, cy - body_h * 0.25, body_w * 1.7, body_h * 0.45), accent)
 			draw_rect(Rect2(cx + body_w * 0.75, cy - body_h * 0.05, body_w * 0.18, body_h * 0.4), punch)
+		"athletic_palm":
+			_body_capsule(cx, cy, body_w, body_h, base)
+			draw_rect(Rect2(cx - body_w * 1.0, cy - body_h * 0.15, body_w * 2.0, body_h * 0.2), accent)
+			draw_circle(Vector2(cx + body_w * 1.05, cy + body_h * 0.05), body_w * 0.32, punch)
+			draw_circle(Vector2(cx - body_w * 1.05, cy + body_h * 0.05), body_w * 0.32, punch)
+		"medium_asym":
+			_body_capsule(cx, cy, body_w, body_h, base)
+			draw_rect(Rect2(cx - body_w * 0.2, cy - body_h * 0.25, body_w * 1.35, body_h * 0.55), accent)
+			draw_circle(Vector2(cx + body_w * 0.95, cy - body_h * 0.05), body_w * 0.22, punch)
+		"medium_stance":
+			_body_capsule(cx - 4.0, cy, body_w * 0.95, body_h, base)
+			_body_capsule(cx + 8.0, cy + 4.0, body_w * 0.7, body_h * 0.85, accent)
+			draw_circle(Vector2(cx, cy - body_h * 0.65), body_w * 0.36, punch)
 		_:
 			_body_capsule(cx, cy, body_w, body_h, base)
 			draw_rect(Rect2(cx - body_w * 1.05, cy - body_h * 0.2, body_w * 2.1, body_h * 0.22), accent)

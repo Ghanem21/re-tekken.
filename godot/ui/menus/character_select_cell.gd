@@ -9,10 +9,11 @@ var _portrait: CharacterPortraitStub
 
 func setup(def: CharacterDef) -> void:
 	character_def = def
-	custom_minimum_size = Vector2(112, 132)
+	# Phone-thumb friendly: bigger than prior 112×132 stub cells.
+	custom_minimum_size = Vector2(124, 148)
 	focus_mode = Control.FOCUS_ALL
 	flat = true
-	tooltip_text = "%s — %s" % [def.public_name, def.archetype]
+	tooltip_text = "%s — %s" % [def.public_name, def.codename]
 	_ensure_portrait()
 	_portrait.set_character(def)
 	pressed.connect(_on_pressed)
@@ -30,7 +31,9 @@ func _ensure_portrait() -> void:
 	_portrait = CharacterPortraitStub.new()
 	_portrait.name = "Portrait"
 	_portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_portrait.compact = true
 	_portrait.show_name = true
+	_portrait.show_codename = false
 	add_child(_portrait)
 	# Keep button clickable above portrait (portrait ignores mouse).
 	move_child(_portrait, 0)
