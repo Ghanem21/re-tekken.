@@ -80,6 +80,26 @@ def main() -> int:
     m = re.search(r"BANNER_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
     if m is None or float(m.group(1)) < 720.0 or float(m.group(2)) < 120.0:
         errors.append("hud_style.gd: BANNER_PLATE_MIN must be at least 720x120")
+    m = re.search(r"BANNER_PLATE_TINT\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 0.3 or float(m.group(1)) > 0.34 + 1e-6:
+        errors.append("hud_style.gd: BANNER_PLATE_TINT must stay soft in [0.3, 0.34]")
+
+    # SELECT_BIO_* (#118) + FREEZE_* (#117) coexistence floors.
+    for needle in (
+        "SELECT_BIO_SIZE",
+        "SELECT_BIO_OUTLINE",
+        "FREEZE_FLASH_ALPHA_MIN",
+        "FREEZE_FLASH_ALPHA_MAX",
+        "BLOCK_FLASH_DECAY",
+    ):
+        if needle not in style:
+            errors.append(f"hud_style.gd missing {needle} (coexist)")
+    m = re.search(r"SELECT_BIO_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 22:
+        errors.append("hud_style.gd: SELECT_BIO_SIZE must remain >= 22 (#118 coexist)")
+    m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 0.28:
+        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.28 (#117 coexist)")
 
     # Prefer full ROUND START words over compact R# shorthand for kids.
     if re.search(r'"R%d\s+START"', gd) is not None:
@@ -99,7 +119,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_round_banner_chrome: OK (ROUND START / FIGHT / KO readability)")
+    print(
+        "check_round_banner_chrome: OK "
+        "(BANNER tint ≥0.3; SELECT_BIO + FREEZE coexist)"
+    )
     return 0
 
 

@@ -63,7 +63,7 @@ const BANNER_TIME := Color(1.0, 0.78, 0.28, 1.0)
 const BANNER_WIN := Color(0.45, 0.95, 0.55, 1.0)
 const BANNER_DRAW := Color(0.75, 0.85, 1.0, 1.0)
 const BANNER_PLATE := Color(0.01, 0.02, 0.04, 0.86)
-const BANNER_PLATE_TINT := 0.26
+const BANNER_PLATE_TINT := 0.3
 ## Quiet life-bar wash — denser strip under names + bars on busy stages.
 const HEALTH_PLATE_MIN := Vector2(0, 104)
 const HEALTH_PLATE := Color(0.02, 0.03, 0.05, 0.86)
@@ -235,6 +235,7 @@ const STUN_PLATE_MIN := Vector2(224, 48)
 const BLOCK_PLATE_MIN := Vector2(224, 48)
 const STUN_FLASH_ALPHA := 0.32
 const BLOCK_FLASH_ALPHA := 0.32
+const BLOCK_FLASH_DECAY := 0.18
 const HIT_FLASH_ALPHA_MAX := 0.34
 ## Perfect / just-guard floors — deepened ice-white cue α ≤ ~0.34, distinct from BLOCK, no wash.
 const PERFECT_LABEL_SIZE := 30
