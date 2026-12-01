@@ -110,6 +110,24 @@ def main() -> int:
     )
     if alpha is None or float(alpha.group(1)) < 0.86:
         errors.append("hud_style.gd: SELECT_NAME_PLATE alpha must be >= 0.86")
+    edge_a = re.search(
+        r"SELECT_NAME_PLATE_EDGE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if edge_a is None or float(edge_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: SELECT_NAME_PLATE_EDGE alpha must be >= 0.55")
+    if edge_a is not None and float(edge_a.group(1)) > 0.86:
+        errors.append("hud_style.gd: SELECT_NAME_PLATE_EDGE alpha must stay under soft-wash ≤0.86")
+    # #145 BAR_BORDER + #144 BAR_BORDER_WIDTH coexistence floors.
+    bar_a = re.search(
+        r"BAR_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if bar_a is None or float(bar_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: BAR_BORDER alpha must remain >= 0.55 (coexist)")
+    m = re.search(r"BAR_BORDER_WIDTH\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 4:
+        errors.append("hud_style.gd: BAR_BORDER_WIDTH must remain >= 4 (coexist)")
 
     # Scene mirror: P1Meta / P2Meta ship at deepened bio floor.
     for node in ("P1Meta", "P2Meta"):
@@ -152,7 +170,7 @@ def main() -> int:
         return 1
     print(
         "check_select_nameplate_chrome: OK "
-        "(SELECT_NAME_MIN 20; BUTTON_SIZE 20 + BLOCK_PUNCH_FOV 1.0 coexist)"
+        "(SELECT_NAME_PLATE_EDGE α0.55; BAR_BORDER α0.55 + BAR_BORDER_WIDTH 4 coexist)"
     )
     return 0
 
