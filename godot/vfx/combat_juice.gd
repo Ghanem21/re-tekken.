@@ -1,7 +1,7 @@
-## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / launch / perfect / wall / air / danger / wake / side / crouch / jump flash.
+## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / break / launch / perfect / wall / air / danger / wake / side / crouch / jump / kd flash.
 ##
 ## Listens to MatchDirector.hit_connected + round_ended. Does not change combat rules.
-## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / launch / perfect / wall / air / danger / wake / side / crouch / jump without wash.
+## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / break / launch / perfect / wall / air / danger / wake / side / crouch / jump / kd without wash.
 class_name CombatJuice
 extends Node
 
@@ -35,6 +35,7 @@ var _wake_flash_armed: bool = false
 var _side_flash_armed: bool = false
 var _crouch_flash_armed: bool = false
 var _jump_flash_armed: bool = false
+var _kd_flash_armed: bool = false
 ## Soft mint dash ghosts — presentation trail only (α ≤ SIDE_TRAIL_ALPHA_MAX).
 var _side_trails: Array[MeshInstance3D] = []
 var _side_trail_hold: float = 0.0
@@ -444,6 +445,44 @@ func _trigger_jump_flash() -> void:
 	_flash.modulate.a = alpha
 
 
+func _poll_knockdown() -> void:
+	## Soft rose flash once when a fighter enters KNOCKDOWN — presentation only.
+	var downed := _any_knockdown()
+	if downed and not _kd_flash_armed:
+		_trigger_kd_flash()
+		_kd_flash_armed = true
+	elif not downed:
+		_kd_flash_armed = false
+
+
+func _any_knockdown() -> bool:
+	var director := _match_director()
+	if director == null:
+		return false
+	var fighters: Array = director.get("fighters")
+	if fighters == null or fighters.is_empty():
+		return false
+	for f in fighters:
+		if f == null or not (f is FighterController):
+			continue
+		if (f as FighterController).state == FighterController.FighterState.KNOCKDOWN:
+			return true
+	return false
+
+
+func _trigger_kd_flash() -> void:
+	if _flash == null:
+		return
+	var tint := HudStyle.KD_FG
+	var alpha := minf(HudStyle.KD_FLASH_ALPHA, HudStyle.KD_FLASH_ALPHA_MAX)
+	alpha = minf(alpha, HudStyle.HIT_FLASH_ALPHA_MAX)
+	_freeze_alpha = alpha
+	_freeze_hold = HudStyle.KD_FLASH_HOLD
+	_flash_decay = HudStyle.KD_FLASH_DECAY
+	_flash.color = Color(tint.r, tint.g, tint.b, 1.0)
+	_flash.modulate.a = alpha
+
+
 func _any_sidestep() -> bool:
 	var director := _match_director()
 	if director == null:
@@ -723,6 +762,7 @@ func _process(delta: float) -> void:
 	_poll_sidestep()
 	_poll_crouch()
 	_poll_jump()
+	_poll_knockdown()
 	_tick_side_trails(delta)
 	if _punch_time > 0.0:
 		_punch_time = maxf(0.0, _punch_time - delta)
@@ -764,7 +804,10 @@ func _process(delta: float) -> void:
 														HudStyle.WAKE_FLASH_ALPHA_MAX,
 														minf(
 															HudStyle.SIDE_FLASH_ALPHA_MAX,
-															minf(HudStyle.CROUCH_FLASH_ALPHA_MAX, HudStyle.JUMP_FLASH_ALPHA_MAX)
+															minf(
+																HudStyle.CROUCH_FLASH_ALPHA_MAX,
+																minf(HudStyle.JUMP_FLASH_ALPHA_MAX, HudStyle.KD_FLASH_ALPHA_MAX)
+															)
 														)
 													)
 												)

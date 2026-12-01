@@ -68,6 +68,8 @@ extends Control
 @onready var crouch_label: Label = $CrouchPlate/CrouchLabel
 @onready var jump_plate: ColorRect = $JumpPlate
 @onready var jump_label: Label = $JumpPlate/JumpLabel
+@onready var kd_plate: ColorRect = $KdPlate
+@onready var kd_label: Label = $KdPlate/KdLabel
 @onready var combo_plate: ColorRect = $ComboPlate
 @onready var combo_label: Label = $ComboPlate/ComboLabel
 @onready var sfx: CombatSfx = $CombatSfx
@@ -99,6 +101,7 @@ var _wake_cue_visible: bool = false
 var _side_cue_visible: bool = false
 var _crouch_cue_visible: bool = false
 var _jump_cue_visible: bool = false
+var _kd_cue_visible: bool = false
 var _combo_hits: int = 0
 var _combo_attacker_slot: int = -1
 var _combo_hold_ticks: int = 0
@@ -216,6 +219,7 @@ func _apply_readability() -> void:
 	_hide_side_cue()
 	_hide_crouch_cue()
 	_hide_jump_cue()
+	_hide_kd_cue()
 
 
 func bind_pause(callback: Callable) -> void:
@@ -423,6 +427,7 @@ func _physics_process(_delta: float) -> void:
 	_tick_side_cue()
 	_tick_crouch_cue()
 	_tick_jump_cue()
+	_tick_kd_cue()
 	_tick_combo_counter()
 	_tick_stun_cue()
 	if _banner_ticks <= 0:
@@ -831,7 +836,7 @@ func _show_wall_cue() -> void:
 	if _wall_cue_visible:
 		return
 	_wall_cue_visible = true
-	# Prefer WALL over throw / break / danger / wake / side / crouch / jump telegraph if both somehow overlap.
+	# Prefer WALL over throw / break / danger / wake / side / crouch / jump / kd telegraph if both somehow overlap.
 	_hide_throw_cue()
 	_hide_break_cue()
 	_hide_danger_cue()
@@ -839,6 +844,7 @@ func _show_wall_cue() -> void:
 	_hide_side_cue()
 	_hide_crouch_cue()
 	_hide_jump_cue()
+	_hide_kd_cue()
 	if wall_label != null:
 		wall_label.text = "WALL"
 		HudStyle.apply_wall_label(wall_label)
@@ -889,6 +895,7 @@ func _show_air_cue() -> void:
 	_hide_side_cue()
 	_hide_crouch_cue()
 	_hide_jump_cue()
+	_hide_kd_cue()
 	if air_label != null:
 		air_label.text = "AIR"
 		HudStyle.apply_juggle_label(air_label)
@@ -904,10 +911,10 @@ func _hide_air_cue() -> void:
 
 
 func _tick_danger_cue() -> void:
-	## Soft DANGER plate on low-HP edge — defer to WALL / BREAK / THROW / AIR / WAKE / SIDE / DUCK / JUMP moments.
+	## Soft DANGER plate on low-HP edge — defer to WALL / BREAK / THROW / AIR / WAKE / SIDE / DUCK / JUMP / DOWN moments.
 	if _fighter_wall_splat() or _fighter_throw_break() or _fighter_throwing_startup() \
 			or _fighter_juggle_airborne() or _fighter_wakeup() or _fighter_sidestep() \
-			or _fighter_crouch() or _fighter_jumping():
+			or _fighter_crouch() or _fighter_jumping() or _fighter_knockdown():
 		_hide_danger_cue()
 		return
 	if _fighter_danger_hp():
@@ -964,6 +971,7 @@ func _show_wake_cue() -> void:
 	_hide_side_cue()
 	_hide_crouch_cue()
 	_hide_jump_cue()
+	_hide_kd_cue()
 	if wake_label != null:
 		wake_label.text = "WAKE"
 		HudStyle.apply_wake_label(wake_label)
@@ -979,9 +987,9 @@ func _hide_wake_cue() -> void:
 
 
 func _tick_side_cue() -> void:
-	## Soft SIDE plate during dash / lateral dodge — defer to WALL / BREAK / THROW / AIR / WAKE.
+	## Soft SIDE plate during dash / lateral dodge — defer to WALL / BREAK / THROW / AIR / WAKE / DOWN.
 	if _fighter_wall_splat() or _fighter_throw_break() or _fighter_throwing_startup() \
-			or _fighter_juggle_airborne() or _fighter_wakeup():
+			or _fighter_juggle_airborne() or _fighter_wakeup() or _fighter_knockdown():
 		_hide_side_cue()
 		return
 	if _fighter_sidestep():
@@ -1006,6 +1014,7 @@ func _show_side_cue() -> void:
 	_hide_danger_cue()
 	_hide_crouch_cue()
 	_hide_jump_cue()
+	_hide_kd_cue()
 	if side_label != null:
 		side_label.text = "SIDE"
 		HudStyle.apply_side_label(side_label)
@@ -1021,10 +1030,10 @@ func _hide_side_cue() -> void:
 
 
 func _tick_crouch_cue() -> void:
-	## Soft DUCK plate while holding down on ground — defer to WALL / BREAK / THROW / AIR / WAKE / SIDE.
+	## Soft DUCK plate while holding down on ground — defer to WALL / BREAK / THROW / AIR / WAKE / SIDE / JUMP / DOWN.
 	if _fighter_wall_splat() or _fighter_throw_break() or _fighter_throwing_startup() \
 			or _fighter_juggle_airborne() or _fighter_wakeup() or _fighter_sidestep() \
-			or _fighter_jumping():
+			or _fighter_jumping() or _fighter_knockdown():
 		_hide_crouch_cue()
 		return
 	if _fighter_crouch():
@@ -1038,13 +1047,16 @@ func _fighter_crouch() -> bool:
 		if f == null:
 			continue
 		if f.is_presentation_crouch():
+			return true
+	return false
+
 
 func _tick_jump_cue() -> void:
-	## Soft JUMP plate for voluntary hop — defer to WALL / BREAK / THROW / AIR / WAKE / SIDE / DUCK.
+	## Soft JUMP plate for voluntary hop — defer to WALL / BREAK / THROW / AIR / WAKE / SIDE / DUCK / DOWN.
 	## AIR owns juggle-height airborne (incl. high JUMP); JUMP covers lower hop band.
 	if _fighter_wall_splat() or _fighter_throw_break() or _fighter_throwing_startup() \
 			or _fighter_juggle_airborne() or _fighter_wakeup() or _fighter_sidestep() \
-			or _fighter_crouch():
+			or _fighter_crouch() or _fighter_knockdown():
 		_hide_jump_cue()
 		return
 	if _fighter_jumping():
@@ -1068,6 +1080,7 @@ func _show_crouch_cue() -> void:
 	_crouch_cue_visible = true
 	_hide_danger_cue()
 	_hide_jump_cue()
+	_hide_kd_cue()
 	if crouch_label != null:
 		crouch_label.text = "DUCK"
 		HudStyle.apply_crouch_label(crouch_label)
@@ -1088,6 +1101,7 @@ func _show_jump_cue() -> void:
 	_jump_cue_visible = true
 	_hide_danger_cue()
 	_hide_crouch_cue()
+	_hide_kd_cue()
 	if jump_label != null:
 		jump_label.text = "JUMP"
 		HudStyle.apply_jump_label(jump_label)
@@ -1100,6 +1114,48 @@ func _hide_jump_cue() -> void:
 		jump_plate.visible = false
 	if jump_label != null:
 		jump_label.text = ""
+
+
+func _tick_kd_cue() -> void:
+	## Soft DOWN plate during knockdown — defer to WALL (splat owns the edge moment).
+	if _fighter_wall_splat():
+		_hide_kd_cue()
+		return
+	if _fighter_knockdown():
+		_show_kd_cue()
+	else:
+		_hide_kd_cue()
+
+
+func _fighter_knockdown() -> bool:
+	for f in [_p1_fighter, _p2_fighter]:
+		if f == null:
+			continue
+		if f.state == FighterController.FighterState.KNOCKDOWN:
+			return true
+	return false
+
+
+func _show_kd_cue() -> void:
+	if _kd_cue_visible:
+		return
+	_kd_cue_visible = true
+	_hide_danger_cue()
+	_hide_crouch_cue()
+	_hide_side_cue()
+	_hide_jump_cue()
+	if kd_label != null:
+		kd_label.text = "DOWN"
+		HudStyle.apply_kd_label(kd_label)
+	HudStyle.apply_kd_plate(kd_plate)
+
+
+func _hide_kd_cue() -> void:
+	_kd_cue_visible = false
+	if kd_plate != null:
+		kd_plate.visible = false
+	if kd_label != null:
+		kd_label.text = ""
 
 
 func _note_combo_hit(attacker_slot: int, blocked: bool) -> void:
@@ -1261,6 +1317,7 @@ func _show_results(winner_slot: int) -> void:
 	_hide_side_cue()
 	_hide_crouch_cue()
 	_hide_jump_cue()
+	_hide_kd_cue()
 	_result_kind = &"win"
 	var title := "MATCH OVER"
 	if winner_slot == 0:
