@@ -81,5 +81,7 @@ jobs:
         run: python3 scripts/check_hud_readability.py
       - name: Verify results screen readability polish
         run: python3 scripts/check_results_screen_polish.py
+      - name: Verify results rematch/quit CTA floors
+        run: python3 scripts/check_results_cta_chrome.py
       - name: Verify Godot project file
         run: test -f godot/project.godot && grep -q 'config/name="Re-Tekken"' godot/project.godot && grep -q 'MatchSetup=' godot/project.godot && grep -q 'main_menu.tscn' godot/app/boot.gd

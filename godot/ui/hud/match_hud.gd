@@ -348,7 +348,7 @@ func _on_rematch_ready() -> void:
 		quit_menu_button.visible = true
 	if results_hint != null:
 		results_hint.visible = true
-		results_hint.text = "Tap Rematch to fight again"
+		results_hint.text = "Tap REMATCH to fight again"
 
 
 func _on_hit_connected(

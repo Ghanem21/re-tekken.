@@ -47,7 +47,7 @@ TSCN_MARKERS = [
     r'name="QuitMenuButton"',
     r'text = "REMATCH"',
     r'text = "QUIT TO MENU"',
-    r"Vector2\(300,\s*76\)",
+    r"Vector2\(340,\s*88\)",
 ]
 
 
@@ -75,8 +75,8 @@ def main() -> int:
     if m is None or int(m.group(1)) < 48:
         errors.append("hud_style.gd: RESULT_TITLE_SIZE must be >= 48")
     m = re.search(r"REMATCH_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(1)) < 280.0 or float(m.group(2)) < 72.0:
-        errors.append("hud_style.gd: REMATCH_MIN must be at least 280x72")
+    if m is None or float(m.group(1)) < 340.0 or float(m.group(2)) < 88.0:
+        errors.append("hud_style.gd: REMATCH_MIN must be at least 340x88 (match pause CTAs)")
 
     # Avoid the old cluttered banner·REMATCH mashup as the results CTA.
     hud = HUD_GD.read_text(encoding="utf-8") if HUD_GD.is_file() else ""

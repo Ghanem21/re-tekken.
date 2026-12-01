@@ -51,15 +51,20 @@ const RESULT_TITLE_SIZE := 52
 const RESULT_TITLE_OUTLINE := 11
 const RESULT_SCORE_SIZE := 28
 const RESULT_HINT_SIZE := 18
-const REMATCH_MIN := Vector2(300, 76)
-const QUIT_MIN := Vector2(300, 64)
-const RESULTS_SCRIM := Color(0.02, 0.03, 0.06, 0.72)
+## Match pause CTA floors (340×88 / 340×80) so rematch/quit feel identical on phones.
+const REMATCH_MIN := Vector2(340, 88)
+const QUIT_MIN := Vector2(340, 80)
+const REMATCH_FONT := 32
+const QUIT_FONT := 28
+const RESULTS_SCRIM := Color(0.01, 0.02, 0.05, 0.84)
 const RESULTS_PLATE := Color(0.04, 0.06, 0.1, 0.92)
 const RESULTS_PLATE_BORDER := Color(0.95, 0.88, 0.4, 0.55)
 const REMATCH_FILL := Color(0.92, 0.74, 0.22, 0.96)
+const REMATCH_BORDER := Color(1.0, 0.95, 0.7, 0.95)
 const REMATCH_TEXT := Color(0.08, 0.09, 0.1, 1.0)
 const QUIT_FILL := Color(0.12, 0.16, 0.22, 0.94)
-const QUIT_BORDER := Color(0.85, 0.9, 0.96, 0.45)
+const QUIT_BORDER := Color(0.85, 0.9, 0.96, 0.5)
+const QUIT_TEXT := Color(0.96, 0.97, 0.98, 1.0)
 ## Character-select grid floors — larger tiles/labels, clearer focus, no clutter.
 const SELECT_CELL_MIN := Vector2(140, 168)
 const SELECT_SIDE_MIN := Vector2(228, 288)
@@ -552,6 +557,7 @@ static func apply_button(button: Button) -> void:
 
 
 static func apply_results_scrim(rect: ColorRect) -> void:
+	## Same quiet dim as pause — keep rematch/quit readable over stage art.
 	if rect == null:
 		return
 	rect.color = RESULTS_SCRIM
@@ -575,48 +581,31 @@ static func apply_results_score(label: Label) -> void:
 
 static func apply_results_hint(label: Label) -> void:
 	apply_outlined_label(label, RESULT_HINT_SIZE, STAGE_FG, 5)
+	if label != null:
+		label.text = "Tap REMATCH to fight again"
 
 
 static func apply_rematch_cta(button: Button) -> void:
-	_apply_results_cta(button, "REMATCH", REMATCH_MIN, 28, REMATCH_FILL, Color(1.0, 0.95, 0.7, 0.95), REMATCH_TEXT)
+	## Match pause RESUME floors — one gold primary CTA language across menus.
+	_apply_pause_cta(
+		button,
+		"REMATCH",
+		REMATCH_MIN,
+		REMATCH_FONT,
+		REMATCH_FILL,
+		REMATCH_BORDER,
+		REMATCH_TEXT
+	)
 
 
 static func apply_quit_cta(button: Button) -> void:
-	_apply_results_cta(button, "QUIT TO MENU", QUIT_MIN, 22, QUIT_FILL, QUIT_BORDER, LABEL_FG)
-
-
-static func _apply_results_cta(
-	button: Button,
-	caption: String,
-	mins: Vector2,
-	font_size: int,
-	fill: Color,
-	border: Color,
-	fg: Color
-) -> void:
-	if button == null:
-		return
-	button.text = caption
-	button.custom_minimum_size = mins
-	button.add_theme_font_size_override("font_size", font_size)
-	button.add_theme_color_override("font_color", fg)
-	button.add_theme_color_override("font_hover_color", fg)
-	button.add_theme_color_override("font_pressed_color", fg)
-	button.add_theme_color_override("font_focus_color", fg)
-	button.add_theme_color_override("font_outline_color", OUTLINE)
-	button.add_theme_constant_override("outline_size", 5)
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = fill
-	normal.border_color = border
-	normal.set_border_width_all(3)
-	normal.set_corner_radius_all(14)
-	normal.set_content_margin_all(14.0)
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = fill.lightened(0.1)
-	hover.border_color = Color.WHITE
-	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = fill.darkened(0.12)
-	button.add_theme_stylebox_override("normal", normal)
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_stylebox_override("focus", hover)
+	## Match pause QUIT floors — secondary menu exit, same thumb target.
+	_apply_pause_cta(
+		button,
+		"QUIT TO MENU",
+		QUIT_MIN,
+		QUIT_FONT,
+		QUIT_FILL,
+		QUIT_BORDER,
+		QUIT_TEXT
+	)
