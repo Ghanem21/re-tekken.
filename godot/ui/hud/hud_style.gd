@@ -144,12 +144,12 @@ const QUIT_FONT := 28
 const REMATCH_OUTLINE := 6
 const REMATCH_CAPTION := "REMATCH"
 const CONTINUE_CAPTION := "CONTINUE"
-const RESULTS_SCRIM := Color(0.01, 0.02, 0.05, 0.84)
+const RESULTS_SCRIM := Color(0.01, 0.02, 0.05, 0.86)
 const RESULTS_PLATE := Color(0.04, 0.06, 0.1, 0.92)
 const RESULTS_PLATE_BORDER := Color(0.95, 0.88, 0.4, 0.55)
 ## Quiet wash behind rematch/continue + quit so CTAs clear busy stages.
-const RESULTS_CTA_PLATE_MIN := Vector2(380, 248)
-const RESULTS_CTA_PLATE := Color(0.02, 0.04, 0.07, 0.82)
+const RESULTS_CTA_PLATE_MIN := Vector2(400, 260)
+const RESULTS_CTA_PLATE := Color(0.02, 0.04, 0.07, 0.86)
 const REMATCH_FILL := Color(0.92, 0.74, 0.22, 0.96)
 const REMATCH_BORDER := Color(1.0, 0.95, 0.7, 0.95)
 const REMATCH_TEXT := Color(0.08, 0.09, 0.1, 1.0)
