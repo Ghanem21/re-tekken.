@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: kid-readable select name/bio plates via HudStyle floors (no card clutter)."""
+"""Smoke: kid-readable select bio + FREEZE/FRAME_DATA_SUB coexist floors."""
 from __future__ import annotations
 
 import re
@@ -28,11 +28,11 @@ STYLE_MARKERS = [
     r"apply_select_side_name",
     r"apply_select_bio",
     r"apply_select_name_plate",
-    # Shared floors stay co-present when select nameplate touches hud_style.
-    r"MOVE_LIST_PLATE_MIN",
-    r"MOVE_LIST_TITLE_SIZE",
-    r"WALL_FLASH_ALPHA",
-    r"WALL_PLATE_MIN",
+    # Shared floors stay co-present when select bio deepen touches hud_style.
+    r"FREEZE_FLASH_ALPHA_MIN",
+    r"FREEZE_FLASH_ALPHA_MAX",
+    r"FRAME_DATA_SUB_SIZE",
+    r"FRAME_DATA_SUB_OUTLINE",
 ]
 
 PORTRAIT_MARKERS = [
@@ -57,7 +57,7 @@ TSCN_MARKERS = [
     r'name="P2Meta"',
     r"Vector2\(240,\s*300\)",
     r"font_size = 32",
-    r"font_size = 20",
+    r"font_size = 22",
 ]
 
 
@@ -92,8 +92,8 @@ def main() -> int:
     if m is None or int(m.group(1)) < 32:
         errors.append("hud_style.gd: SELECT_SIDE_NAME_SIZE must be >= 32")
     m = re.search(r"SELECT_BIO_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 20:
-        errors.append("hud_style.gd: SELECT_BIO_SIZE must be >= 20")
+    if m is None or int(m.group(1)) < 22:
+        errors.append("hud_style.gd: SELECT_BIO_SIZE must be >= 22")
     m = re.search(r"SELECT_BIO_OUTLINE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 7:
         errors.append("hud_style.gd: SELECT_BIO_OUTLINE must be >= 7")
@@ -109,6 +109,34 @@ def main() -> int:
     )
     if alpha is None or float(alpha.group(1)) < 0.86:
         errors.append("hud_style.gd: SELECT_NAME_PLATE alpha must be >= 0.86")
+
+    # Scene mirror: P1Meta / P2Meta ship at deepened bio floor.
+    for node in ("P1Meta", "P2Meta"):
+        block = re.search(
+            rf'\[node name="{node}"[^\]]*\].*?(?=\n\[node |\Z)',
+            scene,
+            re.S,
+        )
+        if block is None:
+            errors.append(f"character_select.tscn: {node} block missing")
+            continue
+        fs = re.search(r"font_size\s*=\s*(\d+)", block.group(0))
+        if fs is None or int(fs.group(1)) < 22:
+            errors.append(f"character_select.tscn: {node} font_size must be >= 22")
+
+    # FREEZE_* (#117) + FRAME_DATA_SUB (#116) coexistence floors.
+    m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 0.28:
+        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MIN must remain >= 0.28 (coexist)")
+    m = re.search(r"FREEZE_FLASH_ALPHA_MAX\s*:=\s*([0-9.]+)", style)
+    if m is None or not (0.3 <= float(m.group(1)) <= 0.34):
+        errors.append("hud_style.gd: FREEZE_FLASH_ALPHA_MAX must stay soft in [0.3, 0.34] (coexist)")
+    m = re.search(r"FRAME_DATA_SUB_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 22:
+        errors.append("hud_style.gd: FRAME_DATA_SUB_SIZE must remain >= 22 (coexist)")
+    m = re.search(r"FRAME_DATA_SUB_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: FRAME_DATA_SUB_OUTLINE must remain >= 7 (coexist)")
 
     # No card-y StyleBox panels for name plates — quiet wash only.
     if "StyleBoxFlat" in portrait and "name_plate" in portrait.lower():
@@ -127,7 +155,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_select_nameplate_chrome: OK (side name 32; MOVE_LIST + WALL coexist)")
+    print(
+        "check_select_nameplate_chrome: OK "
+        "(select bio 22/7; FREEZE_* + FRAME_DATA_SUB coexist)"
+    )
     return 0
 
 
