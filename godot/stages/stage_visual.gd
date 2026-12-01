@@ -9,10 +9,13 @@ const DECOR_NAME := "Decor"
 const BACKDROP_NAME := "BackdropPlane"
 const ATMOSPHERE_NAME := "Atmosphere"
 ## Fight-rig floors so faces/hands stay lit on mid-tier phone LCD/OLED.
-const MIN_KEY_ENERGY := 1.15
-const MIN_FILL_ENERGY := 0.45
-const MIN_RIM_ENERGY := 0.6
-const MIN_AMBIENT_ENERGY := 0.28
+## Higher key vs fill ratio = readable volume without glow spam (Mobile-safe).
+const MIN_KEY_ENERGY := 1.35
+const MIN_FILL_ENERGY := 0.42
+const MIN_RIM_ENERGY := 0.65
+const MIN_AMBIENT_ENERGY := 0.26
+const MIN_KEY_FILL_RATIO := 2.4
+const MAX_TONEMAP_EXPOSURE := 1.08
 
 
 static func apply(stage_root: Node3D, def: StageDef) -> void:
@@ -41,15 +44,20 @@ static func _tint_mesh(mi: MeshInstance3D, albedo: Color, roughness: float) -> v
 
 
 static func _apply_lights(stage_root: Node3D, def: StageDef) -> void:
+	var key_e := maxf(def.key_energy, MIN_KEY_ENERGY)
+	var fill_e := maxf(def.fill_energy, MIN_FILL_ENERGY)
+	# Enforce key/fill contrast so fighters sculpt on phone fight-cam.
+	if fill_e > 0.001 and key_e / fill_e < MIN_KEY_FILL_RATIO:
+		key_e = maxf(key_e, fill_e * MIN_KEY_FILL_RATIO)
 	_tune_light(
 		stage_root.get_node_or_null("Sun") as DirectionalLight3D,
 		def.key_color,
-		maxf(def.key_energy, MIN_KEY_ENERGY)
+		key_e
 	)
 	_tune_light(
 		stage_root.get_node_or_null("Fill") as DirectionalLight3D,
 		def.fill_color,
-		maxf(def.fill_energy, MIN_FILL_ENERGY)
+		fill_e
 	)
 	_tune_light(
 		stage_root.get_node_or_null("Rim") as DirectionalLight3D,
@@ -78,9 +86,10 @@ static func _apply_atmosphere(stage_root: Node3D, def: StageDef) -> void:
 	env.background_color = def.sky_color
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = def.fill_color.lerp(def.sky_color, 0.4)
-	env.ambient_light_energy = maxf(def.fill_energy * 0.6, MIN_AMBIENT_ENERGY)
+	# Keep ambient under the key so volume contrast survives OLED glare.
+	env.ambient_light_energy = maxf(def.fill_energy * 0.5, MIN_AMBIENT_ENERGY)
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.05
+	env.tonemap_exposure = minf(1.05, MAX_TONEMAP_EXPOSURE)
 	# No fog/glow — keeps Mobile perf and avoids muddy clutter.
 	env.fog_enabled = false
 	env.glow_enabled = false
