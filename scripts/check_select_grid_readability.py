@@ -54,6 +54,9 @@ def main() -> int:
     m = re.search(r"SELECT_FOCUS_BORDER\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 5:
         errors.append("hud_style.gd: SELECT_FOCUS_BORDER must be >= 5")
+    m = re.search(r"SELECT_FOCUS_HALO\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 3.2:
+        errors.append("hud_style.gd: SELECT_FOCUS_HALO must be >= 3.2")
     m = re.search(r"SELECT_GRID_SEP\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 10:
         errors.append("hud_style.gd: SELECT_GRID_SEP must be >= 10")
@@ -109,7 +112,7 @@ def main() -> int:
         return 1
     print(
         "check_select_grid_readability: OK "
-        "(SELECT_FOCUS_BORDER 5; MATCH_NAME_PLATE_BORDER α0.42 + STAGE_OUTLINE 7 coexist)"
+        "(SELECT_FOCUS_HALO 3.2; SELECT_FOCUS_BORDER 5 + MATCH_NAME_PLATE_BORDER α0.42 coexist)"
     )
     return 0
 
