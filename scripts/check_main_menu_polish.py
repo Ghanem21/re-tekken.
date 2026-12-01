@@ -14,10 +14,12 @@ MENU_TSCN = GODOT / "ui/menus/main_menu.tscn"
 BANNED = ("kazuya", "heihachi", "mishima", "jin kazama", "nina williams")
 
 GD_MARKERS = [
-    r"_style_mode_button",
+    r"apply_mode_tile",
     r"%Brand",
     r"%CircuitTag",
     r"%RailSweep",
+    r"%FightButton",
+    r"%OptionsButton",
     r"set_versus",
     r"set_training",
     r"_phase",
@@ -28,8 +30,9 @@ GD_MARKERS = [
 TSCN_MARKERS = [
     r'text = "RE-TEKKEN"',
     r'text = "AEGIS CIRCUIT"',
-    r'name="VersusButton"',
+    r'name="FightButton"',
     r'name="TrainingButton"',
+    r'name="OptionsButton"',
     r'name="AtmosphereTop"',
     r'name="RailLeft"',
     r'name="CTAGroup"',
@@ -58,9 +61,9 @@ def main() -> int:
     if not brand_sizes or max(brand_sizes) < 56:
         errors.append("main menu brand font too small for hero presence")
 
-    # Versus/Training still present with large touch targets.
-    if "custom_minimum_size = Vector2(0, 72)" not in tscn:
-        errors.append("mode CTAs should be at least 72px tall for phone thumbs")
+    # Mode tiles stay thumb-tall for phones.
+    if "custom_minimum_size = Vector2(0, 92)" not in tscn:
+        errors.append("mode CTAs should be at least 92px tall for phone thumbs")
 
     # Working title / UID slug may contain retekken; strip those before ban scan.
     blob = (gd + "\n" + tscn).lower().replace("re-tekken", "").replace("retekken", "")

@@ -82,6 +82,19 @@ const SETUP_READY_FG := Color(1.0, 0.94, 0.55, 1.0)
 const SETUP_PICK_FG := Color(0.96, 0.98, 1.0, 1.0)
 const SETUP_META_READY := Color(0.55, 0.95, 0.7, 1.0)
 const SETUP_META_PICK := Color(1.0, 0.88, 0.4, 1.0)
+## Main-flow mode tiles — large phone targets, clear FIGHT / TRAINING / OPTIONS.
+const MODE_TILE_MIN := Vector2(0, 92)
+const MODE_TILE_FONT := 32
+const MODE_TILE_OUTLINE := 5
+const MODE_HINT_SIZE := 18
+const MODE_HINT_OUTLINE := 5
+const MODE_FIGHT_FILL := Color(0.95, 0.78, 0.28, 1.0)
+const MODE_TRAIN_FILL := Color(0.35, 0.78, 0.82, 1.0)
+const MODE_OPTIONS_FILL := Color(0.55, 0.62, 0.72, 1.0)
+const MODE_FIGHT_TEXT := Color(0.08, 0.1, 0.12, 1.0)
+const MODE_TRAIN_TEXT := Color(0.04, 0.1, 0.12, 1.0)
+const MODE_OPTIONS_TEXT := Color(0.96, 0.98, 1.0, 1.0)
+const MODE_HINT_FG := Color(0.72, 0.82, 0.88, 1.0)
 
 
 static func apply_outlined_label(label: Label, size: int, fg: Color = LABEL_FG, outline: int = 6) -> void:
@@ -204,6 +217,47 @@ static func apply_setup_badge(label: Label, fill: Color) -> void:
 	label.add_theme_color_override("font_color", Color(0.06, 0.08, 0.1, 1.0))
 	label.add_theme_color_override("font_outline_color", fill)
 	label.add_theme_constant_override("outline_size", 11)
+
+
+static func apply_mode_tile(button: Button, fill: Color, text: Color) -> void:
+	## Oversized mode CTAs — one job per tile, thumb-tall, no extra chrome.
+	if button == null:
+		return
+	button.custom_minimum_size = MODE_TILE_MIN
+	button.add_theme_font_size_override("font_size", MODE_TILE_FONT)
+	button.add_theme_color_override("font_color", text)
+	button.add_theme_color_override("font_hover_color", text)
+	button.add_theme_color_override("font_pressed_color", text)
+	button.add_theme_color_override("font_focus_color", text)
+	button.add_theme_color_override("font_outline_color", OUTLINE)
+	button.add_theme_constant_override("outline_size", MODE_TILE_OUTLINE)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = fill.darkened(0.12)
+	normal.set_corner_radius_all(12)
+	normal.set_border_width_all(3)
+	normal.border_color = fill.lightened(0.15)
+	normal.content_margin_left = 20
+	normal.content_margin_right = 20
+	normal.content_margin_top = 14
+	normal.content_margin_bottom = 14
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = fill.lightened(0.08)
+	hover.border_color = Color.WHITE
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = fill.darkened(0.22)
+	var focus := normal.duplicate() as StyleBoxFlat
+	focus.border_color = Color(1, 1, 1, 0.95)
+	focus.set_border_width_all(4)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", focus)
+
+
+static func apply_mode_hint(label: Label) -> void:
+	if label == null:
+		return
+	apply_outlined_label(label, MODE_HINT_SIZE, MODE_HINT_FG, MODE_HINT_OUTLINE)
 
 
 static func apply_setup_cta(button: Button, fill: Color) -> void:

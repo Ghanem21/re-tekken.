@@ -1,16 +1,18 @@
-## Main menu — brand-first Versus / Training entry into character select.
+## Main menu — brand-first mode select into character select.
 ##
-## Phone-readable composition: RE-TEKKEN hero, one tagline, one CTA group,
-## light idle + focus motion (original Aegis Circuit IP only — no clutter).
+## Phone-readable composition: RE-TEKKEN hero, one tagline, large FIGHT /
+## TRAINING / OPTIONS tiles (original Aegis Circuit IP only — no clutter).
 extends Control
 
 @export var select_scene: PackedScene
 
-@onready var versus_button: Button = %VersusButton
+@onready var fight_button: Button = %FightButton
 @onready var training_button: Button = %TrainingButton
+@onready var options_button: Button = %OptionsButton
 @onready var brand: Label = %Brand
 @onready var circuit_tag: Label = %CircuitTag
 @onready var tagline: Label = %Tagline
+@onready var mode_hint: Label = %ModeHint
 @onready var atmosphere_top: ColorRect = %AtmosphereTop
 @onready var atmosphere_floor: ColorRect = %AtmosphereFloor
 @onready var rail_left: ColorRect = %RailLeft
@@ -19,38 +21,52 @@ extends Control
 
 var _phase: float = 0.0
 var _brand_base_size: int = 64
-var _versus_focus: float = 0.0
+var _fight_focus: float = 0.0
 var _training_focus: float = 0.0
+var _options_focus: float = 0.0
+var _options_tip_index: int = 0
+
+const _OPTIONS_TIPS := [
+	"OPTIONS · Pad ON · Easy touch · Locked landscape",
+	"OPTIONS · Big buttons for phones — tap FIGHT when ready",
+	"OPTIONS · Training uses a practice dummy with block / jump",
+]
 
 
 func _ready() -> void:
 	if select_scene == null:
 		select_scene = load("res://ui/menus/character_select.tscn") as PackedScene
-	versus_button.pressed.connect(_on_versus)
+	fight_button.pressed.connect(_on_fight)
 	training_button.pressed.connect(_on_training)
-	_wire_cta_focus(versus_button)
+	options_button.pressed.connect(_on_options)
+	_wire_cta_focus(fight_button)
 	_wire_cta_focus(training_button)
+	_wire_cta_focus(options_button)
 	if tagline != null:
 		tagline.text = "Phone-first arena fights. Original cast. Pick a mode."
 	if circuit_tag != null:
 		circuit_tag.text = "AEGIS CIRCUIT"
 	_brand_base_size = brand.get_theme_font_size("font_size")
-	_style_mode_button(versus_button, Color(0.95, 0.78, 0.28), Color(0.08, 0.1, 0.12))
-	_style_mode_button(training_button, Color(0.35, 0.78, 0.82), Color(0.04, 0.1, 0.12))
+	HudStyle.apply_mode_tile(fight_button, HudStyle.MODE_FIGHT_FILL, HudStyle.MODE_FIGHT_TEXT)
+	HudStyle.apply_mode_tile(training_button, HudStyle.MODE_TRAIN_FILL, HudStyle.MODE_TRAIN_TEXT)
+	HudStyle.apply_mode_tile(options_button, HudStyle.MODE_OPTIONS_FILL, HudStyle.MODE_OPTIONS_TEXT)
+	fight_button.text = "FIGHT"
+	training_button.text = "TRAINING"
+	options_button.text = "OPTIONS"
+	HudStyle.apply_mode_hint(mode_hint)
+	if mode_hint != null:
+		mode_hint.text = "Tap FIGHT for a match · TRAINING to practice"
 	_prepare_motion_pivots()
-	versus_button.grab_focus()
+	fight_button.grab_focus()
 
 
 func _prepare_motion_pivots() -> void:
 	## Scale/sway from center so layout chrome stays calm.
 	if brand != null:
 		brand.pivot_offset = brand.size * 0.5
-	if versus_button != null:
-		versus_button.pivot_offset = Vector2(versus_button.size.x * 0.5, versus_button.size.y * 0.5)
-	if training_button != null:
-		training_button.pivot_offset = Vector2(
-			training_button.size.x * 0.5, training_button.size.y * 0.5
-		)
+	for btn in [fight_button, training_button, options_button]:
+		if btn != null:
+			btn.pivot_offset = Vector2(btn.size.x * 0.5, btn.size.y * 0.5)
 
 
 func _wire_cta_focus(btn: Button) -> void:
@@ -64,10 +80,12 @@ func _wire_cta_focus(btn: Button) -> void:
 
 func _on_cta_focus_changed() -> void:
 	## Instant nudge so phone thumbs feel the active CTA without waiting a full lerp.
-	if versus_button != null and (versus_button.has_focus() or versus_button.is_hovered()):
-		_versus_focus = maxf(_versus_focus, 0.55)
+	if fight_button != null and (fight_button.has_focus() or fight_button.is_hovered()):
+		_fight_focus = maxf(_fight_focus, 0.55)
 	if training_button != null and (training_button.has_focus() or training_button.is_hovered()):
 		_training_focus = maxf(_training_focus, 0.55)
+	if options_button != null and (options_button.has_focus() or options_button.is_hovered()):
+		_options_focus = maxf(_options_focus, 0.55)
 
 
 func _process(delta: float) -> void:
@@ -127,14 +145,12 @@ func _idle_atmosphere_motion() -> void:
 
 
 func _focus_cta_motion(delta: float) -> void:
-	_versus_focus = _tick_focus_pulse(
-		_versus_focus, versus_button, delta
-	)
-	_training_focus = _tick_focus_pulse(
-		_training_focus, training_button, delta
-	)
-	_apply_cta_pulse(versus_button, _versus_focus, Color(0.95, 0.78, 0.28))
-	_apply_cta_pulse(training_button, _training_focus, Color(0.35, 0.82, 0.86))
+	_fight_focus = _tick_focus_pulse(_fight_focus, fight_button, delta)
+	_training_focus = _tick_focus_pulse(_training_focus, training_button, delta)
+	_options_focus = _tick_focus_pulse(_options_focus, options_button, delta)
+	_apply_cta_pulse(fight_button, _fight_focus, HudStyle.MODE_FIGHT_FILL)
+	_apply_cta_pulse(training_button, _training_focus, HudStyle.MODE_TRAIN_FILL)
+	_apply_cta_pulse(options_button, _options_focus, HudStyle.MODE_OPTIONS_FILL)
 
 
 func _tick_focus_pulse(current: float, btn: Button, delta: float) -> float:
@@ -157,41 +173,7 @@ func _apply_cta_pulse(btn: Button, pulse: float, accent: Color) -> void:
 	btn.modulate = lift
 
 
-func _style_mode_button(btn: Button, fill: Color, text: Color) -> void:
-	if btn == null:
-		return
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = fill.darkened(0.12)
-	normal.set_corner_radius_all(10)
-	normal.set_border_width_all(2)
-	normal.border_color = fill.lightened(0.15)
-	normal.content_margin_left = 18
-	normal.content_margin_right = 18
-	normal.content_margin_top = 12
-	normal.content_margin_bottom = 12
-
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = fill.lightened(0.08)
-	hover.border_color = Color.WHITE
-
-	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = fill.darkened(0.22)
-
-	var focus := normal.duplicate() as StyleBoxFlat
-	focus.border_color = Color(1, 1, 1, 0.95)
-	focus.set_border_width_all(3)
-
-	btn.add_theme_stylebox_override("normal", normal)
-	btn.add_theme_stylebox_override("hover", hover)
-	btn.add_theme_stylebox_override("pressed", pressed)
-	btn.add_theme_stylebox_override("focus", focus)
-	btn.add_theme_color_override("font_color", text)
-	btn.add_theme_color_override("font_hover_color", text)
-	btn.add_theme_color_override("font_pressed_color", text)
-	btn.add_theme_color_override("font_focus_color", text)
-
-
-func _on_versus() -> void:
+func _on_fight() -> void:
 	MatchSetup.set_versus()
 	MatchSetup.clear()
 	_go_select()
@@ -201,6 +183,15 @@ func _on_training() -> void:
 	MatchSetup.set_training()
 	MatchSetup.clear()
 	_go_select()
+
+
+func _on_options() -> void:
+	## No options panel yet — cycle kid-readable tips on the hint line only.
+	if mode_hint == null:
+		return
+	HudStyle.apply_mode_hint(mode_hint)
+	mode_hint.text = _OPTIONS_TIPS[_options_tip_index % _OPTIONS_TIPS.size()]
+	_options_tip_index = (_options_tip_index + 1) % _OPTIONS_TIPS.size()
 
 
 func _go_select() -> void:
