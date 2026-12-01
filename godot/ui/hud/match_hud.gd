@@ -46,6 +46,8 @@ extends Control
 @onready var throw_label: Label = $ThrowPlate/ThrowLabel
 @onready var wall_plate: ColorRect = $WallPlate
 @onready var wall_label: Label = $WallPlate/WallLabel
+@onready var air_plate: ColorRect = $AirPlate
+@onready var air_label: Label = $AirPlate/AirLabel
 @onready var sfx: CombatSfx = $CombatSfx
 
 var _banner_ticks: int = 0
@@ -66,6 +68,7 @@ var _stun_cue_blocked: bool = false
 var _stun_cue_counter: bool = false
 var _throw_cue_visible: bool = false
 var _wall_cue_visible: bool = false
+var _air_cue_visible: bool = false
 var _load_tip_index: int = 0
 
 const _MATCH_START_TIPS := [
@@ -155,6 +158,7 @@ func _apply_readability() -> void:
 	_hide_stun_cue()
 	_hide_throw_cue()
 	_hide_wall_cue()
+	_hide_air_cue()
 
 
 func bind_pause(callback: Callable) -> void:
@@ -327,6 +331,7 @@ func _physics_process(_delta: float) -> void:
 		_refresh_combo_hint(false)
 	_tick_throw_cue()
 	_tick_wall_cue()
+	_tick_air_cue()
 	_tick_stun_cue()
 	if _banner_ticks <= 0:
 		return
@@ -581,6 +586,50 @@ func _hide_wall_cue() -> void:
 		wall_label.text = ""
 
 
+func _tick_air_cue() -> void:
+	## Soft AIR plate for juggle height — defer to WALL when both apply.
+	if _fighter_wall_splat():
+		_hide_air_cue()
+		return
+	if _fighter_juggle_airborne():
+		_show_air_cue()
+	else:
+		_hide_air_cue()
+
+
+func _fighter_juggle_airborne() -> bool:
+	for f in [_p1_fighter, _p2_fighter]:
+		if f == null:
+			continue
+		if f.state != FighterController.FighterState.HITSTUN \
+				and f.state != FighterController.FighterState.JUMP:
+			continue
+		if f.is_on_floor():
+			continue
+		if HudStyle.is_juggle_height(f.global_position.y):
+			return true
+	return false
+
+
+func _show_air_cue() -> void:
+	if _air_cue_visible:
+		return
+	_air_cue_visible = true
+	_hide_throw_cue()
+	if air_label != null:
+		air_label.text = "AIR"
+		HudStyle.apply_juggle_label(air_label)
+	HudStyle.apply_juggle_plate(air_plate)
+
+
+func _hide_air_cue() -> void:
+	_air_cue_visible = false
+	if air_plate != null:
+		air_plate.visible = false
+	if air_label != null:
+		air_label.text = ""
+
+
 func _show_banner(text: String, kind: StringName, ticks: int) -> void:
 	_banner_kind = kind
 	_banner_ticks = ticks
@@ -658,6 +707,7 @@ func _show_results(winner_slot: int) -> void:
 	_hide_stun_cue()
 	_hide_throw_cue()
 	_hide_wall_cue()
+	_hide_air_cue()
 	_result_kind = &"win"
 	var title := "MATCH OVER"
 	if winner_slot == 0:

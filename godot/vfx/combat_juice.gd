@@ -1,7 +1,7 @@
-## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / wall flash.
+## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw / wall / air flash.
 ##
 ## Listens to MatchDirector.hit_connected + round_ended. Does not change combat rules.
-## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / wall without wash.
+## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab / wall / air without wash.
 class_name CombatJuice
 extends Node
 
@@ -28,6 +28,7 @@ var _freeze_hold: float = 0.0
 var _freeze_alpha: float = 0.0
 var _throw_flash_armed: bool = false
 var _wall_flash_armed: bool = false
+var _juggle_flash_armed: bool = false
 
 
 func _ready() -> void:
@@ -211,6 +212,53 @@ func _trigger_wall_splat_flash() -> void:
 	_flash.modulate.a = alpha
 
 
+func _poll_juggle_airborne() -> void:
+	## Soft sky flash once when a body crosses juggle height — presentation only.
+	var juggling := _any_juggle_airborne()
+	if juggling and not _juggle_flash_armed:
+		_trigger_juggle_flash()
+		_juggle_flash_armed = true
+	elif not juggling:
+		_juggle_flash_armed = false
+
+
+func _any_juggle_airborne() -> bool:
+	var director := _match_director()
+	if director == null:
+		return false
+	var fighters: Array = director.get("fighters")
+	if fighters == null or fighters.is_empty():
+		return false
+	for f in fighters:
+		if f == null or not (f is FighterController):
+			continue
+		var fighter := f as FighterController
+		if fighter.state != FighterController.FighterState.HITSTUN \
+				and fighter.state != FighterController.FighterState.JUMP:
+			continue
+		if fighter.is_on_floor():
+			continue
+		# Wall splat owns the edge cue; skip sky flash there.
+		if fighter.is_on_wall() or HudStyle.near_wall_edge(fighter.global_position.x):
+			continue
+		if HudStyle.is_juggle_height(fighter.global_position.y):
+			return true
+	return false
+
+
+func _trigger_juggle_flash() -> void:
+	if _flash == null:
+		return
+	var tint := HudStyle.JUGGLE_FG
+	var alpha := minf(HudStyle.JUGGLE_FLASH_ALPHA, HudStyle.JUGGLE_FLASH_ALPHA_MAX)
+	alpha = minf(alpha, HudStyle.HIT_FLASH_ALPHA_MAX)
+	_freeze_alpha = alpha
+	_freeze_hold = HudStyle.JUGGLE_FLASH_HOLD
+	_flash_decay = HudStyle.JUGGLE_FLASH_DECAY
+	_flash.color = Color(tint.r, tint.g, tint.b, 1.0)
+	_flash.modulate.a = alpha
+
+
 func _on_hit_connected(
 	attacker_slot: int,
 	defender_slot: int,
@@ -328,6 +376,7 @@ func _freeze_hold_seconds(blocked: bool, strength: float, is_launcher: bool) -> 
 func _process(delta: float) -> void:
 	_poll_throw_telegraph()
 	_poll_wall_splat()
+	_poll_juggle_airborne()
 	if _punch_time > 0.0:
 		_punch_time = maxf(0.0, _punch_time - delta)
 		punch_offset = punch_offset.lerp(_punch_vel, 0.55)
@@ -343,14 +392,17 @@ func _process(delta: float) -> void:
 	if _flash != null:
 		if _freeze_hold > 0.0:
 			_freeze_hold = maxf(0.0, _freeze_hold - delta)
-			# Soft hold at peak α — readable freeze/KO/throw/wall, never wash above floors.
+			# Soft hold at peak α — readable freeze/KO/throw/wall/air, never wash above floors.
 			_flash.modulate.a = minf(
 				_freeze_alpha,
 				minf(
 					HudStyle.FREEZE_FLASH_ALPHA_MAX,
 					minf(
 						HudStyle.ROUND_END_FLASH_ALPHA_MAX,
-						minf(HudStyle.THROW_FLASH_ALPHA_MAX, HudStyle.WALL_FLASH_ALPHA_MAX)
+						minf(
+							HudStyle.THROW_FLASH_ALPHA_MAX,
+							minf(HudStyle.WALL_FLASH_ALPHA_MAX, HudStyle.JUGGLE_FLASH_ALPHA_MAX)
+						)
 					)
 				)
 			)
