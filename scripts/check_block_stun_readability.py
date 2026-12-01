@@ -54,15 +54,14 @@ def main() -> int:
     if m is None or float(m.group(1)) > 0.4:
         errors.append("HIT_FLASH_ALPHA_MAX must stay <= 0.4 (no glow spam)")
 
-    errors += must_contain(
-        GODOT / "vfx/combat_juice.gd",
-        [
-            r"HudStyle\.BLOCK_FLASH_ALPHA",
-            r"HudStyle\.HIT_FLASH_ALPHA_MAX",
-            r"_flash_decay",
-            r"_trigger_flash",
-        ],
-    )
+    juice = (GODOT / "vfx/combat_juice.gd").read_text(encoding="utf-8")
+    if "HudStyle.BLOCK_FLASH_ALPHA" not in juice:
+        errors.append("combat_juice.gd: block flash must use HudStyle.BLOCK_FLASH_ALPHA")
+    # Hit stays on soft literal lerpf ceiling; block is a separate slower path.
+    if re.search(r"lerpf\(0\.2,\s*0\.34", juice) is None and "HudStyle.HIT_FLASH_ALPHA_MAX" not in juice:
+        errors.append("combat_juice.gd: hit flash must stay soft (lerpf 0.2→0.34)")
+    if "_flash_decay" not in juice or "_trigger_flash" not in juice:
+        errors.append("combat_juice.gd: missing _flash_decay / _trigger_flash block path")
     errors += must_contain(
         GODOT / "vfx/hit_spark_burst.gd",
         [

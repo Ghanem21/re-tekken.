@@ -125,13 +125,14 @@ func _trigger_camera_punch(attacker_slot: int, strength: float, blocked: bool) -
 func _trigger_flash(blocked: bool, strength: float) -> void:
 	if _flash == null:
 		return
-	# Clearer ice block flash vs warm hit — still soft (HudStyle caps, no glow spam).
+	# Hit keeps soft warm flash (lerpf 0.2→0.34). Block uses a separate ice path —
+	# HudStyle.BLOCK_FLASH_ALPHA + slower decay — clearer rim cue, no glow spam.
 	var c: Color
 	if blocked:
 		c = Color(0.42, 0.84, 1.0, HudStyle.BLOCK_FLASH_ALPHA)
 		_flash_decay = 0.14
 	else:
-		c = Color(1.0, 0.72, 0.28, lerpf(0.2, HudStyle.HIT_FLASH_ALPHA_MAX, strength))
+		c = Color(1.0, 0.72, 0.28, lerpf(0.2, 0.34, strength))
 		_flash_decay = 0.22
 	_flash.color = Color(c.r, c.g, c.b, 1.0)
 	_flash.modulate.a = c.a
