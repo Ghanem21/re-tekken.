@@ -309,6 +309,15 @@ const CROUCH_FLASH_ALPHA := 0.24
 const CROUCH_FLASH_ALPHA_MAX := 0.34
 const CROUCH_FLASH_HOLD := 0.14
 const CROUCH_FLASH_DECAY := 0.16
+## Jump / hop floors — soft violet cue α ≤ ~0.34, distinct from AIR/SIDE/DUCK, no wash.
+const JUMP_LABEL_SIZE := 28
+const JUMP_LABEL_OUTLINE := 7
+const JUMP_FG := Color(0.78, 0.68, 1.0, 1.0)
+const JUMP_PLATE := Color(0.08, 0.04, 0.14, 0.82)
+const JUMP_FLASH_ALPHA := 0.24
+const JUMP_FLASH_ALPHA_MAX := 0.34
+const JUMP_FLASH_HOLD := 0.14
+const JUMP_FLASH_DECAY := 0.16
 ## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
 const DAMAGE_HIT_SIZE := 40
 const DAMAGE_HIT_OUTLINE := 8
@@ -842,6 +851,21 @@ static func apply_crouch_label(label: Label) -> void:
 	if label == null:
 		return
 	apply_outlined_label(label, CROUCH_LABEL_SIZE, CROUCH_FG, CROUCH_LABEL_OUTLINE)
+
+
+static func apply_jump_plate(plate: ColorRect) -> void:
+	## Soft JUMP plate — voluntary hop cue for kids on phone, no glow spam.
+	if plate == null:
+		return
+	plate.color = JUMP_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_jump_label(label: Label) -> void:
+	if label == null:
+		return
+	apply_outlined_label(label, JUMP_LABEL_SIZE, JUMP_FG, JUMP_LABEL_OUTLINE)
 
 
 static func apply_damage_pop(label: Label, blocked: bool) -> void:
