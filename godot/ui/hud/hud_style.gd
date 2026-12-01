@@ -95,6 +95,17 @@ const MODE_FIGHT_TEXT := Color(0.08, 0.1, 0.12, 1.0)
 const MODE_TRAIN_TEXT := Color(0.04, 0.1, 0.12, 1.0)
 const MODE_OPTIONS_TEXT := Color(0.96, 0.98, 1.0, 1.0)
 const MODE_HINT_FG := Color(0.72, 0.82, 0.88, 1.0)
+## Block / stun HUD cue floors — distinct plate, no glow spam.
+const STUN_LABEL_SIZE := 28
+const STUN_LABEL_OUTLINE := 7
+const BLOCK_LABEL_SIZE := 26
+const BLOCK_LABEL_OUTLINE := 7
+const STUN_FG := Color(1.0, 0.82, 0.35, 1.0)
+const BLOCK_FG := Color(0.7, 0.92, 1.0, 1.0)
+const STUN_PLATE := Color(0.12, 0.06, 0.02, 0.82)
+const BLOCK_PLATE := Color(0.04, 0.12, 0.18, 0.82)
+const BLOCK_FLASH_ALPHA := 0.3
+const HIT_FLASH_ALPHA_MAX := 0.34
 
 
 static func apply_outlined_label(label: Label, size: int, fg: Color = LABEL_FG, outline: int = 6) -> void:
@@ -190,6 +201,21 @@ static func apply_combo_hint_sub(label: Label) -> void:
 
 static func apply_select_side_name(label: Label) -> void:
 	apply_outlined_label(label, SELECT_SIDE_NAME_SIZE, LABEL_FG, SELECT_SIDE_NAME_OUTLINE)
+
+
+static func apply_stun_plate(plate: ColorRect, blocked: bool) -> void:
+	if plate == null:
+		return
+	plate.color = BLOCK_PLATE if blocked else STUN_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_stun_label(label: Label, blocked: bool) -> void:
+	if blocked:
+		apply_outlined_label(label, BLOCK_LABEL_SIZE, BLOCK_FG, BLOCK_LABEL_OUTLINE)
+	else:
+		apply_outlined_label(label, STUN_LABEL_SIZE, STUN_FG, STUN_LABEL_OUTLINE)
 
 
 static func apply_setup_prompt(label: Label, ready: bool = false) -> void:

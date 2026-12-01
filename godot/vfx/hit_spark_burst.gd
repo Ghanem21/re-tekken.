@@ -138,8 +138,12 @@ func play(at: Vector3, blocked: bool, strength: float = 1.0) -> void:
 	if _rim != null:
 		var rim_mat := _rim.material_override as StandardMaterial3D
 		if rim_mat != null:
-			rim_mat.albedo_color = Color(0.04, 0.03, 0.02, 0.88)
-		_rim.scale = Vector3.ONE * (0.95 if blocked else lerpf(1.0, 1.35, _strength))
+			# Block = ice cyan shield rim; hit = dark silhouette edge (no glow spam).
+			if blocked:
+				rim_mat.albedo_color = Color(0.18, 0.55, 0.78, 0.92)
+			else:
+				rim_mat.albedo_color = Color(0.04, 0.03, 0.02, 0.88)
+		_rim.scale = Vector3.ONE * (1.12 if blocked else lerpf(1.0, 1.35, _strength))
 		_rim.visible = true
 
 	if _core != null:

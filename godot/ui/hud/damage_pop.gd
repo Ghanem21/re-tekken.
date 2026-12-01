@@ -22,8 +22,12 @@ func _setup(at: Vector2, amount: float, blocked: bool) -> void:
 	z_index = 20
 	text = "BLOCK" if blocked else str(int(round(amount)))
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var fg := Color(0.7, 0.85, 1.0) if blocked else Color(1.0, 0.92, 0.35)
-	HudStyle.apply_outlined_label(self, 28 if blocked else 34, fg)
+	if blocked:
+		HudStyle.apply_outlined_label(
+			self, HudStyle.BLOCK_LABEL_SIZE, HudStyle.BLOCK_FG, HudStyle.BLOCK_LABEL_OUTLINE
+		)
+	else:
+		HudStyle.apply_outlined_label(self, 34, Color(1.0, 0.92, 0.35), 6)
 	custom_minimum_size = Vector2(120, 40)
 	size = custom_minimum_size
 	pivot_offset = size * 0.5
