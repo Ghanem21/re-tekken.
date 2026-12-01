@@ -62,8 +62,8 @@ func _run() -> void:
 			failures += 1
 		root.queue_free()
 		await process_frame
-	if kinds.size() < 2:
-		push_error("Expected distinct backdrop kinds")
+	if kinds.size() < StageCatalog.expected_count():
+		push_error("Expected %d distinct backdrop kinds, got %d" % [StageCatalog.expected_count(), kinds.size()])
 		failures += 1
 	if failures == 0:
 		print("validate_stages: OK (%d stages)" % stages.size())

@@ -5,6 +5,7 @@ extends RefCounted
 const PATHS: PackedStringArray = [
 	"res://stages/s01_saltglass_pier/stage_def.tres",
 	"res://stages/s02_quarry_lamp_bowl/stage_def.tres",
+	"res://stages/s03_iris_rail_cut/stage_def.tres",
 ]
 
 
