@@ -124,8 +124,8 @@ func _trigger_camera_punch(attacker_slot: int, strength: float, blocked: bool) -
 func _trigger_flash(blocked: bool, strength: float) -> void:
 	if _flash == null:
 		return
-	# Stronger phone-readable punch — still brief, never obscures gameplay long.
-	var c := Color(0.55, 0.85, 1.0, 0.28) if blocked else Color(1.0, 0.78, 0.35, lerpf(0.24, 0.42, strength))
+	# Phone-readable edge flash — brief, never a clutter overlay.
+	var c := Color(0.55, 0.88, 1.0, 0.34) if blocked else Color(1.0, 0.72, 0.28, lerpf(0.3, 0.48, strength))
 	_flash.color = Color(c.r, c.g, c.b, 1.0)
 	_flash.modulate.a = c.a
 

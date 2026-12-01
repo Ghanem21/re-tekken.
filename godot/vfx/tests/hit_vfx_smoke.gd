@@ -62,17 +62,23 @@ func _test_spark_materials_phone_readable() -> int:
 	root.add_child(burst)
 	burst.play(Vector3.ZERO, false, 1.0)
 	var failed := 0
-	failed += _expect(HitSparkBurst.MIN_HIT_EMISSION >= 4.0, "hit emission floor too soft for phones")
+	failed += _expect(HitSparkBurst.MIN_HIT_EMISSION >= 5.0, "hit emission floor too soft for phones")
+	failed += _expect(HitSparkBurst.MIN_BLOCK_EMISSION >= 3.8, "block emission floor too soft")
 	failed += _expect(HitSparkBurst.SHARD_COUNT >= 10, "need enough shards for silhouette pop")
+	failed += _expect(HitSparkBurst.CORE_RADIUS >= 0.25, "ImpactCore too small for phone fight-cam")
+	failed += _expect(HitSparkBurst.HOLD_FRAC >= 0.35, "fade hold too short for glanceability")
 	failed += _expect(burst.get_node_or_null("ImpactCore") != null, "missing ImpactCore flash mesh")
 	var any_hot := false
+	var depth_ok := false
 	for child in burst.get_children():
 		if child is MeshInstance3D:
 			var mat := (child as MeshInstance3D).material_override as StandardMaterial3D
 			if mat != null and mat.emission_energy_multiplier >= HitSparkBurst.MIN_HIT_EMISSION:
 				any_hot = true
-				break
+			if mat != null and mat.no_depth_test:
+				depth_ok = true
 	failed += _expect(any_hot, "no shard/core reached MIN_HIT_EMISSION on play")
+	failed += _expect(depth_ok, "sparks should skip depth test for phone readability")
 	burst.queue_free()
 	return failed
 

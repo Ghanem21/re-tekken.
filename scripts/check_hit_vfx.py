@@ -55,18 +55,31 @@ def main() -> int:
             r"class_name HitSparkBurst",
             r"SHARD_COUNT",
             r"MIN_HIT_EMISSION",
+            r"MIN_BLOCK_EMISSION",
+            r"CORE_RADIUS",
+            r"HOLD_FRAC",
             r"ImpactCore",
             r"emission_energy_multiplier",
             r"SHADING_MODE_UNSHADED",
+            r"no_depth_test",
         ],
     )
     burst_text = (GODOT / "vfx" / "hit_spark_burst.gd").read_text(encoding="utf-8")
     m = re.search(r"MIN_HIT_EMISSION\s*:=\s*([0-9.]+)", burst_text)
-    if m is None or float(m.group(1)) < 4.0:
-        errors.append("hit_spark_burst.gd: MIN_HIT_EMISSION must be >= 4.0 for phone contrast")
+    if m is None or float(m.group(1)) < 5.0:
+        errors.append("hit_spark_burst.gd: MIN_HIT_EMISSION must be >= 5.0 for phone contrast")
+    m = re.search(r"MIN_BLOCK_EMISSION\s*:=\s*([0-9.]+)", burst_text)
+    if m is None or float(m.group(1)) < 3.8:
+        errors.append("hit_spark_burst.gd: MIN_BLOCK_EMISSION must be >= 3.8")
     m = re.search(r"SHARD_COUNT\s*:=\s*(\d+)", burst_text)
     if m is None or int(m.group(1)) < 10:
         errors.append("hit_spark_burst.gd: SHARD_COUNT must be >= 10")
+    m = re.search(r"CORE_RADIUS\s*:=\s*([0-9.]+)", burst_text)
+    if m is None or float(m.group(1)) < 0.25:
+        errors.append("hit_spark_burst.gd: CORE_RADIUS must be >= 0.25")
+    m = re.search(r"HOLD_FRAC\s*:=\s*([0-9.]+)", burst_text)
+    if m is None or float(m.group(1)) < 0.35:
+        errors.append("hit_spark_burst.gd: HOLD_FRAC must be >= 0.35 for glance hold")
     errors += must_contain(
         GODOT / "vfx" / "combat_juice.gd",
         [r"class_name CombatJuice", r"hit_connected", r"consume_punch_offset", r"bind_presentation"],
