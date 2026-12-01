@@ -172,18 +172,20 @@ const SETUP_META_PICK := Color(1.0, 0.88, 0.4, 1.0)
 const MODE_TILE_MIN := Vector2(0, 92)
 const MODE_TILE_FONT := 32
 const MODE_TILE_OUTLINE := 5
-const MODE_HINT_SIZE := 22
-const MODE_HINT_OUTLINE := 7
-const MODE_HINT_PLATE_MIN := Vector2(0, 64)
+## OPTIONS / mode tip floors — kid glance strip under mode tiles (quiet wash).
+const MODE_HINT_SIZE := 24
+const MODE_HINT_OUTLINE := 8
+const MODE_HINT_PLATE_MIN := Vector2(0, 72)
 const MODE_FIGHT_FILL := Color(0.95, 0.78, 0.28, 1.0)
 const MODE_TRAIN_FILL := Color(0.35, 0.78, 0.82, 1.0)
 const MODE_OPTIONS_FILL := Color(0.55, 0.62, 0.72, 1.0)
 const MODE_FIGHT_TEXT := Color(0.08, 0.1, 0.12, 1.0)
 const MODE_TRAIN_TEXT := Color(0.04, 0.1, 0.12, 1.0)
 const MODE_OPTIONS_TEXT := Color(0.96, 0.98, 1.0, 1.0)
-const MODE_HINT_FG := Color(0.94, 0.97, 0.99, 1.0)
-const MODE_HINT_PLATE := Color(0.03, 0.06, 0.1, 0.82)
-const MODE_HINT_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.4)
+const MODE_HINT_FG := Color(0.96, 0.98, 1.0, 1.0)
+const MODE_HINT_PLATE := Color(0.02, 0.05, 0.09, 0.86)
+const MODE_HINT_PLATE_BORDER := Color(0.62, 0.84, 0.92, 0.48)
+const MODE_HINT_PULSE := 0.18
 ## Match loading / ROUND START tip floors — quiet glance strip under the shout.
 const LOAD_TIP_SIZE := 22
 const LOAD_TIP_OUTLINE := 7
@@ -1112,13 +1114,16 @@ static func apply_mode_tile(button: Button, fill: Color, text: Color) -> void:
 
 
 static func apply_mode_hint(label: Label) -> void:
+	## Kid-readable OPTIONS / mode tip copy — heavy outline for phones.
 	if label == null:
 		return
 	apply_outlined_label(label, MODE_HINT_SIZE, MODE_HINT_FG, MODE_HINT_OUTLINE)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 static func apply_mode_hint_plate(panel: PanelContainer) -> void:
-	## Quiet tip plate under OPTIONS tips — one glance strip, no extra chrome.
+	## Quiet tip plate under OPTIONS tips — denser wash, one glance strip.
 	if panel == null:
 		return
 	panel.custom_minimum_size = MODE_HINT_PLATE_MIN
@@ -1128,11 +1133,19 @@ static func apply_mode_hint_plate(panel: PanelContainer) -> void:
 	box.border_color = MODE_HINT_PLATE_BORDER
 	box.set_border_width_all(2)
 	box.set_corner_radius_all(12)
-	box.content_margin_left = 16
-	box.content_margin_right = 16
-	box.content_margin_top = 12
-	box.content_margin_bottom = 12
+	box.content_margin_left = 18
+	box.content_margin_right = 18
+	box.content_margin_top = 14
+	box.content_margin_bottom = 14
 	panel.add_theme_stylebox_override("panel", box)
+
+
+static func pulse_mode_hint(label: Label, plate: PanelContainer = null) -> void:
+	## Soft tip pulse when OPTIONS cycles copy — no glow spam.
+	if label != null:
+		label.modulate = Color(1.0 + MODE_HINT_PULSE, 1.0 + MODE_HINT_PULSE * 0.6, 1.0, 1.0)
+	if plate != null:
+		plate.modulate = Color(1.0, 1.0, 1.0, 1.0)
 
 
 static func apply_load_tip(label: Label) -> void:

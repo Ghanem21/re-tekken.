@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: phone-glanceable OPTIONS tip plate on the main menu."""
+"""Smoke: kid-readable OPTIONS tip plate on the main menu (quiet HudStyle floors)."""
 from __future__ import annotations
 
 import re
@@ -19,16 +19,19 @@ GD_MARKERS = [
     r"%ModeHintPlate",
     r"apply_mode_hint",
     r"apply_mode_hint_plate",
+    r"pulse_mode_hint",
     r"_OPTIONS_TIPS",
     r"_on_options",
+    r"_tick_hint_pulse",
+    r"_hint_pulse",
 ]
 
 TSCN_MARKERS = [
     r'name="ModeHintPlate"',
     r'name="ModeHint"',
-    r"Vector2\(0,\s*64\)",
-    r"font_size = 22",
-    r"outline_size = 7",
+    r"Vector2\(0,\s*72\)",
+    r"font_size = 24",
+    r"outline_size = 8",
 ]
 
 STYLE_MARKERS = [
@@ -36,8 +39,16 @@ STYLE_MARKERS = [
     r"MODE_HINT_OUTLINE",
     r"MODE_HINT_PLATE",
     r"MODE_HINT_PLATE_MIN",
+    r"MODE_HINT_PULSE",
     r"apply_mode_hint",
     r"apply_mode_hint_plate",
+    r"pulse_mode_hint",
+    # Shared floors stay co-present when options tip touches hud_style.
+    r"RESULTS_CTA_PLATE",
+    r"KD_FLASH_ALPHA",
+    r"JUMP_FLASH_ALPHA",
+    r"THROW_BREAK_FLASH_ALPHA",
+    r"THROW_FLASH_ALPHA",
 ]
 
 
@@ -62,14 +73,27 @@ def main() -> int:
             errors.append(f"hud_style.gd missing /{pat}/")
 
     m = re.search(r"MODE_HINT_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 22:
-        errors.append("hud_style.gd: MODE_HINT_SIZE must be >= 22")
+    if m is None or int(m.group(1)) < 24:
+        errors.append("hud_style.gd: MODE_HINT_SIZE must be >= 24")
     m = re.search(r"MODE_HINT_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 7:
-        errors.append("hud_style.gd: MODE_HINT_OUTLINE must be >= 7")
+    if m is None or int(m.group(1)) < 8:
+        errors.append("hud_style.gd: MODE_HINT_OUTLINE must be >= 8")
     m = re.search(r"MODE_HINT_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(2)) < 56.0:
-        errors.append("hud_style.gd: MODE_HINT_PLATE_MIN height must be >= 56")
+    if m is None or float(m.group(2)) < 72.0:
+        errors.append("hud_style.gd: MODE_HINT_PLATE_MIN height must be >= 72")
+    alpha = re.search(
+        r"MODE_HINT_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if alpha is None or float(alpha.group(1)) < 0.84:
+        errors.append("hud_style.gd: MODE_HINT_PLATE alpha must be >= 0.84")
+    m = re.search(r"MODE_HINT_PULSE\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 0.12 or float(m.group(1)) > 0.28:
+        errors.append("hud_style.gd: MODE_HINT_PULSE must stay soft in [0.12, 0.28]")
+
+    tip_count = len(re.findall(r'"OPTIONS ·', gd))
+    if tip_count < 3:
+        errors.append("main_menu.gd: need at least 3 OPTIONS tips")
 
     blob = (gd + "\n" + tscn).lower().replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
@@ -83,7 +107,7 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_options_tip_chrome: OK (OPTIONS tip plate readability)")
+    print("check_options_tip_chrome: OK (OPTIONS tip plate; MODE_HINT + THROW floors coexist)")
     return 0
 
 
