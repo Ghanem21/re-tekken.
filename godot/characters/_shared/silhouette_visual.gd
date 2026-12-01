@@ -92,15 +92,20 @@ static func _chroma(c: Color) -> float:
 	return maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))
 
 
+static func _rgb_distance(a: Color, b: Color) -> float:
+	## Color has no distance_to in Godot 4.3 — compare RGB as Vector3.
+	return Vector3(a.r, a.g, a.b).distance_to(Vector3(b.r, b.g, b.b))
+
+
 static func _boost_accent_contrast(base: Color, accent: Color) -> Color:
 	# Keep accent from collapsing into the body block on mid-tier phone LCDs.
-	if _chroma(accent) >= 0.12 and accent.distance_to(base) >= 0.18:
+	if _chroma(accent) >= 0.12 and _rgb_distance(accent, base) >= 0.18:
 		return accent
 	return accent.lerp(Color.WHITE, 0.18).lightened(0.08)
 
 
 static func _boost_punch_contrast(base: Color, punch: Color) -> Color:
-	if _chroma(punch) >= 0.14 and punch.distance_to(base) >= 0.22:
+	if _chroma(punch) >= 0.14 and _rgb_distance(punch, base) >= 0.22:
 		return punch
 	return punch.lerp(Color(1.0, 0.92, 0.55), 0.25).lightened(0.1)
 
