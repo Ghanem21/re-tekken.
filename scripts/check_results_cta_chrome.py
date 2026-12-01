@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: results REMATCH/CONTINUE + QUIT CTAs with quiet plate + pause floors."""
+"""Smoke: results CTA plate deepen + JUMP/HEALTH coexist floors."""
 from __future__ import annotations
 
 import re
@@ -34,11 +34,13 @@ STYLE_MARKERS = [
     r"_apply_pause_cta",
     r"PAUSE_RESUME_MIN",
     r"PAUSE_QUIT_MIN",
-    # Shared HudStyle floors from recent cue cascade stay co-present.
+    # Shared floors stay co-present when results CTA deepen touches hud_style.
+    r"JUMP_LABEL_SIZE",
+    r"JUMP_PLATE_MIN",
     r"JUMP_FLASH_ALPHA",
-    r"CROUCH_FLASH_ALPHA",
-    r"KD_FLASH_ALPHA",
-    r"KD_PLATE",
+    r"HEALTH_PLATE",
+    r"HEALTH_PLATE_MIN",
+    r"BAR_HEIGHT",
 ]
 
 TSCN_MARKERS = [
@@ -50,6 +52,8 @@ TSCN_MARKERS = [
     r'text = "QUIT TO MENU"',
     r"Vector2\(340,\s*88\)",
     r"Vector2\(340,\s*80\)",
+    r"Color\(0\.02,\s*0\.04,\s*0\.07,\s*0\.86\)",
+    r"Color\(0\.01,\s*0\.02,\s*0\.05,\s*0\.86\)",
 ]
 
 GD_MARKERS = [
@@ -89,14 +93,20 @@ def main() -> int:
     if m is None or float(m.group(1)) < 340.0 or float(m.group(2)) < 80.0:
         errors.append("hud_style.gd: QUIT_MIN must be at least 340x80 (match pause)")
     m = re.search(r"RESULTS_CTA_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(1)) < 360.0 or float(m.group(2)) < 220.0:
-        errors.append("hud_style.gd: RESULTS_CTA_PLATE_MIN must be at least 360x220")
+    if m is None or float(m.group(1)) < 400.0 or float(m.group(2)) < 260.0:
+        errors.append("hud_style.gd: RESULTS_CTA_PLATE_MIN must be at least 400x260")
     alpha = re.search(
         r"RESULTS_CTA_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
         style,
     )
-    if alpha is None or float(alpha.group(1)) < 0.78:
-        errors.append("hud_style.gd: RESULTS_CTA_PLATE alpha must be >= 0.78")
+    if alpha is None or float(alpha.group(1)) < 0.86:
+        errors.append("hud_style.gd: RESULTS_CTA_PLATE alpha must be >= 0.86")
+    scrim = re.search(
+        r"RESULTS_SCRIM\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if scrim is None or float(scrim.group(1)) < 0.86:
+        errors.append("hud_style.gd: RESULTS_SCRIM alpha must be >= 0.86")
     m = re.search(r"REMATCH_OUTLINE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 6:
         errors.append("hud_style.gd: REMATCH_OUTLINE must be >= 6")
@@ -110,8 +120,32 @@ def main() -> int:
     q = re.search(r"QUIT_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
     if m and q and (m.group(1), m.group(2)) != (q.group(1), q.group(2)):
         errors.append("hud_style.gd: QUIT_MIN should match PAUSE_QUIT_MIN floors")
-    if re.search(r"RESULTS_SCRIM\s*:=\s*Color\(0\.01,\s*0\.02,\s*0\.05,\s*0\.84\)", style) is None:
-        errors.append("hud_style.gd: RESULTS_SCRIM should match quiet pause scrim")
+
+    # JUMP_* (#107) + HEALTH_PLATE/BAR_HEIGHT (#106) coexistence floors.
+    m = re.search(r"JUMP_LABEL_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 30:
+        errors.append("hud_style.gd: JUMP_LABEL_SIZE must remain >= 30 (coexist)")
+    m = re.search(r"JUMP_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
+    if m is None or not (0.3 <= float(m.group(1)) <= 0.34):
+        errors.append("hud_style.gd: JUMP_FLASH_ALPHA must stay soft in [0.3, 0.34] (coexist)")
+    jump_a = re.search(
+        r"JUMP_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if jump_a is None or float(jump_a.group(1)) < 0.86:
+        errors.append("hud_style.gd: JUMP_PLATE alpha must remain >= 0.86 (coexist)")
+    m = re.search(r"BAR_HEIGHT\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 44:
+        errors.append("hud_style.gd: BAR_HEIGHT must remain >= 44 (coexist)")
+    m = re.search(r"HEALTH_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
+    if m is None or float(m.group(2)) < 104.0:
+        errors.append("hud_style.gd: HEALTH_PLATE_MIN height must remain >= 104 (coexist)")
+    health_a = re.search(
+        r"HEALTH_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if health_a is None or float(health_a.group(1)) < 0.86:
+        errors.append("hud_style.gd: HEALTH_PLATE alpha must remain >= 0.86 (coexist)")
 
     blob = (style + "\n" + tscn + "\n" + gd).lower().replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
@@ -125,7 +159,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_results_cta_chrome: OK (REMATCH/CONTINUE + quiet CTA plate; KD/JUMP/CROUCH coexist)")
+    print(
+        "check_results_cta_chrome: OK "
+        "(CTA plate 400×260 α0.86; JUMP_* + HEALTH/BAR coexist)"
+    )
     return 0
 
 
