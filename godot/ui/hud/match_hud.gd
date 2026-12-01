@@ -1,0 +1,129 @@
+## Match HUD — health, timer, round wins, rematch prompt.
+extends Control
+
+@onready var p1_bar: ProgressBar = $HealthRow/P1Health
+@onready var p2_bar: ProgressBar = $HealthRow/P2Health
+@onready var p1_name: Label = $HealthRow/P1Name
+@onready var p2_name: Label = $HealthRow/P2Name
+@onready var timer_label: Label = $TimerLabel
+@onready var round_label: Label = $RoundLabel
+@onready var banner: Label = $Banner
+@onready var rematch_button: Button = $RematchButton
+
+var _banner_ticks: int = 0
+
+
+func _ready() -> void:
+	rematch_button.visible = false
+	rematch_button.pressed.connect(_on_rematch_pressed)
+	MatchDirector.timer_changed.connect(_on_timer_changed)
+	MatchDirector.round_started.connect(_on_round_started)
+	MatchDirector.round_ended.connect(_on_round_ended)
+	MatchDirector.match_ended.connect(_on_match_ended)
+	MatchDirector.rematch_ready.connect(_on_rematch_ready)
+	MatchDirector.hit_connected.connect(_on_hit_connected)
+	banner.text = ""
+	_refresh_wins()
+
+
+func bind_fighters(p1: FighterController, p2: FighterController) -> void:
+	if p1 != null:
+		p1_bar.max_value = p1.get_max_health()
+		p1_bar.value = p1.health
+		if p1.character_def != null:
+			p1_name.text = p1.character_def.public_name
+		p1.health_changed.connect(_on_p1_health)
+	if p2 != null:
+		p2_bar.max_value = p2.get_max_health()
+		p2_bar.value = p2.health
+		if p2.character_def != null:
+			p2_name.text = p2.character_def.public_name
+		p2.health_changed.connect(_on_p2_health)
+	_on_timer_changed(MatchDirector.get_seconds_left())
+	_refresh_wins()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if MatchDirector.phase != MatchDirector.MatchPhase.MATCH_END:
+		return
+	if event.is_action_pressed("ui_accept"):
+		_on_rematch_pressed()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+		_on_rematch_pressed()
+		get_viewport().set_input_as_handled()
+
+
+func _on_p1_health(current: float, maximum: float) -> void:
+	p1_bar.max_value = maximum
+	p1_bar.value = current
+
+
+func _on_p2_health(current: float, maximum: float) -> void:
+	p2_bar.max_value = maximum
+	p2_bar.value = current
+
+
+func _on_timer_changed(seconds_left: int) -> void:
+	timer_label.text = "%02d" % seconds_left
+
+
+func _on_round_started(round_index: int) -> void:
+	rematch_button.visible = false
+	banner.text = "Round %d" % (round_index + 1)
+	_banner_ticks = 50
+	_refresh_wins()
+
+
+func _physics_process(_delta: float) -> void:
+	if banner.modulate != Color.WHITE:
+		banner.modulate = banner.modulate.lerp(Color.WHITE, 0.35)
+	if _banner_ticks <= 0:
+		return
+	_banner_ticks -= 1
+	if _banner_ticks == 25 and MatchDirector.phase != MatchDirector.MatchPhase.MATCH_END:
+		banner.text = "Fight!"
+	elif _banner_ticks == 0 and MatchDirector.phase == MatchDirector.MatchPhase.FIGHTING:
+		banner.text = ""
+
+
+func _on_round_ended(winner_slot: int) -> void:
+	if winner_slot == 0:
+		banner.text = "P1 wins the round"
+	elif winner_slot == 1:
+		banner.text = "P2 wins the round"
+	else:
+		banner.text = "Draw"
+	_refresh_wins()
+
+
+func _on_match_ended(winner_slot: int) -> void:
+	if winner_slot == 0:
+		banner.text = "P1 wins the match"
+	elif winner_slot == 1:
+		banner.text = "P2 wins the match"
+	else:
+		banner.text = "Match over"
+	_refresh_wins()
+
+
+func _on_rematch_ready() -> void:
+	rematch_button.visible = true
+	banner.text = "%s  —  Rematch (R / Enter)" % banner.text
+
+
+func _on_hit_connected(_a: int, _d: int, _damage: float, blocked: bool) -> void:
+	if blocked:
+		banner.modulate = Color(0.7, 0.85, 1.0)
+	else:
+		banner.modulate = Color(1.0, 0.75, 0.55)
+
+
+func _on_rematch_pressed() -> void:
+	rematch_button.visible = false
+	banner.text = ""
+	MatchDirector.rematch()
+
+
+func _refresh_wins() -> void:
+	round_label.text = "Rounds  %d  -  %d" % [MatchDirector.p1_wins, MatchDirector.p2_wins]

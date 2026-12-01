@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"launcher"
+display_name = "Corner Lift"
+startup = 7
+active = 3
+recovery = 18
+damage = 75.0
+chip_damage = 8.0
+hitstun = 18
+blockstun = 12
+knockback = 1.2
+launch_force = 8.0
+hit_height = 1
+is_launcher = true
+juggle_ok = true
+hitbox_center = Vector3(0.65, 1.0, 0)
+hitbox_half_extents = Vector3(0.34, 0.42, 0.26)

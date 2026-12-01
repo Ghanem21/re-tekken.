@@ -18,8 +18,11 @@ Exact minor version may be tightened after the first Android/iOS export smoke.
 
 1. Install [Godot 4.3 or newer](https://godotengine.org/download) (standard build is enough for this scaffold).
 2. **Import** → select `godot/project.godot` (or open the `godot/` folder).
-3. Press **F5** / Play. Boot loads the graybox **local versus** scene (`stages/local_versus.tscn`) with C01 vs C02 capsules and an on-screen virtual pad stub.
-4. Keyboard (P1): **WASD** move, **U/I/J/K** = LP/RP/LK/RK, **O** block, **L** dash. Arrow keys + numpad for P2 (see Input Map in Project Settings).
+3. Press **F5** / Play. Boot loads the graybox **local versus** scene (`stages/local_versus.tscn`) with a playable **C01 vs C02** fixed-tick match (health, timer, KO, rematch) and an on-screen virtual pad stub.
+4. Keyboard (P1): **WASD** move, **U/I/J/K** = LP/RP/LK/RK, **O** block, **L** dash. **Down+U** = special stub, **Down+K** = launcher. Arrow keys + numpad for P2 (see Input Map in Project Settings). After a match, **R** / **Enter** rematches.
+5. Headless combat smoke:
+   - `godot --headless --path godot -s res://combat/tests/combat_smoke.gd`
+   - `godot --headless --path godot -s res://combat/tests/combat_loop_sim.gd`
 
 ## Repo layout
 

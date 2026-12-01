@@ -1,23 +1,27 @@
-## Minimal local versus — graybox stage, two fighters, virtual pad overlay.
+## Local versus — graybox stage, C01 vs C02, fixed-tick combat, virtual pad.
 extends Node3D
 
 @onready var p1: FighterController = $Fighters/P1
 @onready var p2: FighterController = $Fighters/P2
-@onready var hud: Label = $UI/HUD/RoundLabel
+@onready var camera: Camera3D = $Camera3D
+@onready var hud = $UI/MatchHUD
 
 
 func _ready() -> void:
-	# Default scaffold: C01 vs C02 if defs assigned in scene; else bare controllers.
+	if hud.has_method("bind_fighters"):
+		hud.bind_fighters(p1, p2)
 	MatchDirector.start_match([p1, p2])
-	MatchDirector.round_started.connect(_on_round_started)
-	_on_round_started(0)
 
 
-func _on_round_started(round_index: int) -> void:
-	var n1 := "P1"
-	var n2 := "P2"
-	if p1.character_def != null:
-		n1 = p1.character_def.public_name
-	if p2.character_def != null:
-		n2 = p2.character_def.public_name
-	hud.text = "%s  vs  %s  —  Round %d" % [n1, n2, round_index + 1]
+func _process(_delta: float) -> void:
+	_update_camera()
+
+
+func _update_camera() -> void:
+	if p1 == null or p2 == null or camera == null:
+		return
+	var mid_x := (p1.global_position.x + p2.global_position.x) * 0.5
+	var dist := absf(p1.global_position.x - p2.global_position.x)
+	var target := Vector3(mid_x, 2.3, clampf(7.5 + dist * 0.35, 7.5, 11.0))
+	camera.global_position = camera.global_position.lerp(target, 0.08)
+	camera.look_at(Vector3(mid_x, 1.2, 0.0), Vector3.UP)

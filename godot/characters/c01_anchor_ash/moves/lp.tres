@@ -5,9 +5,16 @@
 [resource]
 script = ExtResource("1_md")
 move_id = &"lp"
-display_name = "Light Punch (stub)"
+display_name = "Harbor Jab"
 startup = 4
 active = 2
 recovery = 8
-damage = 20.0
-chip_damage = 0.0
+damage = 40.0
+chip_damage = 4.0
+hitstun = 12
+blockstun = 8
+knockback = 2.2
+launch_force = 0.0
+hit_height = 1
+hitbox_center = Vector3(0.62, 1.15, 0)
+hitbox_half_extents = Vector3(0.32, 0.28, 0.26)
