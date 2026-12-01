@@ -4,6 +4,8 @@
 ##   godot --headless --path godot -s res://ai/tests/simple_cpu_smoke.gd
 extends SceneTree
 
+const BrainScript = preload("res://ai/simple_cpu_brain.gd")
+
 
 func _initialize() -> void:
 	var failed := 0
@@ -22,8 +24,8 @@ func _initialize() -> void:
 
 
 func _test_approach_when_far() -> int:
-	var brain := SimpleCpuBrain.new()
-	var actions := brain.decide({
+	var brain = BrainScript.new()
+	var actions: Dictionary = brain.decide({
 		"distance": 5.0,
 		"toward": 1.0,
 		"foe_attacking": false,
@@ -34,8 +36,8 @@ func _test_approach_when_far() -> int:
 
 
 func _test_block_when_foe_swings() -> int:
-	var brain := SimpleCpuBrain.new()
-	var actions := brain.decide({
+	var brain = BrainScript.new()
+	var actions: Dictionary = brain.decide({
 		"distance": 2.0,
 		"toward": -1.0,
 		"foe_attacking": true,
@@ -46,11 +48,11 @@ func _test_block_when_foe_swings() -> int:
 
 
 func _test_poke_in_range() -> int:
-	var brain := SimpleCpuBrain.new()
+	var brain = BrainScript.new()
 	# Force poke intent window with several ticks in mid range without foe attack.
 	var saw_button := false
 	for t in range(0, 80):
-		var actions := brain.decide({
+		var actions: Dictionary = brain.decide({
 			"distance": 2.0,
 			"toward": 1.0,
 			"foe_attacking": false,
@@ -64,11 +66,11 @@ func _test_poke_in_range() -> int:
 
 
 func _test_special_fires_down_lp() -> int:
-	var brain := SimpleCpuBrain.new()
-	brain.intent = SimpleCpuBrain.Intent.SPECIAL
+	var brain = BrainScript.new()
+	brain.intent = BrainScript.Intent.SPECIAL
 	brain.intent_ttl = 5
 	brain.attack_cooldown = 0
-	var actions := brain.decide({
+	var actions: Dictionary = brain.decide({
 		"distance": 2.2,
 		"toward": 1.0,
 		"foe_attacking": false,
@@ -80,8 +82,8 @@ func _test_special_fires_down_lp() -> int:
 
 
 func _test_neutral_when_disabled() -> int:
-	var brain := SimpleCpuBrain.new()
-	var actions := brain.decide({
+	var brain = BrainScript.new()
+	var actions: Dictionary = brain.decide({
 		"distance": 1.0,
 		"toward": 1.0,
 		"foe_attacking": true,
