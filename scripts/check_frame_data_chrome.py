@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: kid-readable training frame-data strip + SIDE/INPUT_BUFFER coexist."""
+"""Smoke: kid-readable training frame-data sub + STUN/DUMMY_STATE_SUB coexist."""
 from __future__ import annotations
 
 import re
@@ -53,12 +53,11 @@ STYLE_MARKERS = [
     r"format_signed_frames",
     r"apply_frame_data_plate",
     # Shared floors stay co-present when frame-data deepen touches hud_style.
-    r"SIDE_LABEL_SIZE",
-    r"SIDE_PLATE_MIN",
-    r"SIDE_FLASH_ALPHA",
-    r"INPUT_BUFFER_SIZE",
-    r"INPUT_BUFFER_PLATE_MIN",
-    r"INPUT_BUFFER_PLATE",
+    r"STUN_LABEL_SIZE",
+    r"STUN_FLASH_ALPHA",
+    r"STUN_PLATE",
+    r"DUMMY_STATE_SUB_SIZE",
+    r"DUMMY_STATE_SUB_OUTLINE",
 ]
 
 
@@ -92,8 +91,8 @@ def main() -> int:
     if m is None or int(m.group(1)) < 22:
         errors.append("hud_style.gd: FRAME_DATA_SUB_SIZE must be >= 22")
     m = re.search(r"FRAME_DATA_SUB_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 6:
-        errors.append("hud_style.gd: FRAME_DATA_SUB_OUTLINE must be >= 6")
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: FRAME_DATA_SUB_OUTLINE must be >= 7")
     m = re.search(r"FRAME_DATA_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
     if m is None or float(m.group(1)) < 400.0 or float(m.group(2)) < 96.0:
         errors.append("hud_style.gd: FRAME_DATA_PLATE_MIN must be at least 400x96")
@@ -104,31 +103,41 @@ def main() -> int:
     if alpha_m is None or float(alpha_m.group(1)) < 0.86:
         errors.append("hud_style.gd: FRAME_DATA_PLATE alpha must be >= 0.86")
 
-    # SIDE_* (#103) + INPUT_BUFFER_* (#102) coexistence floors.
-    m = re.search(r"SIDE_LABEL_SIZE\s*:=\s*(\d+)", style)
+    # Scene mirror: FrameDataSub outline ships at deepened floor.
+    sub_block = re.search(
+        r'\[node name="FrameDataSub"[^\]]*\].*?(?=\n\[node |\Z)',
+        tscn,
+        re.S,
+    )
+    if sub_block is None:
+        errors.append("match_hud.tscn: FrameDataSub block missing")
+    else:
+        fs = re.search(r"font_size\s*=\s*(\d+)", sub_block.group(0))
+        if fs is None or int(fs.group(1)) < 22:
+            errors.append("match_hud.tscn: FrameDataSub font_size must be >= 22")
+        ol = re.search(r"outline_size\s*=\s*(\d+)", sub_block.group(0))
+        if ol is None or int(ol.group(1)) < 7:
+            errors.append("match_hud.tscn: FrameDataSub outline_size must be >= 7")
+
+    # STUN_* (#115) + DUMMY_STATE_SUB (#114) coexistence floors.
+    m = re.search(r"STUN_LABEL_SIZE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 30:
-        errors.append("hud_style.gd: SIDE_LABEL_SIZE must remain >= 30 (coexist)")
-    m = re.search(r"SIDE_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
+        errors.append("hud_style.gd: STUN_LABEL_SIZE must remain >= 30 (coexist)")
+    m = re.search(r"STUN_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
     if m is None or not (0.3 <= float(m.group(1)) <= 0.34):
-        errors.append("hud_style.gd: SIDE_FLASH_ALPHA must stay soft in [0.3, 0.34] (coexist)")
-    side_a = re.search(
-        r"SIDE_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        errors.append("hud_style.gd: STUN_FLASH_ALPHA must stay soft in [0.3, 0.34] (coexist)")
+    stun_a = re.search(
+        r"STUN_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
         style,
     )
-    if side_a is None or float(side_a.group(1)) < 0.86:
-        errors.append("hud_style.gd: SIDE_PLATE alpha must remain >= 0.86 (coexist)")
-    m = re.search(r"INPUT_BUFFER_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 24:
-        errors.append("hud_style.gd: INPUT_BUFFER_SIZE must remain >= 24 (coexist)")
-    m = re.search(r"INPUT_BUFFER_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(2)) < 64.0:
-        errors.append("hud_style.gd: INPUT_BUFFER_PLATE_MIN height must remain >= 64 (coexist)")
-    buf_a = re.search(
-        r"INPUT_BUFFER_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
-        style,
-    )
-    if buf_a is None or float(buf_a.group(1)) < 0.86:
-        errors.append("hud_style.gd: INPUT_BUFFER_PLATE alpha must remain >= 0.86 (coexist)")
+    if stun_a is None or float(stun_a.group(1)) < 0.86:
+        errors.append("hud_style.gd: STUN_PLATE alpha must remain >= 0.86 (coexist)")
+    m = re.search(r"DUMMY_STATE_SUB_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 22:
+        errors.append("hud_style.gd: DUMMY_STATE_SUB_SIZE must remain >= 22 (coexist)")
+    m = re.search(r"DUMMY_STATE_SUB_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: DUMMY_STATE_SUB_OUTLINE must remain >= 7 (coexist)")
 
     # Prefer compact S·A·R words over dense spreadsheet chrome.
     if "S%d · A%d · R%d" not in style and r"S%d · A%d · R%d" not in style:
@@ -150,7 +159,7 @@ def main() -> int:
         return 1
     print(
         "check_frame_data_chrome: OK "
-        "(frames 24/sub 22 / plate 96h α0.86; SIDE_* + INPUT_BUFFER_* coexist)"
+        "(frames sub outline 7 / size 22; STUN_* + DUMMY_STATE_SUB coexist)"
     )
     return 0
 
