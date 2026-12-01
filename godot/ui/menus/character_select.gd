@@ -231,6 +231,8 @@ func _apply_side(
 		meta.text = "%s · %s" % [side_tag, def.codename]
 	portrait.show_codename = def != null
 	portrait.compact = false
+	# Side panels use selected + focused so locked-in fighters keep light motion.
+	portrait.set_focused(def != null)
 
 
 func _update_cell_tags() -> void:
