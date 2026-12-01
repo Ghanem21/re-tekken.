@@ -78,6 +78,14 @@ const COMBO_HINT_SUB_OUTLINE := 5
 const COMBO_HINT_FG := Color(0.94, 0.98, 0.92, 1.0)
 const COMBO_HINT_SUB_FG := Color(0.78, 0.92, 0.88, 1.0)
 const COMBO_HINT_PLATE := Color(0.02, 0.08, 0.09, 0.78)
+## Training input-buffer / command-history strip — kid glanceable pad trail.
+const INPUT_BUFFER_SIZE := 22
+const INPUT_BUFFER_OUTLINE := 6
+const INPUT_BUFFER_FG := Color(0.9, 0.96, 0.98, 1.0)
+const INPUT_BUFFER_PLATE_MIN := Vector2(400, 56)
+const INPUT_BUFFER_PLATE := Color(0.02, 0.05, 0.08, 0.84)
+const INPUT_BUFFER_MAX_EVENTS := 6
+const INPUT_BUFFER_IDLE := "INPUT · LP · RP · LK · RK"
 ## Match combo-counter floors — kid glanceable HIT count on phones.
 const COMBO_COUNT_SIZE := 36
 const COMBO_COUNT_OUTLINE := 9
@@ -470,6 +478,64 @@ static func apply_combo_hint(label: Label) -> void:
 
 static func apply_combo_hint_sub(label: Label) -> void:
 	apply_outlined_label(label, COMBO_HINT_SUB_SIZE, COMBO_HINT_SUB_FG, COMBO_HINT_SUB_OUTLINE)
+
+
+static func apply_input_buffer_plate(plate: ColorRect) -> void:
+	## Quiet wash under the training command-history strip.
+	if plate == null:
+		return
+	plate.custom_minimum_size = INPUT_BUFFER_PLATE_MIN
+	plate.color = INPUT_BUFFER_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_input_buffer_label(label: Label) -> void:
+	## Kid-readable LP/RP trail — no arrow-glyph clutter.
+	apply_outlined_label(label, INPUT_BUFFER_SIZE, INPUT_BUFFER_FG, INPUT_BUFFER_OUTLINE)
+
+
+static func input_edge_labels(prev: Dictionary, curr: Dictionary) -> PackedStringArray:
+	## Rising edges only — pad captions match ComboHint / training tips.
+	var out: PackedStringArray = []
+	var prev_h := float(prev.get("horizontal", 0.0))
+	var curr_h := float(curr.get("horizontal", 0.0))
+	if curr_h > 0.45 and prev_h <= 0.45:
+		out.append("Forward")
+	elif curr_h < -0.45 and prev_h >= -0.45:
+		out.append("Back")
+	if bool(curr.get("down", false)) and not bool(prev.get("down", false)):
+		out.append("Down")
+	if bool(curr.get("up", false)) and not bool(prev.get("up", false)):
+		out.append("Up")
+	_append_input_edge(out, prev, curr, "lp", "LP")
+	_append_input_edge(out, prev, curr, "rp", "RP")
+	_append_input_edge(out, prev, curr, "lk", "LK")
+	_append_input_edge(out, prev, curr, "rk", "RK")
+	_append_input_edge(out, prev, curr, "block", "BLOCK")
+	_append_input_edge(out, prev, curr, "dash", "DASH")
+	return out
+
+
+static func _append_input_edge(
+	out: PackedStringArray,
+	prev: Dictionary,
+	curr: Dictionary,
+	key: String,
+	caption: String
+) -> void:
+	if bool(curr.get(key, false)) and not bool(prev.get(key, false)):
+		out.append(caption)
+
+
+static func format_input_buffer_line(events: PackedStringArray) -> String:
+	## Compact recent command trail for the training strip.
+	if events.is_empty():
+		return INPUT_BUFFER_IDLE
+	var clipped: PackedStringArray = events.duplicate()
+	while clipped.size() > INPUT_BUFFER_MAX_EVENTS:
+		clipped.remove_at(0)
+	return " · ".join(clipped)
 
 
 static func apply_combo_count_plate(plate: ColorRect) -> void:

@@ -121,6 +121,8 @@ jobs:
         run: python3 scripts/check_round_win_pip_chrome.py
       - name: Verify combo counter chrome readability
         run: python3 scripts/check_combo_counter_chrome.py
+      - name: Verify training input-buffer / command-history strip
+        run: python3 scripts/check_input_buffer_chrome.py
       - name: Verify results screen readability polish
         run: python3 scripts/check_results_screen_polish.py
       - name: Verify results rematch/quit CTA floors
