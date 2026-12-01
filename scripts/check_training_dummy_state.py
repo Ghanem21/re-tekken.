@@ -41,9 +41,9 @@ TSCN_MARKERS = [
     r'name="DummyStatePlate"',
     r'name="DummyStateLabel"',
     r'name="DummyStateSub"',
-    r"Vector2\(240,\s*72\)",
-    r"font_size = 24",
-    r"font_size = 18",
+    r"Vector2\(260,\s*80\)",
+    r"font_size = 26",
+    r"font_size = 20",
     r"TAP TO CYCLE",
 ]
 
@@ -53,6 +53,8 @@ STYLE_MARKERS = [
     r"DUMMY_STATE_SUB_SIZE",
     r"DUMMY_STATE_PLATE",
     r"DUMMY_STATE_PLATE_MIN",
+    r"COMBO_HINT_PLATE_MIN",
+    r"PERFECT_FLASH_ALPHA",
     r"apply_dummy_state",
     r"apply_dummy_state_sub",
     r"apply_dummy_state_plate",
@@ -84,14 +86,17 @@ def main() -> int:
             errors.append(f"hud_style.gd missing /{pat}/")
 
     m = re.search(r"DUMMY_STATE_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 24:
-        errors.append("hud_style.gd: DUMMY_STATE_SIZE must be >= 24")
+    if m is None or int(m.group(1)) < 26:
+        errors.append("hud_style.gd: DUMMY_STATE_SIZE must be >= 26")
     m = re.search(r"DUMMY_STATE_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 7:
-        errors.append("hud_style.gd: DUMMY_STATE_OUTLINE must be >= 7")
+    if m is None or int(m.group(1)) < 8:
+        errors.append("hud_style.gd: DUMMY_STATE_OUTLINE must be >= 8")
     m = re.search(r"DUMMY_STATE_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(1)) < 240.0 or float(m.group(2)) < 64.0:
-        errors.append("hud_style.gd: DUMMY_STATE_PLATE_MIN must be at least 240x64")
+    if m is None or float(m.group(1)) < 260.0 or float(m.group(2)) < 80.0:
+        errors.append("hud_style.gd: DUMMY_STATE_PLATE_MIN must be at least 260x80")
+    m = re.search(r"DUMMY_CTA_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
+    if m is None or float(m.group(1)) < 260.0 or float(m.group(2)) < 80.0:
+        errors.append("hud_style.gd: DUMMY_CTA_MIN must be at least 260x80")
 
     # No glyph clutter on kid-facing state labels / details.
     for lit in ('"Block↑"', '"Block↓"', "return \"Hop\"", "return \"Idle\""):
@@ -114,7 +119,7 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_training_dummy_state: OK (practice dummy STATE readability)")
+    print("check_training_dummy_state: OK (dummy STATE 260×80; COMBO_HINT + PERFECT coexist)")
     return 0
 
 

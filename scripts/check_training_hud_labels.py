@@ -59,8 +59,8 @@ def main() -> int:
     hud = HUD.read_text(encoding="utf-8") if HUD.is_file() else ""
     if "_refresh_dummy_state" not in hud:
         errors.append("match_hud.gd missing dummy state refresh helper")
-    if "apply_dummy_cta" not in hud and "Vector2(240, 72)" not in hud:
-        errors.append("match_hud.gd dummy CTA should use HudStyle floors (>=240x72)")
+    if "apply_dummy_cta" not in hud and "Vector2(260, 80)" not in hud:
+        errors.append("match_hud.gd dummy CTA should use HudStyle floors (>=260x80)")
     if "DummyPlate" not in hud:
         errors.append("match_hud.gd should wire DummyPlate chrome")
     if "DummyStatePlate" not in hud:

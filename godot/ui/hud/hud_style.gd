@@ -71,13 +71,14 @@ const DANGER_FLASH_DECAY := 0.16
 ## HP ratio at or below this reads as the danger edge on phones.
 const DANGER_HP_RATIO := 0.22
 ## Training combo / input hint floors — one quiet plate, two glance lines.
-const COMBO_HINT_SIZE := 22
-const COMBO_HINT_OUTLINE := 6
-const COMBO_HINT_SUB_SIZE := 18
-const COMBO_HINT_SUB_OUTLINE := 5
+const COMBO_HINT_SIZE := 24
+const COMBO_HINT_OUTLINE := 7
+const COMBO_HINT_SUB_SIZE := 20
+const COMBO_HINT_SUB_OUTLINE := 6
 const COMBO_HINT_FG := Color(0.94, 0.98, 0.92, 1.0)
 const COMBO_HINT_SUB_FG := Color(0.78, 0.92, 0.88, 1.0)
-const COMBO_HINT_PLATE := Color(0.02, 0.08, 0.09, 0.78)
+const COMBO_HINT_PLATE_MIN := Vector2(400, 88)
+const COMBO_HINT_PLATE := Color(0.02, 0.08, 0.09, 0.86)
 ## Training input-buffer / command-history strip — kid glanceable pad trail.
 const INPUT_BUFFER_SIZE := 22
 const INPUT_BUFFER_OUTLINE := 6
@@ -348,23 +349,24 @@ const DAMAGE_HIT_FG := Color(1.0, 0.9, 0.32, 1.0)
 const DAMAGE_BLOCK_FG := Color(0.68, 0.9, 1.0, 1.0)
 const DAMAGE_POP_MIN := Vector2(148, 48)
 ## Training HUD dummy chrome — quiet state plate + large cycle CTA, no clutter.
-const DUMMY_CTA_MIN := Vector2(240, 72)
-const DUMMY_CTA_FONT := 20
-const DUMMY_CTA_OUTLINE := 6
+const DUMMY_CTA_MIN := Vector2(260, 80)
+const DUMMY_CTA_FONT := 22
+const DUMMY_CTA_OUTLINE := 7
 const DUMMY_FILL := Color(0.12, 0.38, 0.44, 0.94)
 const DUMMY_BORDER := Color(0.45, 0.9, 0.92, 0.7)
 const DUMMY_TEXT := Color(0.95, 0.99, 0.98, 1.0)
-const DUMMY_PLATE := Color(0.02, 0.1, 0.12, 0.72)
+const DUMMY_PLATE_MIN := Vector2(280, 188)
+const DUMMY_PLATE := Color(0.02, 0.1, 0.12, 0.86)
 ## Kid-readable practice dummy STATE strip — mode name + short status.
-const DUMMY_STATE_SIZE := 24
-const DUMMY_STATE_OUTLINE := 7
-const DUMMY_STATE_SUB_SIZE := 18
-const DUMMY_STATE_SUB_OUTLINE := 5
-const DUMMY_STATE_PLATE_MIN := Vector2(240, 72)
+const DUMMY_STATE_SIZE := 26
+const DUMMY_STATE_OUTLINE := 8
+const DUMMY_STATE_SUB_SIZE := 20
+const DUMMY_STATE_SUB_OUTLINE := 6
+const DUMMY_STATE_PLATE_MIN := Vector2(260, 80)
 const DUMMY_STATE_FG := Color(0.95, 0.99, 0.98, 1.0)
 const DUMMY_STATE_SUB_FG := Color(0.78, 0.94, 0.92, 1.0)
-const DUMMY_STATE_PLATE := Color(0.03, 0.1, 0.12, 0.84)
-const DUMMY_STATE_PLATE_BORDER := Color(0.45, 0.9, 0.92, 0.45)
+const DUMMY_STATE_PLATE := Color(0.03, 0.1, 0.12, 0.86)
+const DUMMY_STATE_PLATE_BORDER := Color(0.45, 0.9, 0.92, 0.5)
 const TRAIN_ROUND_FG := Color(0.55, 0.95, 0.9, 1.0)
 ## Pause menu CTA floors — oversized RESUME / QUIT, quiet scrim, no clutter.
 const PAUSE_RESUME_MIN := Vector2(340, 88)
@@ -528,8 +530,10 @@ static func apply_timer_plate(plate: ColorRect, urgent: bool = false) -> void:
 
 
 static func apply_combo_hint_plate(plate: ColorRect) -> void:
+	## Quiet wash under training combo hint — denser fill for phone stages.
 	if plate == null:
 		return
+	plate.custom_minimum_size = COMBO_HINT_PLATE_MIN
 	plate.color = COMBO_HINT_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -918,9 +922,10 @@ static func apply_damage_pop(label: Label, blocked: bool) -> void:
 
 
 static func apply_dummy_plate(plate: ColorRect) -> void:
-	## Quiet strip behind dummy chrome — keeps state/CTA readable on busy stages.
+	## Quiet strip behind dummy chrome — denser wash for busy stages.
 	if plate == null:
 		return
+	plate.custom_minimum_size = DUMMY_PLATE_MIN
 	plate.color = DUMMY_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
