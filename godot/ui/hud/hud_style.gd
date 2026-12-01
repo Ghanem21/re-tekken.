@@ -109,6 +109,10 @@ const STUN_PLATE := Color(0.12, 0.06, 0.02, 0.82)
 const BLOCK_PLATE := Color(0.04, 0.12, 0.18, 0.82)
 const BLOCK_FLASH_ALPHA := 0.3
 const HIT_FLASH_ALPHA_MAX := 0.34
+## Impact freeze / hitstop flash floors — soft α only, no wash.
+const FREEZE_FLASH_ALPHA_MIN := 0.2
+const FREEZE_FLASH_ALPHA_MAX := 0.34
+const FREEZE_FLASH_FOV_MAX := 3.2
 ## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
 const DAMAGE_HIT_SIZE := 40
 const DAMAGE_HIT_OUTLINE := 8
