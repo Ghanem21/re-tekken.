@@ -10,6 +10,7 @@ extends Control
 @onready var timer_label: Label = $TimerLabel
 @onready var round_label: Label = $RoundLabel
 @onready var banner: Label = $Banner
+@onready var banner_plate: ColorRect = $BannerPlate
 @onready var rematch_button: Button = $RematchButton
 @onready var stage_label: Label = $StageLabel
 @onready var cpu_toggle: Button = $CpuToggle
@@ -18,6 +19,7 @@ extends Control
 @onready var sfx: CombatSfx = $CombatSfx
 
 var _banner_ticks: int = 0
+var _banner_kind: StringName = &"round"
 var _p2_base_name: String = "P2"
 var _cpu_on: bool = false
 var _cpu_callback: Callable = Callable()
@@ -51,7 +53,7 @@ func _apply_readability() -> void:
 	HudStyle.apply_outlined_label(timer_label, HudStyle.TIMER_SIZE, HudStyle.TIMER_FG)
 	HudStyle.apply_outlined_label(round_label, HudStyle.ROUND_SIZE)
 	HudStyle.apply_outlined_label(stage_label, HudStyle.STAGE_SIZE, HudStyle.STAGE_FG)
-	HudStyle.apply_outlined_label(banner, HudStyle.BANNER_SIZE)
+	HudStyle.apply_banner(banner, &"round")
 	HudStyle.apply_health_bar(p1_bar, HudStyle.P1_FILL)
 	HudStyle.apply_health_bar(p2_bar, HudStyle.P2_FILL)
 	HudStyle.apply_button(cpu_toggle)
@@ -60,6 +62,7 @@ func _apply_readability() -> void:
 	if health_plate != null:
 		health_plate.color = Color(0.04, 0.05, 0.07, 0.55)
 		health_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hide_banner_plate()
 
 
 func bind_fighters(p1: FighterController, p2: FighterController) -> void:
@@ -167,52 +170,56 @@ func _on_timer_changed(seconds_left: int) -> void:
 func _on_round_started(round_index: int) -> void:
 	rematch_button.visible = false
 	if MatchDirector.training_mode:
-		banner.text = "Practice"
+		_show_banner("PRACTICE", &"round", 50)
 	else:
-		banner.text = "Round %d" % (round_index + 1)
-	_banner_ticks = 50
+		_show_banner("ROUND %d" % (round_index + 1), &"round", 50)
 	_refresh_wins()
 	if sfx != null:
 		sfx.play_banner(&"round_start")
 
 
 func _physics_process(_delta: float) -> void:
-	if banner.modulate != Color.WHITE:
-		banner.modulate = banner.modulate.lerp(Color.WHITE, 0.35)
+	# Ease shout scale/plate back to rest for phone glanceability.
+	if banner != null and banner.scale != Vector2.ONE:
+		banner.scale = banner.scale.lerp(Vector2.ONE, 0.22)
+	if banner_plate != null and banner_plate.scale != Vector2.ONE:
+		banner_plate.scale = banner_plate.scale.lerp(Vector2.ONE, 0.22)
+	if banner != null and banner.modulate != Color.WHITE:
+		banner.modulate = banner.modulate.lerp(Color.WHITE, 0.28)
 	if _banner_ticks <= 0:
 		return
 	_banner_ticks -= 1
 	if _banner_ticks == 25 and MatchDirector.phase != MatchDirector.MatchPhase.MATCH_END:
-		banner.text = "Fight!"
+		_show_banner("FIGHT!", &"fight", 25)
 		if sfx != null:
 			sfx.play_banner(&"fight")
 	elif _banner_ticks == 0 and MatchDirector.phase == MatchDirector.MatchPhase.FIGHTING:
-		banner.text = ""
+		_clear_banner()
 
 
 func _on_round_ended(winner_slot: int) -> void:
 	if winner_slot == 0:
-		banner.text = "P1 wins the round"
+		_show_banner("KO — P1", &"ko", 0)
 	elif winner_slot == 1:
-		banner.text = "P2 wins the round"
+		_show_banner("KO — P2", &"ko", 0)
 	else:
-		banner.text = "Draw"
+		_show_banner("DRAW", &"draw", 0)
 	_refresh_wins()
 
 
 func _on_match_ended(winner_slot: int) -> void:
 	if winner_slot == 0:
-		banner.text = "P1 wins the match"
+		_show_banner("P1 WINS!", &"win", 0)
 	elif winner_slot == 1:
-		banner.text = "P2 wins the match"
+		_show_banner("P2 WINS!", &"win", 0)
 	else:
-		banner.text = "Match over"
+		_show_banner("MATCH OVER", &"draw", 0)
 	_refresh_wins()
 
 
 func _on_rematch_ready() -> void:
 	rematch_button.visible = true
-	banner.text = "%s  —  Rematch (R / Enter)" % banner.text
+	_show_banner("%s  ·  REMATCH" % banner.text, _banner_kind, 0)
 
 
 func _on_hit_connected(
@@ -223,13 +230,43 @@ func _on_hit_connected(
 	_impact: Vector3 = Vector3.ZERO,
 	_launcher: bool = false
 ) -> void:
-	if blocked:
-		banner.modulate = Color(0.7, 0.85, 1.0)
-	else:
-		banner.modulate = Color(1.0, 0.75, 0.55)
+	# Soft edge flash only when no shout is up — don't steal ROUND/FIGHT/KO.
+	if banner != null and banner.text == "":
+		banner.modulate = Color(0.7, 0.85, 1.0) if blocked else Color(1.0, 0.75, 0.55)
 	_spawn_damage_pop(defender_slot, damage, blocked)
 	if sfx != null:
 		sfx.play_hit(blocked, clampf(damage / 120.0, 0.35, 1.25))
+
+
+func _show_banner(text: String, kind: StringName, ticks: int) -> void:
+	_banner_kind = kind
+	_banner_ticks = ticks
+	if banner == null:
+		return
+	banner.text = text
+	HudStyle.apply_banner(banner, kind)
+	banner.modulate = Color(1.15, 1.15, 1.1, 1.0)
+	banner.scale = Vector2(1.28, 1.28)
+	if banner_plate != null:
+		banner_plate.color = HudStyle.BANNER_PLATE
+		banner_plate.scale = Vector2(1.18, 1.18)
+		banner_plate.visible = text != ""
+
+
+func _clear_banner() -> void:
+	_banner_ticks = 0
+	if banner != null:
+		banner.text = ""
+		banner.scale = Vector2.ONE
+		banner.modulate = Color.WHITE
+	_hide_banner_plate()
+
+
+func _hide_banner_plate() -> void:
+	if banner_plate == null:
+		return
+	banner_plate.color = Color(HudStyle.BANNER_PLATE.r, HudStyle.BANNER_PLATE.g, HudStyle.BANNER_PLATE.b, 0.0)
+	banner_plate.scale = Vector2.ONE
 
 
 func _spawn_damage_pop(defender_slot: int, damage: float, blocked: bool) -> void:
@@ -243,7 +280,7 @@ func _spawn_damage_pop(defender_slot: int, damage: float, blocked: bool) -> void
 
 func _on_rematch_pressed() -> void:
 	rematch_button.visible = false
-	banner.text = ""
+	_clear_banner()
 	if sfx != null:
 		sfx.play_ui(&"rematch")
 	MatchDirector.rematch()
