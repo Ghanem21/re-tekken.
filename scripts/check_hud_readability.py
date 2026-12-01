@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GODOT = ROOT / "godot"
+FIGHT_CAM = GODOT / "stages" / "fight_camera.gd"
 
 REQUIRED = [
     GODOT / "ui" / "hud" / "hud_style.gd",
@@ -15,6 +16,7 @@ REQUIRED = [
     GODOT / "ui" / "hud" / "match_hud.gd",
     GODOT / "ui" / "hud" / "match_hud.tscn",
     GODOT / "audio" / "combat_sfx.gd",
+    FIGHT_CAM,
 ]
 
 
@@ -103,7 +105,7 @@ def main() -> int:
     m = re.search(r"BUTTON_SIZE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 20:
         errors.append("hud_style.gd: BUTTON_SIZE must be >= 20 for phone match buttons")
-    # #130 CTA outlines + #129 BANNER tint coexistence floors.
+    # #130 CTA outlines + #131 BLOCK_PUNCH_FOV coexistence floors.
     m = re.search(r"SETUP_CTA_OUTLINE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 7:
         errors.append("hud_style.gd: SETUP_CTA_OUTLINE must remain >= 7 (coexist)")
@@ -113,9 +115,10 @@ def main() -> int:
     m = re.search(r"PAUSE_CTA_OUTLINE\s*:=\s*(\d+)", hud_style)
     if m is None or int(m.group(1)) < 7:
         errors.append("hud_style.gd: PAUSE_CTA_OUTLINE must remain >= 7 (coexist)")
-    m = re.search(r"BANNER_PLATE_TINT\s*:=\s*([0-9.]+)", hud_style)
-    if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
-        errors.append("hud_style.gd: BANNER_PLATE_TINT must remain 0.32 (coexist)")
+    cam = FIGHT_CAM.read_text(encoding="utf-8") if FIGHT_CAM.is_file() else ""
+    m = re.search(r"BLOCK_PUNCH_FOV\s*:=\s*([0-9.]+)", cam)
+    if m is None or abs(float(m.group(1)) - 1.0) > 1e-6:
+        errors.append("fight_camera.gd: BLOCK_PUNCH_FOV must remain 1.0 (coexist)")
     errors += must_contain(
         GODOT / "ui" / "hud" / "damage_pop.gd",
         [r"class_name DamagePop", r"func spawn", r"apply_damage_pop"],
@@ -210,7 +213,7 @@ def main() -> int:
         return 1
     print(
         "check_hud_readability: OK "
-        "(BUTTON_SIZE 20; CTA outlines 7 + BANNER_PLATE_TINT 0.32 coexist)"
+        "(BUTTON_SIZE 20; CTA outlines 7 + BLOCK_PUNCH_FOV 1.0 coexist)"
     )
     return 0
 
