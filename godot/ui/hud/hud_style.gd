@@ -98,14 +98,14 @@ const INPUT_BUFFER_PLATE := Color(0.02, 0.05, 0.08, 0.86)
 const INPUT_BUFFER_MAX_EVENTS := 6
 const INPUT_BUFFER_IDLE := "INPUT · LP · RP · LK · RK"
 ## Training frame-data / advantage floors — kid glanceable S·A·R + HIT/BLK.
-const FRAME_DATA_SIZE := 22
-const FRAME_DATA_OUTLINE := 6
-const FRAME_DATA_SUB_SIZE := 20
-const FRAME_DATA_SUB_OUTLINE := 5
+const FRAME_DATA_SIZE := 24
+const FRAME_DATA_OUTLINE := 7
+const FRAME_DATA_SUB_SIZE := 22
+const FRAME_DATA_SUB_OUTLINE := 6
 const FRAME_DATA_FG := Color(0.96, 0.98, 0.9, 1.0)
 const FRAME_DATA_SUB_FG := Color(0.88, 0.95, 0.78, 1.0)
-const FRAME_DATA_PLATE_MIN := Vector2(400, 84)
-const FRAME_DATA_PLATE := Color(0.03, 0.06, 0.04, 0.84)
+const FRAME_DATA_PLATE_MIN := Vector2(400, 96)
+const FRAME_DATA_PLATE := Color(0.03, 0.06, 0.04, 0.86)
 const FRAME_DATA_IDLE := "FRAMES · pick a move"
 const FRAME_DATA_ADV_IDLE := "HIT / BLK after connect"
 ## Match combo-counter floors — deepened HIT count + soft amber flash α ≤ ~0.34.
