@@ -29,9 +29,9 @@ GD_MARKERS = [
 TSCN_MARKERS = [
     r'name="LoadTipPlate"',
     r'name="LoadTip"',
-    r"Vector2\(0,\s*64\)",
-    r"font_size = 22",
-    r"outline_size = 7",
+    r"Vector2\(0,\s*80\)",
+    r"font_size = 26",
+    r"outline_size = 8",
     r"LOADING ·",
 ]
 
@@ -42,6 +42,10 @@ STYLE_MARKERS = [
     r"LOAD_TIP_PLATE_MIN",
     r"apply_load_tip",
     r"apply_load_tip_plate",
+    # Shared floors stay co-present when loading tip touches hud_style.
+    r"SETUP_CTA_MIN",
+    r"MODE_HINT_PLATE_MIN",
+    r"COUNTER_FLASH_ALPHA",
 ]
 
 
@@ -66,14 +70,20 @@ def main() -> int:
             errors.append(f"hud_style.gd missing /{pat}/")
 
     m = re.search(r"LOAD_TIP_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 22:
-        errors.append("hud_style.gd: LOAD_TIP_SIZE must be >= 22")
+    if m is None or int(m.group(1)) < 26:
+        errors.append("hud_style.gd: LOAD_TIP_SIZE must be >= 26")
     m = re.search(r"LOAD_TIP_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 7:
-        errors.append("hud_style.gd: LOAD_TIP_OUTLINE must be >= 7")
+    if m is None or int(m.group(1)) < 8:
+        errors.append("hud_style.gd: LOAD_TIP_OUTLINE must be >= 8")
     m = re.search(r"LOAD_TIP_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(2)) < 56.0:
-        errors.append("hud_style.gd: LOAD_TIP_PLATE_MIN height must be >= 56")
+    if m is None or float(m.group(2)) < 80.0:
+        errors.append("hud_style.gd: LOAD_TIP_PLATE_MIN height must be >= 80")
+    alpha = re.search(
+        r"LOAD_TIP_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if alpha is None or float(alpha.group(1)) < 0.86:
+        errors.append("hud_style.gd: LOAD_TIP_PLATE alpha must be >= 0.86")
 
     # Tip plate stays a quiet PanelContainer strip — no extra badge clutter widgets.
     if "LoadTipBadge" in gd or "LoadTipBadge" in tscn:
@@ -91,7 +101,7 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_loading_tip_chrome: OK (loading / match-start tip readability)")
+    print("check_loading_tip_chrome: OK (load tip 80h/26; SETUP + COUNTER coexist)")
     return 0
 
 

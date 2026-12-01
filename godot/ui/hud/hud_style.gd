@@ -195,13 +195,13 @@ const MODE_HINT_FG := Color(0.96, 0.98, 1.0, 1.0)
 const MODE_HINT_PLATE := Color(0.02, 0.05, 0.09, 0.88)
 const MODE_HINT_PLATE_BORDER := Color(0.62, 0.84, 0.92, 0.52)
 const MODE_HINT_PULSE := 0.18
-## Match loading / ROUND START tip floors — quiet glance strip under the shout.
-const LOAD_TIP_SIZE := 22
-const LOAD_TIP_OUTLINE := 7
-const LOAD_TIP_PLATE_MIN := Vector2(0, 64)
+## Match loading / ROUND START tip floors — denser kid glance strip under the shout.
+const LOAD_TIP_SIZE := 26
+const LOAD_TIP_OUTLINE := 8
+const LOAD_TIP_PLATE_MIN := Vector2(0, 80)
 const LOAD_TIP_FG := Color(0.94, 0.97, 0.99, 1.0)
-const LOAD_TIP_PLATE := Color(0.03, 0.06, 0.1, 0.82)
-const LOAD_TIP_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.4)
+const LOAD_TIP_PLATE := Color(0.03, 0.06, 0.1, 0.86)
+const LOAD_TIP_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.48)
 ## Pause command / move list floors — quiet plate, kid pad captions.
 const MOVE_LIST_TITLE_SIZE := 20
 const MOVE_LIST_TITLE_OUTLINE := 6
@@ -1177,14 +1177,14 @@ static func pulse_mode_hint(label: Label, plate: PanelContainer = null) -> void:
 
 
 static func apply_load_tip(label: Label) -> void:
-	## Kid-readable match-start tip under ROUND START / PRACTICE.
+	## Kid-readable match-start tip under ROUND START / PRACTICE — heavy outline.
 	if label == null:
 		return
 	apply_outlined_label(label, LOAD_TIP_SIZE, LOAD_TIP_FG, LOAD_TIP_OUTLINE)
 
 
 static func apply_load_tip_plate(panel: PanelContainer) -> void:
-	## Quiet loading tip plate — one glance strip, no card clutter.
+	## Quiet loading tip plate — denser wash, one glance strip, no card clutter.
 	if panel == null:
 		return
 	panel.custom_minimum_size = LOAD_TIP_PLATE_MIN
@@ -1194,10 +1194,10 @@ static func apply_load_tip_plate(panel: PanelContainer) -> void:
 	box.border_color = LOAD_TIP_PLATE_BORDER
 	box.set_border_width_all(2)
 	box.set_corner_radius_all(12)
-	box.content_margin_left = 16
-	box.content_margin_right = 16
-	box.content_margin_top = 12
-	box.content_margin_bottom = 12
+	box.content_margin_left = 20
+	box.content_margin_right = 20
+	box.content_margin_top = 16
+	box.content_margin_bottom = 16
 	panel.add_theme_stylebox_override("panel", box)
 
 
