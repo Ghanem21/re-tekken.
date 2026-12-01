@@ -284,15 +284,16 @@ const LAUNCH_FLASH_ALPHA := 0.32
 const LAUNCH_FLASH_ALPHA_MAX := 0.34
 const LAUNCH_FLASH_HOLD := 0.2
 const LAUNCH_FLASH_DECAY := 0.18
-## Wall bounce / splat floors — soft dusty flash α ≤ ~0.34, no wash.
-const WALL_LABEL_SIZE := 28
-const WALL_LABEL_OUTLINE := 7
-const WALL_FG := Color(0.96, 0.86, 0.52, 1.0)
-const WALL_PLATE := Color(0.1, 0.07, 0.03, 0.82)
-const WALL_FLASH_ALPHA := 0.28
+## Wall bounce / splat floors — deepened dusty flash α ≤ ~0.34, no wash.
+const WALL_LABEL_SIZE := 30
+const WALL_LABEL_OUTLINE := 8
+const WALL_FG := Color(0.98, 0.9, 0.58, 1.0)
+const WALL_PLATE := Color(0.1, 0.07, 0.03, 0.86)
+const WALL_PLATE_MIN := Vector2(224, 48)
+const WALL_FLASH_ALPHA := 0.32
 const WALL_FLASH_ALPHA_MAX := 0.34
-const WALL_FLASH_HOLD := 0.16
-const WALL_FLASH_DECAY := 0.16
+const WALL_FLASH_HOLD := 0.2
+const WALL_FLASH_DECAY := 0.18
 ## Graybox walls sit at ±12; trigger cue near the contact band.
 const WALL_EDGE_X := 11.15
 ## Juggle / airborne height floors — deepened sky flash α ≤ ~0.34, no wash.
@@ -819,15 +820,17 @@ static func apply_launch_label(label: Label) -> void:
 
 
 static func apply_wall_plate(plate: ColorRect) -> void:
-	## Soft WALL splat plate — glanceable on phones, no glow spam.
+	## Deepened WALL splat plate — kid-readable dusty cue, no glow spam.
 	if plate == null:
 		return
+	plate.custom_minimum_size = WALL_PLATE_MIN
 	plate.color = WALL_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.visible = true
 
 
 static func apply_wall_label(label: Label) -> void:
+	## Deepened outlined dusty WALL — phone glance beyond first-pass floors.
 	if label == null:
 		return
 	apply_outlined_label(label, WALL_LABEL_SIZE, WALL_FG, WALL_LABEL_OUTLINE)
