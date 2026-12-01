@@ -67,11 +67,16 @@ def main() -> int:
         if needle not in style:
             errors.append(f"hud_style.gd missing {needle}")
     m = re.search(r"COMBO_HINT_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 20:
-        errors.append("hud_style.gd: COMBO_HINT_SIZE must be >= 20")
+    if m is None or int(m.group(1)) < 24:
+        errors.append("hud_style.gd: COMBO_HINT_SIZE must be >= 24")
     m = re.search(r"COMBO_HINT_OUTLINE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 5:
-        errors.append("hud_style.gd: COMBO_HINT_OUTLINE must be >= 5")
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: COMBO_HINT_OUTLINE must be >= 7")
+    m = re.search(r"COMBO_HINT_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
+    if m is None or float(m.group(1)) < 400.0 or float(m.group(2)) < 88.0:
+        errors.append("hud_style.gd: COMBO_HINT_PLATE_MIN must be at least 400x88")
+    if "PERFECT_FLASH_ALPHA" not in style:
+        errors.append("hud_style.gd missing PERFECT_FLASH_ALPHA (must coexist with COMBO_HINT)")
 
     hud = HUD.read_text(encoding="utf-8") if HUD.is_file() else ""
     for needle in (
