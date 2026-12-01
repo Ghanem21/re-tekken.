@@ -742,7 +742,7 @@ func _hide_stun_cue() -> void:
 
 
 func _tick_break_cue() -> void:
-	## Soft BREAK plate when both fighters tech throw startup — mint, no wash.
+	## Deepened BREAK plate when both fighters tech throw startup — mint, no wash.
 	if _fighter_throw_break():
 		_show_break_cue()
 	else:
