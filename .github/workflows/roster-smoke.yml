@@ -15,6 +15,8 @@ jobs:
         run: bash scripts/check_roster_folders.sh
       - name: Verify character select roster + visuals
         run: python3 scripts/check_character_select_roster.py
+      - name: Verify select-screen portrait / material polish
+        run: python3 scripts/check_select_art_polish.py
       - name: Verify mobile controls / input layer
         run: python3 scripts/check_mobile_controls.py
       - name: Verify full roster MoveDef starter kits

@@ -20,16 +20,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.07, 0.1, 0.14, 1)
+color = Color(0.05, 0.08, 0.12, 1)
 
 [node name="AtmosphereTop" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 220.0
+offset_bottom = 240.0
 grow_horizontal = 2
 mouse_filter = 2
-color = Color(0.16, 0.22, 0.28, 0.85)
+color = Color(0.18, 0.26, 0.34, 0.9)
 
 [node name="AtmosphereAccent" type="ColorRect" parent="."]
 layout_mode = 1
@@ -37,11 +37,11 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -90.0
+offset_top = -110.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-color = Color(0.12, 0.28, 0.3, 0.55)
+color = Color(0.14, 0.32, 0.34, 0.6)
 
 [node name="RootMargin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -98,16 +98,17 @@ theme_override_constants/separation = 14
 
 [node name="P1Panel" type="VBoxContainer" parent="RootMargin/VBox/Body"]
 layout_mode = 2
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(210, 0)
 theme_override_constants/separation = 8
 
 [node name="P1Portrait" type="Control" parent="RootMargin/VBox/Body/P1Panel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 240)
+custom_minimum_size = Vector2(210, 268)
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("2_portrait")
 show_name = false
+show_codename = true
 player_tag = "P1"
 
 [node name="P1Name" type="Label" parent="RootMargin/VBox/Body/P1Panel"]
@@ -144,16 +145,17 @@ columns = 5
 
 [node name="P2Panel" type="VBoxContainer" parent="RootMargin/VBox/Body"]
 layout_mode = 2
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(210, 0)
 theme_override_constants/separation = 8
 
 [node name="P2Portrait" type="Control" parent="RootMargin/VBox/Body/P2Panel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 240)
+custom_minimum_size = Vector2(210, 268)
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("2_portrait")
 show_name = false
+show_codename = true
 player_tag = "P2"
 
 [node name="P2Name" type="Label" parent="RootMargin/VBox/Body/P2Panel"]

@@ -233,7 +233,10 @@ func _apply_side(
 		meta.text = side_tag
 	else:
 		name_label.text = def.public_name
-		meta.text = "%s · %s" % [side_tag, def.archetype]
+		# Codename is the kid-readable select ID; archetype stays in tooltip/meta trail.
+		meta.text = "%s · %s" % [side_tag, def.codename]
+	portrait.show_codename = def != null
+	portrait.compact = false
 
 
 func _update_cell_tags() -> void:

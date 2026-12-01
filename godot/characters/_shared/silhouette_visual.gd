@@ -26,9 +26,14 @@ static func build(root: Node3D, def: CharacterDef) -> void:
 	var kind := def.silhouette_kind
 	var h := maxf(def.body_height, 1.2)
 	var r := maxf(def.body_radius, 0.22) * maxf(def.bulk, 0.75)
-	var base_mat := _make_mat(def.base_color, def.base_roughness, 0.0, 0.0)
-	var accent_mat := _make_mat(def.accent_color, def.accent_roughness, def.accent_metallic, 0.0)
-	var punch_mat := _make_mat(def.punch_color, 0.28, 0.15, def.punch_emissive)
+	var base_col := def.base_color
+	var accent_col := _boost_accent_contrast(def.base_color, def.accent_color)
+	var punch_col := _boost_punch_contrast(def.base_color, def.punch_color)
+	# Floor a little punch glow for phone select/fight readability when unset.
+	var punch_emit := maxf(def.punch_emissive, 0.04)
+	var base_mat := _make_mat(base_col, def.base_roughness, 0.0, 0.0)
+	var accent_mat := _make_mat(accent_col, def.accent_roughness, def.accent_metallic, 0.0)
+	var punch_mat := _make_mat(punch_col, 0.26, maxf(def.accent_metallic * 0.35, 0.12), punch_emit)
 
 	match kind:
 		"beast":
@@ -75,12 +80,29 @@ static func _make_mat(albedo: Color, roughness: float, metallic: float, emissive
 		mat.emission_enabled = true
 		mat.emission = albedo
 		mat.emission_energy_multiplier = emissive
-	# Mobile-friendly clearcoat cue on glossier pieces.
-	if roughness < 0.4:
+	# Mobile-friendly clearcoat cue on glossier / metallic pieces.
+	if roughness < 0.42 or metallic > 0.35:
 		mat.clearcoat_enabled = true
-		mat.clearcoat = 0.35
-		mat.clearcoat_roughness = roughness
+		mat.clearcoat = 0.28 + 0.25 * clampf(metallic, 0.0, 1.0)
+		mat.clearcoat_roughness = clampf(roughness, 0.05, 0.55)
 	return mat
+
+
+static func _chroma(c: Color) -> float:
+	return maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))
+
+
+static func _boost_accent_contrast(base: Color, accent: Color) -> Color:
+	# Keep accent from collapsing into the body block on mid-tier phone LCDs.
+	if _chroma(accent) >= 0.12 and accent.distance_to(base) >= 0.18:
+		return accent
+	return accent.lerp(Color.WHITE, 0.18).lightened(0.08)
+
+
+static func _boost_punch_contrast(base: Color, punch: Color) -> Color:
+	if _chroma(punch) >= 0.14 and punch.distance_to(base) >= 0.22:
+		return punch
+	return punch.lerp(Color(1.0, 0.92, 0.55), 0.25).lightened(0.1)
 
 
 static func _mesh_instance(name: String, mesh: Mesh, mat: Material, xform: Transform3D) -> MeshInstance3D:
