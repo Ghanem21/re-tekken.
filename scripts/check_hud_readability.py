@@ -100,6 +100,9 @@ def main() -> int:
             r"apply_timer_label",
             r"apply_health_plate",
             r"apply_banner_plate",
+            r"ResultsOverlay",
+            r"_show_results",
+            r"apply_rematch_cta",
         ],
     )
     director = (GODOT / "combat" / "match_director.gd").read_text(encoding="utf-8")
@@ -111,6 +114,8 @@ def main() -> int:
             r'name="HealthPlate"',
             r'name="TimerPlate"',
             r'name="BannerPlate"',
+            r'name="ResultsOverlay"',
+            r'name="RematchButton"',
             r'name="CombatSfx"',
             r"combat_sfx.gd",
         ],

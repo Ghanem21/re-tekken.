@@ -46,6 +46,20 @@ const COMBO_HINT_SUB_OUTLINE := 5
 const COMBO_HINT_FG := Color(0.94, 0.98, 0.92, 1.0)
 const COMBO_HINT_SUB_FG := Color(0.78, 0.92, 0.88, 1.0)
 const COMBO_HINT_PLATE := Color(0.02, 0.08, 0.09, 0.78)
+## Match-end results — large type + plates, one CTA group, no clutter.
+const RESULT_TITLE_SIZE := 52
+const RESULT_TITLE_OUTLINE := 11
+const RESULT_SCORE_SIZE := 28
+const RESULT_HINT_SIZE := 18
+const REMATCH_MIN := Vector2(300, 76)
+const QUIT_MIN := Vector2(300, 64)
+const RESULTS_SCRIM := Color(0.02, 0.03, 0.06, 0.72)
+const RESULTS_PLATE := Color(0.04, 0.06, 0.1, 0.92)
+const RESULTS_PLATE_BORDER := Color(0.95, 0.88, 0.4, 0.55)
+const REMATCH_FILL := Color(0.92, 0.74, 0.22, 0.96)
+const REMATCH_TEXT := Color(0.08, 0.09, 0.1, 1.0)
+const QUIT_FILL := Color(0.12, 0.16, 0.22, 0.94)
+const QUIT_BORDER := Color(0.85, 0.9, 0.96, 0.45)
 
 
 static func apply_outlined_label(label: Label, size: int, fg: Color = LABEL_FG, outline: int = 6) -> void:
@@ -177,3 +191,74 @@ static func apply_button(button: Button) -> void:
 	hover.bg_color = Color(0.16, 0.2, 0.26, 0.92)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", hover)
+
+
+static func apply_results_scrim(rect: ColorRect) -> void:
+	if rect == null:
+		return
+	rect.color = RESULTS_SCRIM
+	rect.mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+static func apply_results_plate(rect: ColorRect) -> void:
+	if rect == null:
+		return
+	rect.color = RESULTS_PLATE
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+static func apply_results_title(label: Label, kind: StringName = &"win") -> void:
+	apply_outlined_label(label, RESULT_TITLE_SIZE, banner_color(kind), RESULT_TITLE_OUTLINE)
+
+
+static func apply_results_score(label: Label) -> void:
+	apply_outlined_label(label, RESULT_SCORE_SIZE, LABEL_FG, 7)
+
+
+static func apply_results_hint(label: Label) -> void:
+	apply_outlined_label(label, RESULT_HINT_SIZE, STAGE_FG, 5)
+
+
+static func apply_rematch_cta(button: Button) -> void:
+	_apply_results_cta(button, "REMATCH", REMATCH_MIN, 28, REMATCH_FILL, Color(1.0, 0.95, 0.7, 0.95), REMATCH_TEXT)
+
+
+static func apply_quit_cta(button: Button) -> void:
+	_apply_results_cta(button, "QUIT TO MENU", QUIT_MIN, 22, QUIT_FILL, QUIT_BORDER, LABEL_FG)
+
+
+static func _apply_results_cta(
+	button: Button,
+	caption: String,
+	mins: Vector2,
+	font_size: int,
+	fill: Color,
+	border: Color,
+	fg: Color
+) -> void:
+	if button == null:
+		return
+	button.text = caption
+	button.custom_minimum_size = mins
+	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_color_override("font_color", fg)
+	button.add_theme_color_override("font_hover_color", fg)
+	button.add_theme_color_override("font_pressed_color", fg)
+	button.add_theme_color_override("font_focus_color", fg)
+	button.add_theme_color_override("font_outline_color", OUTLINE)
+	button.add_theme_constant_override("outline_size", 5)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = fill
+	normal.border_color = border
+	normal.set_border_width_all(3)
+	normal.set_corner_radius_all(14)
+	normal.set_content_margin_all(14.0)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = fill.lightened(0.1)
+	hover.border_color = Color.WHITE
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = fill.darkened(0.12)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", hover)
