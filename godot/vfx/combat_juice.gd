@@ -1,7 +1,7 @@
-## CombatJuice — hit sparks + camera punch + soft hitstop / KO flash.
+## CombatJuice — hit sparks + camera punch + soft hitstop / KO / throw flash.
 ##
 ## Listens to MatchDirector.hit_connected + round_ended. Does not change combat rules.
-## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO without wash.
+## Flash α stays soft (HudStyle ≤ ~0.34) so phones read impact / KO / grab without wash.
 class_name CombatJuice
 extends Node
 
@@ -26,6 +26,7 @@ var _framing_fov: float = 56.0
 var _flash_decay: float = 0.22
 var _freeze_hold: float = 0.0
 var _freeze_alpha: float = 0.0
+var _throw_flash_armed: bool = false
 
 
 func _ready() -> void:
@@ -117,6 +118,52 @@ func _trigger_round_end_flash(reason: StringName) -> void:
 	_freeze_alpha = alpha
 	_freeze_hold = HudStyle.ROUND_END_FLASH_HOLD
 	_flash_decay = HudStyle.ROUND_END_FLASH_DECAY
+	_flash.color = Color(tint.r, tint.g, tint.b, 1.0)
+	_flash.modulate.a = alpha
+
+
+func _poll_throw_telegraph() -> void:
+	## Soft rose flash once when a grab enters startup — presentation only.
+	var throwing := _any_throw_startup()
+	if throwing and not _throw_flash_armed:
+		_trigger_throw_telegraph_flash()
+		_throw_flash_armed = true
+	elif not throwing:
+		_throw_flash_armed = false
+
+
+func _any_throw_startup() -> bool:
+	var director := _match_director()
+	if director == null:
+		return false
+	var fighters: Array = director.get("fighters")
+	if fighters == null or fighters.is_empty():
+		return false
+	for f in fighters:
+		if f == null:
+			continue
+		if not (f is FighterController):
+			continue
+		var fighter := f as FighterController
+		if fighter.state != FighterController.FighterState.THROW:
+			continue
+		var move: MoveDef = fighter.current_move
+		if move == null or not move.is_throw:
+			continue
+		if fighter.move_frame < move.startup:
+			return true
+	return false
+
+
+func _trigger_throw_telegraph_flash() -> void:
+	if _flash == null:
+		return
+	var tint := HudStyle.THROW_FG
+	var alpha := minf(HudStyle.THROW_FLASH_ALPHA, HudStyle.THROW_FLASH_ALPHA_MAX)
+	alpha = minf(alpha, HudStyle.HIT_FLASH_ALPHA_MAX)
+	_freeze_alpha = alpha
+	_freeze_hold = HudStyle.THROW_FLASH_HOLD
+	_flash_decay = HudStyle.THROW_FLASH_DECAY
 	_flash.color = Color(tint.r, tint.g, tint.b, 1.0)
 	_flash.modulate.a = alpha
 
@@ -222,6 +269,7 @@ func _freeze_hold_seconds(blocked: bool, strength: float, is_launcher: bool) -> 
 
 
 func _process(delta: float) -> void:
+	_poll_throw_telegraph()
 	if _punch_time > 0.0:
 		_punch_time = maxf(0.0, _punch_time - delta)
 		punch_offset = punch_offset.lerp(_punch_vel, 0.55)
@@ -237,10 +285,13 @@ func _process(delta: float) -> void:
 	if _flash != null:
 		if _freeze_hold > 0.0:
 			_freeze_hold = maxf(0.0, _freeze_hold - delta)
-			# Soft hold at peak α — readable freeze/KO, never wash above floors.
+			# Soft hold at peak α — readable freeze/KO/throw, never wash above floors.
 			_flash.modulate.a = minf(
 				_freeze_alpha,
-				minf(HudStyle.FREEZE_FLASH_ALPHA_MAX, HudStyle.ROUND_END_FLASH_ALPHA_MAX)
+				minf(
+					HudStyle.FREEZE_FLASH_ALPHA_MAX,
+					minf(HudStyle.ROUND_END_FLASH_ALPHA_MAX, HudStyle.THROW_FLASH_ALPHA_MAX)
+				)
 			)
 		elif _flash.modulate.a > 0.001:
 			_flash.modulate.a = lerpf(_flash.modulate.a, 0.0, _flash_decay)

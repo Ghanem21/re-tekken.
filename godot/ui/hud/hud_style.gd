@@ -130,6 +130,15 @@ const TIME_FLASH_ALPHA := 0.28
 const ROUND_END_FLASH_ALPHA_MAX := 0.34
 const ROUND_END_FLASH_HOLD := 0.34
 const ROUND_END_FLASH_DECAY := 0.14
+## Throw / grab telegraph floors — soft plate + flash α, no wash.
+const THROW_LABEL_SIZE := 28
+const THROW_LABEL_OUTLINE := 7
+const THROW_FG := Color(0.98, 0.58, 0.76, 1.0)
+const THROW_PLATE := Color(0.14, 0.04, 0.1, 0.82)
+const THROW_FLASH_ALPHA := 0.26
+const THROW_FLASH_ALPHA_MAX := 0.34
+const THROW_FLASH_HOLD := 0.12
+const THROW_FLASH_DECAY := 0.18
 ## Damage popup floors — large outlined HIT vs ice BLOCK, no glow spam.
 const DAMAGE_HIT_SIZE := 40
 const DAMAGE_HIT_OUTLINE := 8
@@ -290,6 +299,21 @@ static func apply_stun_label(label: Label, blocked: bool) -> void:
 		apply_outlined_label(label, BLOCK_LABEL_SIZE, BLOCK_FG, BLOCK_LABEL_OUTLINE)
 	else:
 		apply_outlined_label(label, STUN_LABEL_SIZE, STUN_FG, STUN_LABEL_OUTLINE)
+
+
+static func apply_throw_plate(plate: ColorRect) -> void:
+	## Soft grab telegraph plate — distinct from STUN / BLOCK, no glow.
+	if plate == null:
+		return
+	plate.color = THROW_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_throw_label(label: Label) -> void:
+	if label == null:
+		return
+	apply_outlined_label(label, THROW_LABEL_SIZE, THROW_FG, THROW_LABEL_OUTLINE)
 
 
 static func apply_damage_pop(label: Label, blocked: bool) -> void:

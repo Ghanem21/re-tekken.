@@ -34,6 +34,8 @@ extends Control
 @onready var combo_hint_sub: Label = $ComboHintSub
 @onready var stun_plate: ColorRect = $StunPlate
 @onready var stun_label: Label = $StunPlate/StunLabel
+@onready var throw_plate: ColorRect = $ThrowPlate
+@onready var throw_label: Label = $ThrowPlate/ThrowLabel
 @onready var sfx: CombatSfx = $CombatSfx
 
 var _banner_ticks: int = 0
@@ -51,6 +53,7 @@ var _p1_fighter: FighterController = null
 var _p2_fighter: FighterController = null
 var _stun_cue_ticks: int = 0
 var _stun_cue_blocked: bool = false
+var _throw_cue_visible: bool = false
 
 
 func _ready() -> void:
@@ -113,6 +116,7 @@ func _apply_readability() -> void:
 	HudStyle.apply_combo_hint_sub(combo_hint_sub)
 	_hide_banner_plate()
 	_hide_stun_cue()
+	_hide_throw_cue()
 
 
 func bind_pause(callback: Callable) -> void:
@@ -264,6 +268,7 @@ func _physics_process(_delta: float) -> void:
 		banner.modulate = banner.modulate.lerp(Color.WHITE, 0.28)
 	if _training_ui:
 		_refresh_combo_hint(false)
+	_tick_throw_cue()
 	_tick_stun_cue()
 	if _banner_ticks <= 0:
 		return
@@ -415,6 +420,46 @@ func _hide_stun_cue() -> void:
 		stun_label.text = ""
 
 
+func _tick_throw_cue() -> void:
+	## Soft THROW plate only during grab startup — telegraph without wash.
+	if _fighter_throwing_startup():
+		_show_throw_cue()
+	else:
+		_hide_throw_cue()
+
+
+func _fighter_throwing_startup() -> bool:
+	for f in [_p1_fighter, _p2_fighter]:
+		if f == null:
+			continue
+		if f.state != FighterController.FighterState.THROW:
+			continue
+		var move: MoveDef = f.current_move
+		if move == null or not move.is_throw:
+			continue
+		if f.move_frame < move.startup:
+			return true
+	return false
+
+
+func _show_throw_cue() -> void:
+	if _throw_cue_visible:
+		return
+	_throw_cue_visible = true
+	if throw_label != null:
+		throw_label.text = "THROW"
+		HudStyle.apply_throw_label(throw_label)
+	HudStyle.apply_throw_plate(throw_plate)
+
+
+func _hide_throw_cue() -> void:
+	_throw_cue_visible = false
+	if throw_plate != null:
+		throw_plate.visible = false
+	if throw_label != null:
+		throw_label.text = ""
+
+
 func _show_banner(text: String, kind: StringName, ticks: int) -> void:
 	_banner_kind = kind
 	_banner_ticks = ticks
@@ -469,6 +514,7 @@ func _show_results(winner_slot: int) -> void:
 	## One plate: win title + score. Rematch/Quit CTAs unlock on rematch_ready.
 	_clear_banner()
 	_hide_stun_cue()
+	_hide_throw_cue()
 	_result_kind = &"win"
 	var title := "MATCH OVER"
 	if winner_slot == 0:
