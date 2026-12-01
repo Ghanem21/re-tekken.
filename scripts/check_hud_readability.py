@@ -59,6 +59,7 @@ def main() -> int:
             r"apply_select_cell",
             r"BUTTON_SIZE",
             r"BUTTON_BORDER",
+            r"PLATE_BORDER_WIDTH",
             r"apply_button",
             r"STAGE_OUTLINE",
             r"FREEZE_FLASH_FOV_MAX",
@@ -114,6 +115,20 @@ def main() -> int:
         errors.append("hud_style.gd: BUTTON_BORDER alpha must stay under soft-wash ≤0.86")
     if "normal.border_color = BUTTON_BORDER" not in hud_style:
         errors.append("hud_style.gd: apply_button must use BUTTON_BORDER (no inline rim)")
+    m = re.search(r"PLATE_BORDER_WIDTH\s*:=\s*(\d+)", hud_style)
+    if m is None or int(m.group(1)) < 3:
+        errors.append("hud_style.gd: PLATE_BORDER_WIDTH must be >= 3 for plate helper peers")
+    plate_peer_uses = len(re.findall(r"set_border_width_all\(PLATE_BORDER_WIDTH\)", hud_style))
+    if plate_peer_uses < 6:
+        errors.append(
+            "hud_style.gd: expected ≥6 plate helpers on PLATE_BORDER_WIDTH "
+            f"(match/dummy/mode/tip/list/result), found {plate_peer_uses}"
+        )
+    if "normal.set_border_width_all(2)" not in hud_style:
+        errors.append("hud_style.gd: apply_button rim width must stay 2 (do not widen)")
+    # #153 BUTTON_BORDER coexistence floor.
+    if button_border is None or float(button_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: BUTTON_BORDER alpha must remain >= 0.55 (coexist)")
     # #152 MODE_HINT_PLATE_BORDER coexistence floor.
     mode_border = re.search(
         r"MODE_HINT_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
@@ -225,7 +240,8 @@ def main() -> int:
         return 1
     print(
         "check_hud_readability: OK "
-        "(BUTTON_BORDER ≥0.55; MODE_HINT_PLATE_BORDER ≥0.55 coexist; "
+        "(PLATE_BORDER_WIDTH ≥3; BUTTON_BORDER ≥0.55 coexist; "
+        "MODE_HINT_PLATE_BORDER ≥0.55 coexist; "
         "STAGE_OUTLINE 7; STAGE_SIZE 20 + FREEZE_FLASH_FOV_MAX 4.0 coexist)"
     )
     return 0
