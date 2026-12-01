@@ -203,6 +203,43 @@ theme_override_font_sizes/font_size = 18
 text = "DUMMY
 Stand Still"
 
+[node name="ComboHintPlate" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 168.0
+offset_right = 412.0
+offset_bottom = 252.0
+mouse_filter = 2
+color = Color(0.02, 0.08, 0.09, 0.78)
+
+[node name="ComboHintLabel" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 0
+offset_left = 28.0
+offset_top = 174.0
+offset_right = 400.0
+offset_bottom = 210.0
+theme_override_font_sizes/font_size = 22
+text = "Try LP · RP · Down+LP"
+vertical_alignment = 1
+clip_text = true
+
+[node name="ComboHintSub" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 0
+offset_left = 28.0
+offset_top = 208.0
+offset_right = 400.0
+offset_bottom = 244.0
+theme_override_font_sizes/font_size = 18
+text = "Hit, then cancel into Next"
+vertical_alignment = 1
+clip_text = true
+
 [node name="RematchButton" type="Button" parent="."]
 visible = false
 layout_mode = 1

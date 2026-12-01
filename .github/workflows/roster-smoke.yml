@@ -43,6 +43,8 @@ jobs:
         run: python3 scripts/check_simple_cpu.py
       - name: Verify training HUD dummy labels
         run: python3 scripts/check_training_hud_labels.py
+      - name: Verify training combo / input hint readability
+        run: python3 scripts/check_combo_hint_readability.py
       - name: Verify hit VFX / camera juice wiring
         run: python3 scripts/check_hit_vfx.py
       - name: Verify fight camera phone framing

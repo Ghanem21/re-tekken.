@@ -72,6 +72,8 @@ func _apply_control_mode() -> void:
 				TrainingDummy.hud_button_text(MatchSetup.dummy_mode),
 				Callable(self, "cycle_dummy_mode")
 			)
+		if hud != null and hud.has_method("bind_combo_fighter"):
+			hud.bind_combo_fighter(p1)
 	else:
 		_configure_dummy(false)
 		_configure_cpu(MatchSetup.p2_is_cpu)

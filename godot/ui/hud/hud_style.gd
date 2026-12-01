@@ -38,6 +38,14 @@ const BANNER_DRAW := Color(0.75, 0.85, 1.0, 1.0)
 const BANNER_PLATE := Color(0.01, 0.02, 0.04, 0.82)
 const HEALTH_PLATE := Color(0.03, 0.04, 0.06, 0.72)
 const TIMER_PLATE := Color(0.02, 0.03, 0.05, 0.62)
+## Training combo / input hint floors — one quiet plate, two glance lines.
+const COMBO_HINT_SIZE := 22
+const COMBO_HINT_OUTLINE := 6
+const COMBO_HINT_SUB_SIZE := 18
+const COMBO_HINT_SUB_OUTLINE := 5
+const COMBO_HINT_FG := Color(0.94, 0.98, 0.92, 1.0)
+const COMBO_HINT_SUB_FG := Color(0.78, 0.92, 0.88, 1.0)
+const COMBO_HINT_PLATE := Color(0.02, 0.08, 0.09, 0.78)
 
 
 static func apply_outlined_label(label: Label, size: int, fg: Color = LABEL_FG, outline: int = 6) -> void:
@@ -114,6 +122,21 @@ static func apply_timer_plate(plate: ColorRect) -> void:
 		return
 	plate.color = TIMER_PLATE
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+static func apply_combo_hint_plate(plate: ColorRect) -> void:
+	if plate == null:
+		return
+	plate.color = COMBO_HINT_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+static func apply_combo_hint(label: Label) -> void:
+	apply_outlined_label(label, COMBO_HINT_SIZE, COMBO_HINT_FG, COMBO_HINT_OUTLINE)
+
+
+static func apply_combo_hint_sub(label: Label) -> void:
+	apply_outlined_label(label, COMBO_HINT_SUB_SIZE, COMBO_HINT_SUB_FG, COMBO_HINT_SUB_OUTLINE)
 
 
 static func apply_health_bar(bar: ProgressBar, fill_color: Color) -> void:
