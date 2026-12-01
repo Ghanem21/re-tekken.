@@ -685,7 +685,9 @@ func _trigger_camera_punch(attacker_slot: int, strength: float, blocked: bool) -
 		if blocked
 		else lerpf(FightCamera.PUNCH_FOV_MIN, FightCamera.PUNCH_FOV_MAX, s)
 	)
+	## Soft outer FOV cap — FightCamera punch stays nausea-safe; FREEZE headroom ≤4.0.
 	punch_fov_boost = minf(fov, FightCamera.PUNCH_FOV_MAX)
+	punch_fov_boost = minf(punch_fov_boost, HudStyle.FREEZE_FLASH_FOV_MAX)
 
 
 func _trigger_flash(
@@ -728,12 +730,12 @@ func _trigger_flash(
 			HudStyle.FREEZE_FLASH_ALPHA_MAX,
 			clampf(strength, 0.0, 1.0)
 		)
-		# Keep literal soft ceiling for check_hit_vfx: lerpf(0.2, 0.34, …)
-		hit_a = minf(hit_a, lerpf(0.2, 0.34, clampf(strength, 0.0, 1.0)))
-		## Soft STUN peer cap — FREEZE_* floors stay unchanged.
+		# Keep literal soft ceiling for check_hit_vfx: lerpf(0.28, 0.34, …)
+		hit_a = minf(hit_a, lerpf(0.28, 0.34, clampf(strength, 0.0, 1.0)))
+		## Soft STUN peer cap — STUN/BLOCK/PERFECT floors stay unchanged.
 		hit_a = minf(hit_a, HudStyle.STUN_FLASH_ALPHA)
 		c = Color(1.0, 0.72, 0.28, hit_a)
-		_flash_decay = 0.2
+		_flash_decay = HudStyle.FREEZE_FLASH_DECAY
 	_freeze_alpha = c.a
 	if blocked and is_perfect:
 		## Deepened just-guard flash hold — phone glance beyond base hitstop.
@@ -745,7 +747,11 @@ func _trigger_flash(
 		## Deepened launch flash hold — phone glance for lift cue.
 		_freeze_hold = HudStyle.LAUNCH_FLASH_HOLD
 	else:
-		_freeze_hold = _freeze_hold_seconds(blocked, strength, is_launcher)
+		## Hitstop-mirrored hold, floored by FREEZE peer glance hold.
+		_freeze_hold = maxf(
+			_freeze_hold_seconds(blocked, strength, is_launcher),
+			HudStyle.FREEZE_FLASH_HOLD
+		)
 	_flash.color = Color(c.r, c.g, c.b, 1.0)
 	_flash.modulate.a = c.a
 

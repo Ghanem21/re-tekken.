@@ -63,7 +63,7 @@ def main() -> int:
         "BLOCK_LABEL_OUTLINE": (7, 9),
         "HIT_FLASH_ALPHA_MAX": (0.3, 0.34),
         "PERFECT_FLASH_ALPHA": (0.3, 0.34),
-        "FREEZE_FLASH_ALPHA_MIN": (0.16, 0.24),
+        "FREEZE_FLASH_ALPHA_MIN": (0.28, 0.32),
         "FREEZE_FLASH_ALPHA_MAX": (0.3, 0.34),
     }
     for key, (lo, hi) in floors.items():
@@ -126,8 +126,8 @@ def main() -> int:
     if m is None or float(m.group(1)) < 0.3:
         errors.append("PERFECT_FLASH_ALPHA must remain >= 0.3 (coexist)")
     m = re.search(r"FREEZE_FLASH_ALPHA_MIN\s*:=\s*([0-9.]+)", style)
-    if m is None or abs(float(m.group(1)) - 0.2) > 1e-6:
-        errors.append("FREEZE_FLASH_ALPHA_MIN must remain 0.2 (unchanged)")
+    if m is None or float(m.group(1)) < 0.28:
+        errors.append("FREEZE_FLASH_ALPHA_MIN must remain >= 0.28 (FREEZE deepen coexist)")
     m = re.search(r"FREEZE_FLASH_ALPHA_MAX\s*:=\s*([0-9.]+)", style)
     if m is None or abs(float(m.group(1)) - 0.34) > 1e-6:
         errors.append("FREEZE_FLASH_ALPHA_MAX must remain 0.34 (unchanged)")
@@ -138,14 +138,14 @@ def main() -> int:
         "HudStyle.STUN_FLASH_ALPHA",
         "_flash_decay",
         "_trigger_flash",
-        "lerpf(0.2, 0.34",
+        "lerpf(0.28, 0.34",
         "FREEZE_FLASH_ALPHA_MIN",
         "FREEZE_FLASH_ALPHA_MAX",
     ):
         if needle not in juice:
             errors.append(f"combat_juice.gd missing {needle}")
-    if re.search(r"lerpf\(0\.2,\s*0\.34", juice) is None:
-        errors.append("combat_juice.gd must keep soft hit flash lerpf(0.2, 0.34, …)")
+    if re.search(r"lerpf\(0\.28,\s*0\.34", juice) is None:
+        errors.append("combat_juice.gd must keep soft hit flash lerpf(0.28, 0.34, …)")
     if "emission_enabled = true" in juice:
         errors.append("combat_juice.gd must not enable emission glow")
 
