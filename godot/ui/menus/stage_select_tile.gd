@@ -8,14 +8,14 @@ extends Button
 
 signal stage_pressed(stage: StageDef)
 
-## Phone glance floors — tall tiles, large names, thick focus rim.
-const TILE_MIN_HEIGHT := 128.0
-const NAME_SIZE_MIN := 22
-const NAME_SIZE_MAX := 26
-const TAG_SIZE_MIN := 14
-const TAG_SIZE_MAX := 17
-const CHIP_SIZE := 13
-const PLATE_ALPHA := 0.78
+## Phone glance floors — taller tiles, larger names, denser quiet plate (HudStyle).
+const TILE_MIN_HEIGHT := HudStyle.STAGE_TILE_MIN_HEIGHT
+const NAME_SIZE_MIN := HudStyle.STAGE_TILE_NAME_MIN
+const NAME_SIZE_MAX := HudStyle.STAGE_TILE_NAME_MAX
+const TAG_SIZE_MIN := HudStyle.STAGE_TILE_TAG_MIN
+const TAG_SIZE_MAX := HudStyle.STAGE_TILE_TAG_MAX
+const CHIP_SIZE := HudStyle.STAGE_TILE_CHIP_SIZE
+const PLATE_ALPHA := HudStyle.STAGE_TILE_PLATE.a
 
 var stage_def: StageDef
 var _selected: bool = false
@@ -124,7 +124,7 @@ func _draw() -> void:
 	var tag_size := clampi(title_size - 6, TAG_SIZE_MIN, TAG_SIZE_MAX)
 	var plate_h := float(title_size) + float(tag_size) + 18.0
 	var plate := Rect2(0, rect.size.y - plate_h, rect.size.x, plate_h)
-	draw_rect(plate, Color(0.02, 0.03, 0.05, PLATE_ALPHA))
+	draw_rect(plate, HudStyle.STAGE_TILE_PLATE)
 	# Accent rail under the plate for glance separation.
 	draw_rect(Rect2(0, plate.position.y, rect.size.x, 3.0), accent.darkened(0.05 if not hot else 0.0))
 	draw_string(
