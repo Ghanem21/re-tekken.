@@ -125,7 +125,8 @@ const COMBO_COUNT_SHOW_MIN := 2
 const RESULT_TITLE_SIZE := 52
 const RESULT_TITLE_OUTLINE := 11
 const RESULT_SCORE_SIZE := 28
-const RESULT_HINT_SIZE := 18
+const RESULT_HINT_SIZE := 20
+const RESULT_HINT_OUTLINE := 7
 ## Quiet win-quote nameplate under P1/P2 WINS — kid glanceable on phones.
 const RESULT_NAME_SIZE := 28
 const RESULT_NAME_OUTLINE := 7
@@ -1407,7 +1408,7 @@ static func rematch_hint(training: bool = false) -> String:
 
 
 static func apply_results_hint(label: Label, training: bool = false) -> void:
-	apply_outlined_label(label, RESULT_HINT_SIZE, STAGE_FG, 5)
+	apply_outlined_label(label, RESULT_HINT_SIZE, STAGE_FG, RESULT_HINT_OUTLINE)
 	if label != null:
 		label.text = rematch_hint(training)
 
