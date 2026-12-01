@@ -43,6 +43,8 @@ extends Control
 @onready var combo_hint_plate: ColorRect = $ComboHintPlate
 @onready var combo_hint_label: Label = $ComboHintLabel
 @onready var combo_hint_sub: Label = $ComboHintSub
+@onready var input_buffer_plate: ColorRect = $InputBufferPlate
+@onready var input_buffer_label: Label = $InputBufferPlate/InputBufferLabel
 @onready var stun_plate: ColorRect = $StunPlate
 @onready var stun_label: Label = $StunPlate/StunLabel
 @onready var throw_plate: ColorRect = $ThrowPlate
@@ -88,6 +90,8 @@ var _wake_cue_visible: bool = false
 var _combo_hits: int = 0
 var _combo_attacker_slot: int = -1
 var _combo_hold_ticks: int = 0
+var _input_cmd_hist: PackedStringArray = PackedStringArray()
+var _input_prev_frame: Dictionary = {}
 var _load_tip_index: int = 0
 
 const _MATCH_START_TIPS := [
@@ -173,6 +177,9 @@ func _apply_readability() -> void:
 	HudStyle.apply_combo_hint_plate(combo_hint_plate)
 	HudStyle.apply_combo_hint(combo_hint_label)
 	HudStyle.apply_combo_hint_sub(combo_hint_sub)
+	HudStyle.apply_input_buffer_plate(input_buffer_plate)
+	HudStyle.apply_input_buffer_label(input_buffer_label)
+	_set_input_buffer_visible(false)
 	HudStyle.apply_combo_count_plate(combo_plate)
 	HudStyle.apply_combo_count_label(combo_label)
 	_hide_combo_counter()
@@ -236,6 +243,7 @@ func bind_cpu_toggle(is_cpu: bool, callback: Callable) -> void:
 		dummy_plate.visible = false
 	_show_dummy_state(false)
 	_set_combo_hint_visible(false)
+	_set_input_buffer_visible(false)
 	_refresh_cpu_toggle()
 	_refresh_p2_label()
 
@@ -250,6 +258,9 @@ func bind_training_dummy(label: String, callback: Callable) -> void:
 	_refresh_dummy_state(label)
 	_set_combo_hint_visible(true)
 	_refresh_combo_hint(true)
+	_reset_input_buffer_strip()
+	_set_input_buffer_visible(true)
+	_refresh_input_buffer_strip(true)
 	_refresh_p2_label()
 	_refresh_wins()
 
@@ -374,6 +385,7 @@ func _physics_process(_delta: float) -> void:
 		banner.modulate = banner.modulate.lerp(Color.WHITE, 0.28)
 	if _training_ui:
 		_refresh_combo_hint(false)
+		_refresh_input_buffer_strip(false)
 	_tick_break_cue()
 	_tick_throw_cue()
 	_tick_wall_cue()
@@ -402,6 +414,43 @@ func _set_combo_hint_visible(show_hint: bool) -> void:
 		combo_hint_label.visible = show_hint
 	if combo_hint_sub != null:
 		combo_hint_sub.visible = show_hint
+
+
+func _set_input_buffer_visible(show_strip: bool) -> void:
+	if input_buffer_plate != null:
+		input_buffer_plate.visible = show_strip
+	if input_buffer_label != null and not show_strip:
+		input_buffer_label.text = ""
+
+
+func _reset_input_buffer_strip() -> void:
+	_input_cmd_hist = PackedStringArray()
+	_input_prev_frame = {}
+
+
+func _refresh_input_buffer_strip(force: bool = false) -> void:
+	## Training-only command history — rising edges from P1 InputBuffer trail.
+	if not _training_ui or input_buffer_label == null:
+		return
+	var buf: InputBuffer = InputAdapter.get_buffer(0)
+	var hist: Array = buf.history() if buf != null else []
+	if not hist.is_empty():
+		var curr: Dictionary = hist[hist.size() - 1]
+		if force or _input_prev_frame.is_empty():
+			## Seed baseline without treating held buttons as new presses.
+			_input_prev_frame = curr.duplicate(true)
+		else:
+			var edges := HudStyle.input_edge_labels(_input_prev_frame, curr)
+			for edge in edges:
+				_input_cmd_hist.append(edge)
+			while _input_cmd_hist.size() > HudStyle.INPUT_BUFFER_MAX_EVENTS:
+				_input_cmd_hist.remove_at(0)
+			_input_prev_frame = curr.duplicate(true)
+	var line := HudStyle.format_input_buffer_line(_input_cmd_hist)
+	input_buffer_label.text = line
+	HudStyle.apply_input_buffer_label(input_buffer_label)
+	HudStyle.apply_input_buffer_plate(input_buffer_plate)
+	_set_input_buffer_visible(true)
 
 
 func _refresh_combo_hint(force: bool = false) -> void:
