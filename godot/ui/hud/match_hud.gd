@@ -167,7 +167,7 @@ func _apply_readability() -> void:
 	HudStyle.apply_timer_label(timer_label, false)
 	HudStyle.apply_round_plate(round_plate)
 	HudStyle.apply_round_label(round_label)
-	HudStyle.apply_outlined_label(stage_label, HudStyle.STAGE_SIZE, HudStyle.STAGE_FG)
+	HudStyle.apply_outlined_label(stage_label, HudStyle.STAGE_SIZE, HudStyle.STAGE_FG, HudStyle.STAGE_OUTLINE)
 	HudStyle.apply_banner(banner, &"round")
 	HudStyle.apply_health_bar(p1_bar, HudStyle.P1_FILL)
 	HudStyle.apply_health_bar(p2_bar, HudStyle.P2_FILL)
