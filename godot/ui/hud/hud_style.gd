@@ -127,14 +127,14 @@ const RESULT_TITLE_OUTLINE := 11
 const RESULT_SCORE_SIZE := 28
 const RESULT_HINT_SIZE := 18
 ## Quiet win-quote nameplate under P1/P2 WINS — kid glanceable on phones.
-const RESULT_NAME_SIZE := 26
+const RESULT_NAME_SIZE := 28
 const RESULT_NAME_OUTLINE := 7
-const RESULT_QUOTE_SIZE := 20
-const RESULT_QUOTE_OUTLINE := 6
-const RESULT_NAME_PLATE_MIN := Vector2(0, 88)
+const RESULT_QUOTE_SIZE := 22
+const RESULT_QUOTE_OUTLINE := 7
+const RESULT_NAME_PLATE_MIN := Vector2(0, 96)
 const RESULT_NAME_FG := Color(0.98, 0.98, 0.96, 1.0)
 const RESULT_QUOTE_FG := Color(0.9, 0.95, 0.98, 1.0)
-const RESULT_NAME_PLATE := Color(0.03, 0.06, 0.1, 0.84)
+const RESULT_NAME_PLATE := Color(0.03, 0.06, 0.1, 0.86)
 const RESULT_NAME_PLATE_BORDER := Color(0.95, 0.88, 0.4, 0.45)
 ## Match pause CTA floors (340×88 / 340×80) so rematch/quit feel identical on phones.
 const REMATCH_MIN := Vector2(340, 88)

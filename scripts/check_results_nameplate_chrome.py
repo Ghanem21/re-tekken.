@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: kid-readable results win-quote nameplate via HudStyle floors."""
+"""Smoke: kid-readable results win-quote nameplate + STAGE_TILE/DANGER coexist."""
 from __future__ import annotations
 
 import re
@@ -45,9 +45,9 @@ TSCN_MARKERS = [
     r'name="ResultsNamePlate"',
     r'name="ResultsName"',
     r'name="ResultsQuote"',
-    r"Vector2\(0,\s*88\)",
-    r"font_size = 26",
-    r"font_size = 20",
+    r"Vector2\(0,\s*96\)",
+    r"font_size = 28",
+    r"font_size = 22",
 ]
 
 STYLE_MARKERS = [
@@ -59,6 +59,13 @@ STYLE_MARKERS = [
     r"apply_results_name",
     r"apply_results_quote",
     r"apply_results_name_plate",
+    # Shared floors stay co-present when results nameplate touches hud_style.
+    r"STAGE_TILE_MIN_HEIGHT",
+    r"STAGE_TILE_NAME_MIN",
+    r"STAGE_TILE_PLATE",
+    r"DANGER_LABEL_SIZE",
+    r"DANGER_PLATE_MIN",
+    r"DANGER_FLASH_ALPHA",
 ]
 
 
@@ -91,20 +98,56 @@ def main() -> int:
             errors.append(f"hud_style.gd missing /{pat}/")
 
     m = re.search(r"RESULT_NAME_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 24:
-        errors.append("hud_style.gd: RESULT_NAME_SIZE must be >= 24")
+    if m is None or int(m.group(1)) < 28:
+        errors.append("hud_style.gd: RESULT_NAME_SIZE must be >= 28")
     m = re.search(r"RESULT_QUOTE_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 20:
-        errors.append("hud_style.gd: RESULT_QUOTE_SIZE must be >= 20")
+    if m is None or int(m.group(1)) < 22:
+        errors.append("hud_style.gd: RESULT_QUOTE_SIZE must be >= 22")
+    m = re.search(r"RESULT_QUOTE_OUTLINE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 7:
+        errors.append("hud_style.gd: RESULT_QUOTE_OUTLINE must be >= 7")
     m = re.search(r"RESULT_NAME_PLATE_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(2)) < 72.0:
-        errors.append("hud_style.gd: RESULT_NAME_PLATE_MIN height must be >= 72")
+    if m is None or float(m.group(2)) < 96.0:
+        errors.append("hud_style.gd: RESULT_NAME_PLATE_MIN height must be >= 96")
+    alpha = re.search(
+        r"RESULT_NAME_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if alpha is None or float(alpha.group(1)) < 0.86:
+        errors.append("hud_style.gd: RESULT_NAME_PLATE alpha must be >= 0.86")
+
+    # STAGE_TILE_* (#98) + DANGER_* (#99) coexistence floors.
+    m = re.search(r"STAGE_TILE_MIN_HEIGHT\s*:=\s*([0-9.]+)", style)
+    if m is None or float(m.group(1)) < 144.0:
+        errors.append("hud_style.gd: STAGE_TILE_MIN_HEIGHT must remain >= 144 (coexist)")
+    m = re.search(r"STAGE_TILE_NAME_MIN\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 24:
+        errors.append("hud_style.gd: STAGE_TILE_NAME_MIN must remain >= 24 (coexist)")
+    stage_a = re.search(
+        r"STAGE_TILE_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if stage_a is None or float(stage_a.group(1)) < 0.86:
+        errors.append("hud_style.gd: STAGE_TILE_PLATE alpha must remain >= 0.86 (coexist)")
+    m = re.search(r"DANGER_LABEL_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 30:
+        errors.append("hud_style.gd: DANGER_LABEL_SIZE must remain >= 30 (coexist)")
+    m = re.search(r"DANGER_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
+    if m is None or not (0.3 <= float(m.group(1)) <= 0.34):
+        errors.append("hud_style.gd: DANGER_FLASH_ALPHA must stay soft in [0.3, 0.34] (coexist)")
+    danger_a = re.search(
+        r"DANGER_PLATE\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if danger_a is None or float(danger_a.group(1)) < 0.86:
+        errors.append("hud_style.gd: DANGER_PLATE alpha must remain >= 0.86 (coexist)")
 
     # Quiet plate only — no extra badge/sticker clutter on results.
     if "ResultsBadge" in gd or "ResultsBadge" in tscn:
         errors.append("results nameplate should stay one quiet plate, no badge clutter")
 
-    blob = (win + "\n" + gd + "\n" + tscn).lower().replace("re-tekken", "").replace("retekken", "")
+    blob = (win + "\n" + gd + "\n" + tscn + "\n" + style).lower()
+    blob = blob.replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
         if ban in blob:
             errors.append(f"banned IP string: {ban!r}")
@@ -116,7 +159,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_results_nameplate_chrome: OK (win quote / results nameplate)")
+    print(
+        "check_results_nameplate_chrome: OK "
+        "(name 28 / quote 22 / plate 96h α0.86; STAGE_TILE + DANGER coexist)"
+    )
     return 0
 
 
