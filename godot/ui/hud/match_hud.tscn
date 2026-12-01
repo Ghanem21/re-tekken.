@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://matchhud001"]
+[gd_scene load_steps=3 format=3 uid="uid://matchhud001"]
 
 [ext_resource type="Script" path="res://ui/hud/match_hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://audio/combat_sfx.gd" id="2_sfx"]
 
 [node name="MatchHUD" type="Control"]
 layout_mode = 3
@@ -12,25 +13,38 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
 
+[node name="HealthPlate" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 84.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.04, 0.05, 0.07, 0.55)
+
 [node name="HealthRow" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 24.0
-offset_top = 16.0
+offset_top = 20.0
 offset_right = -24.0
-offset_bottom = 72.0
+offset_bottom = 76.0
 grow_horizontal = 2
 theme_override_constants/separation = 16
 
 [node name="P1Name" type="Label" parent="HealthRow"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 22
 text = "P1"
 vertical_alignment = 1
 
 [node name="P1Health" type="ProgressBar" parent="HealthRow"]
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 1000.0
@@ -38,6 +52,7 @@ value = 1000.0
 show_percentage = false
 
 [node name="P2Health" type="ProgressBar" parent="HealthRow"]
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 1000.0
@@ -46,9 +61,9 @@ fill_mode = 1
 show_percentage = false
 
 [node name="P2Name" type="Label" parent="HealthRow"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 22
 text = "P2"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -58,12 +73,12 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -40.0
-offset_top = 78.0
-offset_right = 40.0
-offset_bottom = 118.0
+offset_left = -48.0
+offset_top = 86.0
+offset_right = 48.0
+offset_bottom = 134.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 40
 text = "99"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -73,28 +88,27 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -80.0
-offset_top = 118.0
-offset_right = 80.0
-offset_bottom = 146.0
+offset_left = -100.0
+offset_top = 132.0
+offset_right = 100.0
+offset_bottom = 164.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
 text = "Rounds  0  -  0"
 horizontal_alignment = 1
-
 
 [node name="StageLabel" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -280.0
-offset_top = 8.0
+offset_left = -300.0
+offset_top = 10.0
 offset_right = -24.0
-offset_bottom = 36.0
+offset_bottom = 40.0
 grow_horizontal = 0
-theme_override_colors/font_color = Color(0.85, 0.9, 0.92, 0.9)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.88, 0.93, 0.96, 1)
+theme_override_font_sizes/font_size = 16
 text = "Saltglass Pier"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -106,13 +120,13 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -280.0
-offset_top = -40.0
-offset_right = 280.0
-offset_bottom = 40.0
+offset_left = -300.0
+offset_top = -44.0
+offset_right = 300.0
+offset_bottom = 44.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 42
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -121,14 +135,13 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -168.0
-offset_top = 86.0
+offset_left = -176.0
+offset_top = 96.0
 offset_right = -24.0
-offset_bottom = 126.0
+offset_bottom = 140.0
 grow_horizontal = 0
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
 text = "CPU: ON"
-
 
 [node name="DummyButton" type="Button" parent="."]
 visible = false
@@ -136,12 +149,12 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -220.0
-offset_top = 86.0
+offset_left = -230.0
+offset_top = 96.0
 offset_right = -24.0
-offset_bottom = 126.0
+offset_bottom = 140.0
 grow_horizontal = 0
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 text = "Dummy: Stand"
 
 [node name="RematchButton" type="Button" parent="."]
@@ -152,11 +165,14 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -90.0
-offset_top = -180.0
-offset_right = 90.0
-offset_bottom = -132.0
+offset_left = -100.0
+offset_top = -188.0
+offset_right = 100.0
+offset_bottom = -136.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 text = "Rematch"
+
+[node name="CombatSfx" type="Node" parent="."]
+script = ExtResource("2_sfx")

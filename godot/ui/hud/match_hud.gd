@@ -1,4 +1,6 @@
 ## Match HUD — health, timer, round wins, rematch prompt, stage label, CPU toggle.
+##
+## Phone-readable: outlined labels, high-contrast bars, floating damage pops.
 extends Control
 
 @onready var p1_bar: ProgressBar = $HealthRow/P1Health
@@ -12,6 +14,8 @@ extends Control
 @onready var stage_label: Label = $StageLabel
 @onready var cpu_toggle: Button = $CpuToggle
 @onready var dummy_button: Button = $DummyButton
+@onready var health_plate: ColorRect = $HealthPlate
+@onready var sfx: CombatSfx = $CombatSfx
 
 var _banner_ticks: int = 0
 var _p2_base_name: String = "P2"
@@ -22,6 +26,7 @@ var _training_ui: bool = false
 
 
 func _ready() -> void:
+	_apply_readability()
 	rematch_button.visible = false
 	rematch_button.pressed.connect(_on_rematch_pressed)
 	if cpu_toggle != null:
@@ -38,6 +43,23 @@ func _ready() -> void:
 	banner.text = ""
 	_refresh_wins()
 	_refresh_cpu_toggle()
+
+
+func _apply_readability() -> void:
+	HudStyle.apply_outlined_label(p1_name, HudStyle.NAME_SIZE)
+	HudStyle.apply_outlined_label(p2_name, HudStyle.NAME_SIZE)
+	HudStyle.apply_outlined_label(timer_label, HudStyle.TIMER_SIZE, HudStyle.TIMER_FG)
+	HudStyle.apply_outlined_label(round_label, HudStyle.ROUND_SIZE)
+	HudStyle.apply_outlined_label(stage_label, HudStyle.STAGE_SIZE, HudStyle.STAGE_FG)
+	HudStyle.apply_outlined_label(banner, HudStyle.BANNER_SIZE)
+	HudStyle.apply_health_bar(p1_bar, HudStyle.P1_FILL)
+	HudStyle.apply_health_bar(p2_bar, HudStyle.P2_FILL)
+	HudStyle.apply_button(cpu_toggle)
+	HudStyle.apply_button(dummy_button)
+	HudStyle.apply_button(rematch_button)
+	if health_plate != null:
+		health_plate.color = Color(0.04, 0.05, 0.07, 0.55)
+		health_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func bind_fighters(p1: FighterController, p2: FighterController) -> void:
@@ -122,6 +144,11 @@ func _on_timer_changed(seconds_left: int) -> void:
 		timer_label.text = "∞"
 	else:
 		timer_label.text = "%02d" % seconds_left
+	# Urgency tint under 10s for phone glanceability.
+	if not MatchDirector.training_mode and seconds_left <= 10:
+		HudStyle.apply_outlined_label(timer_label, HudStyle.TIMER_SIZE, Color(1.0, 0.45, 0.35))
+	else:
+		HudStyle.apply_outlined_label(timer_label, HudStyle.TIMER_SIZE, HudStyle.TIMER_FG)
 
 
 func _on_round_started(round_index: int) -> void:
@@ -132,6 +159,8 @@ func _on_round_started(round_index: int) -> void:
 		banner.text = "Round %d" % (round_index + 1)
 	_banner_ticks = 50
 	_refresh_wins()
+	if sfx != null:
+		sfx.play_banner(&"round_start")
 
 
 func _physics_process(_delta: float) -> void:
@@ -142,6 +171,8 @@ func _physics_process(_delta: float) -> void:
 	_banner_ticks -= 1
 	if _banner_ticks == 25 and MatchDirector.phase != MatchDirector.MatchPhase.MATCH_END:
 		banner.text = "Fight!"
+		if sfx != null:
+			sfx.play_banner(&"fight")
 	elif _banner_ticks == 0 and MatchDirector.phase == MatchDirector.MatchPhase.FIGHTING:
 		banner.text = ""
 
@@ -173,8 +204,8 @@ func _on_rematch_ready() -> void:
 
 func _on_hit_connected(
 	_a: int,
-	_d: int,
-	_damage: float,
+	defender_slot: int,
+	damage: float,
 	blocked: bool,
 	_impact: Vector3 = Vector3.ZERO,
 	_launcher: bool = false
@@ -183,11 +214,25 @@ func _on_hit_connected(
 		banner.modulate = Color(0.7, 0.85, 1.0)
 	else:
 		banner.modulate = Color(1.0, 0.75, 0.55)
+	_spawn_damage_pop(defender_slot, damage, blocked)
+	if sfx != null:
+		sfx.play_hit(blocked, clampf(damage / 120.0, 0.35, 1.25))
+
+
+func _spawn_damage_pop(defender_slot: int, damage: float, blocked: bool) -> void:
+	var bar: ProgressBar = p1_bar if defender_slot == 0 else p2_bar
+	if bar == null:
+		return
+	var center := bar.get_global_rect().get_center()
+	var local := center - global_position + Vector2(-40, 8)
+	DamagePop.spawn(self, local, damage, blocked)
 
 
 func _on_rematch_pressed() -> void:
 	rematch_button.visible = false
 	banner.text = ""
+	if sfx != null:
+		sfx.play_ui(&"rematch")
 	MatchDirector.rematch()
 
 
@@ -197,6 +242,8 @@ func _on_cpu_toggle_pressed() -> void:
 		_cpu_callback.call(_cpu_on)
 	_refresh_cpu_toggle()
 	_refresh_p2_label()
+	if sfx != null:
+		sfx.play_ui(&"toggle")
 
 
 func _refresh_cpu_toggle() -> void:
@@ -217,6 +264,8 @@ func _refresh_p2_label() -> void:
 func _on_dummy_pressed() -> void:
 	if _dummy_callback.is_valid():
 		_dummy_callback.call()
+	if sfx != null:
+		sfx.play_ui(&"dummy_cycle")
 
 
 func _refresh_wins() -> void:
