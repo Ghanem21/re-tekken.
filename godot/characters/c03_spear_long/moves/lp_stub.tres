@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MoveDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/move_def.gd" id="1_md"]
+
+[resource]
+script = ExtResource("1_md")
+move_id = &"lp"
+display_name = "Light Punch (stub)"
+startup = 4
+active = 2
+recovery = 8
+damage = 20.0
+chip_damage = 0.0

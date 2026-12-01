@@ -1,0 +1,92 @@
+[gd_scene load_steps=2 format=3 uid="uid://virtualpadstub01"]
+
+[ext_resource type="Script" path="res://ui/virtual_pad/virtual_pad.gd" id="1_pad"]
+
+[node name="VirtualPad" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_pad")
+
+[node name="StickArea" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 420.0
+offset_right = 232.0
+offset_bottom = 620.0
+color = Color(0.15, 0.18, 0.22, 0.45)
+
+[node name="Label" type="Label" parent="StickArea"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -12.0
+offset_right = 40.0
+offset_bottom = 12.0
+text = "MOVE"
+horizontal_alignment = 1
+
+[node name="Buttons" type="Control" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -360.0
+offset_top = 380.0
+offset_right = -24.0
+offset_bottom = 680.0
+
+[node name="LP" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 80.0
+offset_right = 120.0
+offset_bottom = 160.0
+text = "LP"
+
+[node name="RP" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 40.0
+offset_right = 220.0
+offset_bottom = 120.0
+text = "RP"
+
+[node name="LK" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 180.0
+offset_right = 120.0
+offset_bottom = 260.0
+text = "LK"
+
+[node name="RK" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 140.0
+offset_right = 220.0
+offset_bottom = 220.0
+text = "RK"
+
+[node name="Block" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 80.0
+offset_right = 320.0
+offset_bottom = 140.0
+text = "BLK"
+
+[node name="Dash" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 160.0
+offset_right = 320.0
+offset_bottom = 220.0
+text = "DASH"

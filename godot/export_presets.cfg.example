@@ -1,0 +1,28 @@
+# Copy to export_presets.cfg locally (gitignored). Keep paths/secrets out of git.
+# Configure Android/iOS presets in the Godot editor after installing export templates.
+
+[preset.0]
+name="Android Debug"
+platform="Android"
+runnable=true
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter=""
+exclude_filter=""
+export_path=""
+encryption_include_filters=""
+encryption_exclude_filters=""
+encrypt_pck=false
+encrypt_directory=false
+
+[preset.0.options]
+gradle_build/use_gradle_build=true
+package/unique_name="com.aegiscircuit.retekken"
+package/name="Re-Tekken"
+package/signed=true
+architectures/armeabi-v7a=false
+architectures/arm64-v8a=true
+architectures/x86=false
+architectures/x86_64=false
+# Fill keystore paths only in local export_presets.cfg — never commit secrets.

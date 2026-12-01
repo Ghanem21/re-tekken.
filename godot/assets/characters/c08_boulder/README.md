@@ -1,0 +1,5 @@
+# Assets — c08_boulder
+
+Place authored mesh/rig, textures, and animation library here.
+
+VISUAL MANDATE (new/child-gen): Capsule/PrimitiveMesh is temporary graybox only. Ship phone-readable silhouette, 2–3 color blocks, material contrast, select idle + portrait, and fight-camera triad readability before public builds. See docs/re-tekken-roster-bible.md §2.
