@@ -25,9 +25,9 @@ const NARROW_ASPECT := 1.7
 ## Hit punch / FOV kick floors — readable impact, soft enough to avoid nausea.
 const PUNCH_OFFSET_MAX := 0.32
 const PUNCH_AMOUNT_MIN := 0.12
-const PUNCH_AMOUNT_MAX := 0.28
+const PUNCH_AMOUNT_MAX := 0.30
 const PUNCH_FOV_MIN := 1.0
-const PUNCH_FOV_MAX := 2.4
+const PUNCH_FOV_MAX := 2.55
 const PUNCH_TIME_MIN := 0.12
 const PUNCH_TIME_MAX := 0.22
 const BLOCK_PUNCH_AMOUNT := 0.1
