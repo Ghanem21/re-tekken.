@@ -59,6 +59,8 @@ extends Control
 @onready var danger_label: Label = $DangerPlate/DangerLabel
 @onready var wake_plate: ColorRect = $WakePlate
 @onready var wake_label: Label = $WakePlate/WakeLabel
+@onready var side_plate: ColorRect = $SidePlate
+@onready var side_label: Label = $SidePlate/SideLabel
 @onready var combo_plate: ColorRect = $ComboPlate
 @onready var combo_label: Label = $ComboPlate/ComboLabel
 @onready var sfx: CombatSfx = $CombatSfx
@@ -87,6 +89,7 @@ var _wall_cue_visible: bool = false
 var _air_cue_visible: bool = false
 var _danger_cue_visible: bool = false
 var _wake_cue_visible: bool = false
+var _side_cue_visible: bool = false
 var _combo_hits: int = 0
 var _combo_attacker_slot: int = -1
 var _combo_hold_ticks: int = 0
@@ -194,6 +197,7 @@ func _apply_readability() -> void:
 	_hide_air_cue()
 	_hide_danger_cue()
 	_hide_wake_cue()
+	_hide_side_cue()
 
 
 func bind_pause(callback: Callable) -> void:
@@ -392,6 +396,7 @@ func _physics_process(_delta: float) -> void:
 	_tick_air_cue()
 	_tick_danger_cue()
 	_tick_wake_cue()
+	_tick_side_cue()
 	_tick_combo_counter()
 	_tick_stun_cue()
 	if _banner_ticks <= 0:
@@ -736,11 +741,12 @@ func _show_wall_cue() -> void:
 	if _wall_cue_visible:
 		return
 	_wall_cue_visible = true
-	# Prefer WALL over throw / break / danger / wake telegraph if both somehow overlap.
+	# Prefer WALL over throw / break / danger / wake / side telegraph if both somehow overlap.
 	_hide_throw_cue()
 	_hide_break_cue()
 	_hide_danger_cue()
 	_hide_wake_cue()
+	_hide_side_cue()
 	if wall_label != null:
 		wall_label.text = "WALL"
 		HudStyle.apply_wall_label(wall_label)
@@ -788,6 +794,7 @@ func _show_air_cue() -> void:
 	_hide_break_cue()
 	_hide_danger_cue()
 	_hide_wake_cue()
+	_hide_side_cue()
 	if air_label != null:
 		air_label.text = "AIR"
 		HudStyle.apply_juggle_label(air_label)
@@ -803,9 +810,9 @@ func _hide_air_cue() -> void:
 
 
 func _tick_danger_cue() -> void:
-	## Soft DANGER plate on low-HP edge — defer to WALL / BREAK / THROW / AIR / WAKE moments.
+	## Soft DANGER plate on low-HP edge — defer to WALL / BREAK / THROW / AIR / WAKE / SIDE moments.
 	if _fighter_wall_splat() or _fighter_throw_break() or _fighter_throwing_startup() \
-			or _fighter_juggle_airborne() or _fighter_wakeup():
+			or _fighter_juggle_airborne() or _fighter_wakeup() or _fighter_sidestep():
 		_hide_danger_cue()
 		return
 	if _fighter_danger_hp():
@@ -859,6 +866,7 @@ func _show_wake_cue() -> void:
 		return
 	_wake_cue_visible = true
 	_hide_danger_cue()
+	_hide_side_cue()
 	if wake_label != null:
 		wake_label.text = "WAKE"
 		HudStyle.apply_wake_label(wake_label)
@@ -871,6 +879,46 @@ func _hide_wake_cue() -> void:
 		wake_plate.visible = false
 	if wake_label != null:
 		wake_label.text = ""
+
+
+func _tick_side_cue() -> void:
+	## Soft SIDE plate during dash / lateral dodge — defer to WALL / BREAK / THROW / AIR / WAKE.
+	if _fighter_wall_splat() or _fighter_throw_break() or _fighter_throwing_startup() \
+			or _fighter_juggle_airborne() or _fighter_wakeup():
+		_hide_side_cue()
+		return
+	if _fighter_sidestep():
+		_show_side_cue()
+	else:
+		_hide_side_cue()
+
+
+func _fighter_sidestep() -> bool:
+	for f in [_p1_fighter, _p2_fighter]:
+		if f == null:
+			continue
+		if f.state == FighterController.FighterState.DASH:
+			return true
+	return false
+
+
+func _show_side_cue() -> void:
+	if _side_cue_visible:
+		return
+	_side_cue_visible = true
+	_hide_danger_cue()
+	if side_label != null:
+		side_label.text = "SIDE"
+		HudStyle.apply_side_label(side_label)
+	HudStyle.apply_side_plate(side_plate)
+
+
+func _hide_side_cue() -> void:
+	_side_cue_visible = false
+	if side_plate != null:
+		side_plate.visible = false
+	if side_label != null:
+		side_label.text = ""
 
 
 func _note_combo_hit(attacker_slot: int, blocked: bool) -> void:
@@ -1029,6 +1077,7 @@ func _show_results(winner_slot: int) -> void:
 	_hide_air_cue()
 	_hide_danger_cue()
 	_hide_wake_cue()
+	_hide_side_cue()
 	_result_kind = &"win"
 	var title := "MATCH OVER"
 	if winner_slot == 0:
