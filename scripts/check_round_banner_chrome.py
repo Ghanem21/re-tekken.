@@ -98,8 +98,8 @@ def main() -> int:
         if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
             errors.append(f"hud_style.gd: {key} must remain 0.32 (leave alone)")
     m = re.search(r"FREEZE_FLASH_FOV_MAX\s*:=\s*([0-9.]+)", style)
-    if m is None or abs(float(m.group(1)) - 3.6) > 1e-6:
-        errors.append("hud_style.gd: FREEZE_FLASH_FOV_MAX must remain 3.6 (leave alone)")
+    if m is None or abs(float(m.group(1)) - 4.0) > 1e-6:
+        errors.append("hud_style.gd: FREEZE_FLASH_FOV_MAX must remain 4.0 (leave alone)")
 
     # Punch FOV + stage lighting leave alone.
     if CAM.is_file():

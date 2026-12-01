@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: FREEZE/HIT soft floor peer-tie MIN 0.32; RESULT_HINT + PAUSE_SCRIM coexist."""
+"""Smoke: FREEZE FOV ceiling 4.0; STAGE_TILE_TAG_MIN + SELECT_NAME_MIN coexist."""
 from __future__ import annotations
 
 import re
@@ -41,6 +41,8 @@ def main() -> int:
         "PAUSE_SCRIM",
         "RESULT_HINT_SIZE",
         "RESULT_HINT_OUTLINE",
+        "STAGE_TILE_TAG_MIN",
+        "SELECT_NAME_MIN",
     ):
         if needle not in style_text:
             errors.append(f"hud_style.gd missing {needle}")
@@ -48,7 +50,7 @@ def main() -> int:
     floors = {
         "FREEZE_FLASH_ALPHA_MIN": (0.32, 0.32),
         "FREEZE_FLASH_ALPHA_MAX": (0.34, 0.34),
-        "FREEZE_FLASH_FOV_MAX": (3.6, 4.0),
+        "FREEZE_FLASH_FOV_MAX": (4.0, 4.0),
         "FREEZE_FLASH_HOLD": (0.16, 0.28),
         "FREEZE_FLASH_DECAY": (0.12, 0.25),
         "HIT_FLASH_ALPHA_MIN": (0.32, 0.32),
@@ -70,8 +72,16 @@ def main() -> int:
     if m is None or abs(float(m.group(1)) - 0.34) > 1e-6:
         errors.append("FREEZE_FLASH_ALPHA_MAX must remain 0.34 (leave alone)")
     m = re.search(r"FREEZE_FLASH_FOV_MAX\s*:=\s*([0-9.]+)", style_text)
-    if m is None or abs(float(m.group(1)) - 3.6) > 1e-6:
-        errors.append("FREEZE_FLASH_FOV_MAX must remain 3.6 (leave alone)")
+    if m is None or abs(float(m.group(1)) - 4.0) > 1e-6:
+        errors.append("FREEZE_FLASH_FOV_MAX must be 4.0 (intentional leftover ceiling)")
+
+    # #135 STAGE_TILE_TAG_MIN + #133 SELECT_NAME_MIN coexistence.
+    m = re.search(r"STAGE_TILE_TAG_MIN\s*:=\s*(\d+)", style_text)
+    if m is None or int(m.group(1)) < 18:
+        errors.append("STAGE_TILE_TAG_MIN must remain >= 18 (#135 coexist)")
+    m = re.search(r"SELECT_NAME_MIN\s*:=\s*(\d+)", style_text)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("SELECT_NAME_MIN must remain >= 20 (#133 coexist)")
 
     # Named flash peers stay at 0.32.
     for key in ("BLOCK_FLASH_ALPHA", "STUN_FLASH_ALPHA", "PERFECT_FLASH_ALPHA"):
@@ -154,7 +164,7 @@ def main() -> int:
         return 1
     print(
         "check_hitstop_freeze_readability: OK "
-        "(FREEZE/HIT MIN≥0.32 peer-tie; RESULT_HINT 20/7 + PAUSE_SCRIM α0.86 coexist)"
+        "(FREEZE_FLASH_FOV_MAX=4.0; STAGE_TILE_TAG_MIN 18 + SELECT_NAME_MIN 20 coexist)"
     )
     return 0
 

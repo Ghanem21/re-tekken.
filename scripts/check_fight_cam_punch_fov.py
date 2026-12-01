@@ -74,10 +74,10 @@ def main() -> int:
 
     style = STYLE.read_text(encoding="utf-8") if STYLE.is_file() else ""
 
-    # Leave FREEZE FOV / hit punch FOV / named flash α / banner tint alone.
+    # Leave FREEZE FOV / hit punch FOV / named flash α / banner tint alone (post-#136 FOV ceiling).
     m = re.search(r"FREEZE_FLASH_FOV_MAX\s*:=\s*([0-9.]+)", style)
-    if m is None or abs(float(m.group(1)) - 3.6) > 1e-6:
-        errors.append("hud_style.gd: FREEZE_FLASH_FOV_MAX must remain 3.6 (leave alone)")
+    if m is None or abs(float(m.group(1)) - 4.0) > 1e-6:
+        errors.append("hud_style.gd: FREEZE_FLASH_FOV_MAX must remain 4.0 (leave alone)")
     m = re.search(r"BANNER_PLATE_TINT\s*:=\s*([0-9.]+)", style)
     if m is None or abs(float(m.group(1)) - 0.32) > 1e-6:
         errors.append("hud_style.gd: BANNER_PLATE_TINT must remain 0.32 (leave alone)")
