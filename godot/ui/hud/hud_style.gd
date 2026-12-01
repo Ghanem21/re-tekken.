@@ -78,6 +78,14 @@ const COMBO_HINT_SUB_OUTLINE := 5
 const COMBO_HINT_FG := Color(0.94, 0.98, 0.92, 1.0)
 const COMBO_HINT_SUB_FG := Color(0.78, 0.92, 0.88, 1.0)
 const COMBO_HINT_PLATE := Color(0.02, 0.08, 0.09, 0.78)
+## Match combo-counter floors — kid glanceable HIT count on phones.
+const COMBO_COUNT_SIZE := 36
+const COMBO_COUNT_OUTLINE := 9
+const COMBO_COUNT_FG := Color(1.0, 0.92, 0.42, 1.0)
+const COMBO_COUNT_PLATE_MIN := Vector2(220, 64)
+const COMBO_COUNT_PLATE := Color(0.04, 0.05, 0.02, 0.86)
+## Show the counter once a true multi-hit string is underway.
+const COMBO_COUNT_SHOW_MIN := 2
 ## Match-end results — large type + plates, one CTA group, no clutter.
 const RESULT_TITLE_SIZE := 52
 const RESULT_TITLE_OUTLINE := 11
@@ -453,6 +461,30 @@ static func apply_combo_hint(label: Label) -> void:
 
 static func apply_combo_hint_sub(label: Label) -> void:
 	apply_outlined_label(label, COMBO_HINT_SUB_SIZE, COMBO_HINT_SUB_FG, COMBO_HINT_SUB_OUTLINE)
+
+
+static func apply_combo_count_plate(plate: ColorRect) -> void:
+	## Quiet wash under the match combo counter — denser so HIT counts clear stages.
+	if plate == null:
+		return
+	plate.custom_minimum_size = COMBO_COUNT_PLATE_MIN
+	plate.color = COMBO_COUNT_PLATE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.visible = true
+
+
+static func apply_combo_count_label(label: Label) -> void:
+	## Kid-readable combo hit count — large outlined amber on phones.
+	apply_outlined_label(label, COMBO_COUNT_SIZE, COMBO_COUNT_FG, COMBO_COUNT_OUTLINE)
+
+
+static func format_combo_count(hits: int) -> String:
+	## Compact HIT / HITS line — show only once a string is underway.
+	if hits < COMBO_COUNT_SHOW_MIN:
+		return ""
+	if hits == 1:
+		return "1 HIT"
+	return "%d HITS" % hits
 
 
 static func apply_select_side_name(label: Label) -> void:
