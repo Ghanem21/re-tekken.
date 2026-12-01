@@ -70,6 +70,14 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
+        tile = (ROOT / "godot" / "ui" / "menus" / "stage_select_tile.gd").read_text(encoding="utf-8")
+    if "for key in (" in tile:
+        print(
+            "stage_select_tile.gd: parenthesized tuple for-loop breaks Godot 4.3 parse",
+            file=sys.stderr,
+        )
+        return 1
+
     print("check_stage_select_chrome: OK (3-arena venue picker chrome)")
     return 0
 
