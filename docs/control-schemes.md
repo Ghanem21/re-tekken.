@@ -26,7 +26,7 @@ Mobile default pairs `simplified_specials` + `mobile`.
 ## Virtual pad (landscape)
 
 - Left **stick** zone with visible knob; right **diamond** L/R Punch + L/R Kick; dedicated **BLOCK** / **DASH**.
-- Kid/phone-readable: ≥132px attack buttons, ≥280px stick, spelled-out captions, high-contrast Circuit chrome via `PadStyle`, default opacity ≥0.7 from `SettingsStub`.
+- Kid/phone-readable: ≥136px attack buttons, ≥280px stick, glanceable **LP / RP / LK / RK** captions (specials in tooltips: Down+LP / Down+RK), high-contrast Circuit chrome via `PadStyle`, default opacity ≥0.7 from `SettingsStub`.
 - Scene: `godot/ui/virtual_pad/virtual_pad.tscn`.
 
 ## Pause / resume
