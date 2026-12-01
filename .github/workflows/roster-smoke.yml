@@ -33,6 +33,8 @@ jobs:
         run: python3 scripts/check_main_menu_motion.py
       - name: Verify pause menu readability polish
         run: python3 scripts/check_pause_menu_polish.py
+      - name: Verify pause menu CTA / scrim floors
+        run: python3 scripts/check_pause_cta_chrome.py
       - name: Verify mobile controls / input layer
         run: python3 scripts/check_mobile_controls.py
       - name: Verify virtual pad LP/RP caption polish

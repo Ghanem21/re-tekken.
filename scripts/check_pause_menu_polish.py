@@ -27,8 +27,7 @@ STYLE_MARKERS = [
     r"BUTTON_MIN",
     r"apply_resume_button",
     r"apply_quit_button",
-    r"RESUME",
-    r"QUIT TO MENU",
+    r"apply_pause_resume_cta",
     r"PAUSED",
 ]
 
@@ -50,7 +49,7 @@ TSCN_MARKERS = [
     r'text = "PAUSED"',
     r'text = "RESUME"',
     r'text = "QUIT TO MENU"',
-    r"Vector2\(320,\s*76\)",
+    r"Vector2\(340,\s*88\)",
 ]
 
 
@@ -89,12 +88,22 @@ def main() -> int:
     m = re.search(r"TITLE_SIZE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 48:
         errors.append("pause_style.gd: TITLE_SIZE must be >= 48")
-    m = re.search(r"BUTTON_FONT\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 24:
-        errors.append("pause_style.gd: BUTTON_FONT must be >= 24")
-    m = re.search(r"BUTTON_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)", style)
-    if m is None or float(m.group(1)) < 280.0 or float(m.group(2)) < 72.0:
-        errors.append("pause_style.gd: BUTTON_MIN must be at least 280x72 for phone thumbs")
+    if "HudStyle.apply_pause_resume_cta" not in style:
+        errors.append("pause_style.gd should delegate resume CTA to HudStyle floors")
+    m = re.search(r"BUTTON_FONT\s*:=\s*HudStyle\.PAUSE_RESUME_FONT|BUTTON_FONT\s*:=\s*(\d+)", style)
+    if m is None:
+        errors.append("pause_style.gd: BUTTON_FONT floor missing")
+    elif m.lastindex and m.group(1) is not None and int(m.group(1)) < 28:
+        errors.append("pause_style.gd: BUTTON_FONT must be >= 28")
+    m = re.search(
+        r"BUTTON_MIN\s*:=\s*HudStyle\.PAUSE_RESUME_MIN|BUTTON_MIN\s*:=\s*Vector2\(([0-9.]+),\s*([0-9.]+)\)",
+        style,
+    )
+    if m is None:
+        errors.append("pause_style.gd: BUTTON_MIN floor missing")
+    elif m.lastindex and m.group(1) is not None:
+        if float(m.group(1)) < 340.0 or float(m.group(2)) < 88.0:
+            errors.append("pause_style.gd: BUTTON_MIN must be at least 340x88 for phone thumbs")
 
     blob = ""
     for path in (STYLE, MENU_GD, MENU_TSCN):
