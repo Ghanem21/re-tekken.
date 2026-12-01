@@ -53,7 +53,9 @@ STYLE_MARKERS = [
     r"MOVE_LIST_ROW_SIZE",
     r"MOVE_LIST_ROW_OUTLINE",
     r"MOVE_LIST_PLATE",
+    r"MOVE_LIST_PLATE_BORDER",
     r"MOVE_LIST_PLATE_MIN",
+    r"LOAD_TIP_PLATE_BORDER",
     r"apply_move_list_title",
     r"apply_move_list_rows",
     r"apply_move_list_plate",
@@ -108,6 +110,29 @@ def main() -> int:
     )
     if alpha is None or float(alpha.group(1)) < 0.86:
         errors.append("hud_style.gd: MOVE_LIST_PLATE alpha must be >= 0.86")
+    move_border = re.search(
+        r"MOVE_LIST_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if move_border is None or float(move_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: MOVE_LIST_PLATE_BORDER alpha must be >= 0.55")
+    if move_border is not None and float(move_border.group(1)) > 0.86:
+        errors.append("hud_style.gd: MOVE_LIST_PLATE_BORDER alpha must stay under soft-wash ≤0.86")
+    tip_border = re.search(
+        r"LOAD_TIP_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if tip_border is None or float(tip_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: LOAD_TIP_PLATE_BORDER alpha must be >= 0.55 (peer)")
+    if tip_border is not None and float(tip_border.group(1)) > 0.86:
+        errors.append("hud_style.gd: LOAD_TIP_PLATE_BORDER alpha must stay under soft-wash ≤0.86")
+    # #147 RESULT_NAME_PLATE_BORDER coexistence floor.
+    result_border = re.search(
+        r"RESULT_NAME_PLATE_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if result_border is None or float(result_border.group(1)) < 0.55:
+        errors.append("hud_style.gd: RESULT_NAME_PLATE_BORDER alpha must remain >= 0.55 (coexist)")
 
     m = re.search(r"MAX_ROWS\s*:=\s*(\d+)", cmd)
     if m is None or int(m.group(1)) > 12:
@@ -131,7 +156,10 @@ def main() -> int:
         for e in errors:
             print(f" - {e}")
         return 1
-    print("check_command_list_chrome: OK (move list 188h; LOAD_TIP + COUNTER coexist)")
+    print(
+        "check_command_list_chrome: OK "
+        "(MOVE_LIST + LOAD_TIP plate borders α0.55; RESULT_NAME_PLATE_BORDER α0.55 coexist)"
+    )
     return 0
 
 

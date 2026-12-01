@@ -213,7 +213,7 @@ const LOAD_TIP_OUTLINE := 8
 const LOAD_TIP_PLATE_MIN := Vector2(0, 80)
 const LOAD_TIP_FG := Color(0.94, 0.97, 0.99, 1.0)
 const LOAD_TIP_PLATE := Color(0.03, 0.06, 0.1, 0.86)
-const LOAD_TIP_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.48)
+const LOAD_TIP_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.55)
 ## Pause command / move list floors — denser quiet plate, kid pad captions.
 const MOVE_LIST_TITLE_SIZE := 24
 const MOVE_LIST_TITLE_OUTLINE := 7
@@ -223,7 +223,7 @@ const MOVE_LIST_PLATE_MIN := Vector2(0, 188)
 const MOVE_LIST_TITLE_FG := Color(0.98, 0.92, 0.55, 1.0)
 const MOVE_LIST_ROW_FG := Color(0.94, 0.97, 0.99, 1.0)
 const MOVE_LIST_PLATE := Color(0.03, 0.06, 0.1, 0.86)
-const MOVE_LIST_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.48)
+const MOVE_LIST_PLATE_BORDER := Color(0.55, 0.78, 0.86, 0.55)
 ## Block / stun HUD cue floors — deepened ice BLOCK + amber STUN peers, no glow spam.
 const STUN_LABEL_SIZE := 30
 const STUN_LABEL_OUTLINE := 8
