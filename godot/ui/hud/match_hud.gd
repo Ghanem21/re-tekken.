@@ -16,6 +16,7 @@ extends Control
 @onready var cpu_toggle: Button = $CpuToggle
 @onready var dummy_button: Button = $DummyButton
 @onready var health_plate: ColorRect = $HealthPlate
+@onready var timer_plate: ColorRect = $TimerPlate
 @onready var sfx: CombatSfx = $CombatSfx
 
 var _banner_ticks: int = 0
@@ -48,10 +49,10 @@ func _ready() -> void:
 
 
 func _apply_readability() -> void:
-	HudStyle.apply_outlined_label(p1_name, HudStyle.NAME_SIZE)
-	HudStyle.apply_outlined_label(p2_name, HudStyle.NAME_SIZE)
-	HudStyle.apply_outlined_label(timer_label, HudStyle.TIMER_SIZE, HudStyle.TIMER_FG)
-	HudStyle.apply_outlined_label(round_label, HudStyle.ROUND_SIZE)
+	HudStyle.apply_name_label(p1_name)
+	HudStyle.apply_name_label(p2_name)
+	HudStyle.apply_timer_label(timer_label, false)
+	HudStyle.apply_round_label(round_label)
 	HudStyle.apply_outlined_label(stage_label, HudStyle.STAGE_SIZE, HudStyle.STAGE_FG)
 	HudStyle.apply_banner(banner, &"round")
 	HudStyle.apply_health_bar(p1_bar, HudStyle.P1_FILL)
@@ -59,9 +60,8 @@ func _apply_readability() -> void:
 	HudStyle.apply_button(cpu_toggle)
 	HudStyle.apply_button(dummy_button)
 	HudStyle.apply_button(rematch_button)
-	if health_plate != null:
-		health_plate.color = Color(0.04, 0.05, 0.07, 0.55)
-		health_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	HudStyle.apply_health_plate(health_plate)
+	HudStyle.apply_timer_plate(timer_plate)
 	_hide_banner_plate()
 
 
@@ -114,8 +114,7 @@ func bind_training_dummy(label: String, callback: Callable) -> void:
 		dummy_button.text = label
 		dummy_button.tooltip_text = "Tap to cycle practice dummy mode"
 	_refresh_p2_label()
-	if round_label != null:
-		round_label.text = "TRAINING"
+	_refresh_wins()
 
 
 func set_dummy_label(label: String) -> void:
@@ -161,10 +160,8 @@ func _on_timer_changed(seconds_left: int) -> void:
 	else:
 		timer_label.text = "%02d" % seconds_left
 	# Urgency tint under 10s for phone glanceability.
-	if not MatchDirector.training_mode and seconds_left <= 10:
-		HudStyle.apply_outlined_label(timer_label, HudStyle.TIMER_SIZE, Color(1.0, 0.45, 0.35))
-	else:
-		HudStyle.apply_outlined_label(timer_label, HudStyle.TIMER_SIZE, HudStyle.TIMER_FG)
+	var urgent := not MatchDirector.training_mode and seconds_left <= 10
+	HudStyle.apply_timer_label(timer_label, urgent)
 
 
 func _on_round_started(round_index: int) -> void:
@@ -322,4 +319,6 @@ func _refresh_wins() -> void:
 	if MatchDirector.training_mode:
 		round_label.text = "TRAINING"
 	else:
-		round_label.text = "Rounds  %d  -  %d" % [MatchDirector.p1_wins, MatchDirector.p2_wins]
+		# Compact score under the clock — less chrome, same glance info.
+		round_label.text = "%d  —  %d" % [MatchDirector.p1_wins, MatchDirector.p2_wins]
+	HudStyle.apply_round_label(round_label)
