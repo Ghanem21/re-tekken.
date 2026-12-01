@@ -248,10 +248,12 @@ const PERFECT_FLASH_HOLD := 0.2
 const PERFECT_FLASH_DECAY := 0.18
 ## Mirror FighterController.PERFECT_BLOCK_FRAMES for smoke / docs.
 const PERFECT_BLOCK_FRAMES := 6
-## Impact freeze / hitstop flash floors — soft α only, no wash.
-const FREEZE_FLASH_ALPHA_MIN := 0.2
+## Impact freeze / hitstop flash floors — deepened soft α ≤ ~0.34, no wash.
+const FREEZE_FLASH_ALPHA_MIN := 0.28
 const FREEZE_FLASH_ALPHA_MAX := 0.34
-const FREEZE_FLASH_FOV_MAX := 3.2
+const FREEZE_FLASH_FOV_MAX := 3.6
+const FREEZE_FLASH_HOLD := 0.2
+const FREEZE_FLASH_DECAY := 0.18
 ## KO / round-end flash floors — soft α ≤ ~0.34, distinct KO vs TIME, no wash.
 const KO_FLASH_ALPHA := 0.32
 const TIME_FLASH_ALPHA := 0.32

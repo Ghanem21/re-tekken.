@@ -135,8 +135,8 @@ def main() -> int:
             errors.append(f"combat_juice.gd missing {needle}")
     if "emission_enabled = true" in juice:
         errors.append("combat_juice.gd must not enable emission glow")
-    if re.search(r"lerpf\(0\.2,\s*0\.34", juice) is None:
-        errors.append("combat_juice.gd must keep soft hit flash lerpf(0.2, 0.34, …)")
+    if re.search(r"lerpf\(0\.28,\s*0\.34", juice) is None:
+        errors.append("combat_juice.gd must keep soft hit flash lerpf(0.28, 0.34, …)")
 
     blob = "\n".join([style, hud, juice]).lower().replace(
         "re-tekken", ""
