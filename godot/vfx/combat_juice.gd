@@ -121,13 +121,26 @@ func _fallback_impact(defender_slot: int) -> Vector3:
 
 
 func _trigger_camera_punch(attacker_slot: int, strength: float, blocked: bool) -> void:
+	## Soft phone punch — capped translation + FOV so hits read without nausea.
+	var s := clampf(strength, 0.0, 1.0)
 	var dir := 1.0 if attacker_slot == 0 else -1.0
-	var amount := 0.12 if blocked else lerpf(0.18, 0.42, clampf(strength, 0.0, 1.0))
+	var amount := (
+		FightCamera.BLOCK_PUNCH_AMOUNT
+		if blocked
+		else lerpf(FightCamera.PUNCH_AMOUNT_MIN, FightCamera.PUNCH_AMOUNT_MAX, s)
+	)
 	_punch_vel = Vector3(dir * amount * 0.35, amount * 0.55, amount * 0.85)
-	_punch_time = 0.14 if blocked else lerpf(0.16, 0.28, strength)
-	# Cap FOV kick so freeze reads as hitstop, not screen wash.
-	var fov := 1.2 if blocked else lerpf(1.8, HudStyle.FREEZE_FLASH_FOV_MAX, strength)
-	punch_fov_boost = minf(fov, HudStyle.FREEZE_FLASH_FOV_MAX)
+	_punch_time = (
+		FightCamera.BLOCK_PUNCH_TIME
+		if blocked
+		else lerpf(FightCamera.PUNCH_TIME_MIN, FightCamera.PUNCH_TIME_MAX, s)
+	)
+	var fov := (
+		FightCamera.BLOCK_PUNCH_FOV
+		if blocked
+		else lerpf(FightCamera.PUNCH_FOV_MIN, FightCamera.PUNCH_FOV_MAX, s)
+	)
+	punch_fov_boost = minf(fov, FightCamera.PUNCH_FOV_MAX)
 
 
 func _trigger_flash(blocked: bool, strength: float, is_launcher: bool = false) -> void:
@@ -192,10 +205,12 @@ func _process(delta: float) -> void:
 			_flash.modulate.a = lerpf(_flash.modulate.a, 0.0, _flash_decay)
 
 	if _camera != null and punch_fov_boost > 0.01:
-		_camera.fov = lerpf(_camera.fov, _base_fov + punch_fov_boost, 0.35)
+		_camera.fov = lerpf(
+			_camera.fov, _base_fov + punch_fov_boost, FightCamera.PUNCH_FOV_LERP
+		)
 	elif _camera != null:
 		_camera.fov = lerpf(_camera.fov, _base_fov, 0.12)
 
 
 func consume_punch_offset() -> Vector3:
-	return punch_offset
+	return FightCamera.clamp_punch_offset(punch_offset)

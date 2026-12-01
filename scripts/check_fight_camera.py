@@ -45,6 +45,8 @@ def main() -> int:
             r"MIN_Z",
             r"MAX_Z",
             r"SIDE_PADDING",
+            r"PUNCH_FOV_MAX",
+            r"clamp_punch_offset",
             r"static func framing",
             r"static func apply",
             r"_z_to_fit_half_span",
