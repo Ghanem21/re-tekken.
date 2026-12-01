@@ -9,6 +9,11 @@ const BODY_NAME := "Body"
 const ACCENT_NAME := "Accent"
 const PUNCH_NAME := "Punch"
 const PROP_NAME := "Prop"
+const OUTLINE_NAME := "Outline"
+## Phone fight-cam floors — keep bodies edged against busy Circuit stages.
+const MIN_PUNCH_EMISSIVE := 0.14
+const OUTLINE_GROW := Vector3(1.14, 1.08, 1.14)
+const OUTLINE_COLOR := Color(0.03, 0.04, 0.06, 1.0)
 
 
 static func clear(root: Node3D) -> void:
@@ -29,8 +34,8 @@ static func build(root: Node3D, def: CharacterDef) -> void:
 	var base_col := def.base_color
 	var accent_col := _boost_accent_contrast(def.base_color, def.accent_color)
 	var punch_col := _boost_punch_contrast(def.base_color, def.punch_color)
-	# Floor a little punch glow for phone select/fight readability when unset.
-	var punch_emit := maxf(def.punch_emissive, 0.04)
+	# Floor punch glow for phone select/fight readability when unset.
+	var punch_emit := maxf(def.punch_emissive, MIN_PUNCH_EMISSIVE)
 	var base_mat := _make_mat(base_col, def.base_roughness, 0.0, 0.0)
 	var accent_mat := _make_mat(accent_col, def.accent_roughness, def.accent_metallic, 0.0)
 	var punch_mat := _make_mat(punch_col, 0.26, maxf(def.accent_metallic * 0.35, 0.12), punch_emit)
@@ -69,6 +74,8 @@ static func build(root: Node3D, def: CharacterDef) -> void:
 			root.add_child(_mesh_instance(PROP_NAME, _box(Vector3(r * 0.7, r * 0.2, r * 0.7)), accent_mat, Transform3D(Basis(), Vector3(r * 1.15, h * 0.7, r * 0.4))))
 		_:
 			_build_medium(root, h, r, base_mat, accent_mat, punch_mat, kind)
+	# One quiet body outline shell — no extra prop clutter.
+	_attach_body_outline(root)
 
 
 static func _make_mat(albedo: Color, roughness: float, metallic: float, emissive: float) -> StandardMaterial3D:
@@ -88,6 +95,30 @@ static func _make_mat(albedo: Color, roughness: float, metallic: float, emissive
 	return mat
 
 
+static func _attach_body_outline(root: Node3D) -> void:
+	## Inverted-hull outline from the Body mesh — reads at fight-cam distance.
+	if root == null or root.get_node_or_null(OUTLINE_NAME) != null:
+		return
+	var body := root.get_node_or_null(BODY_NAME) as MeshInstance3D
+	if body == null or body.mesh == null:
+		return
+	var outline := MeshInstance3D.new()
+	outline.name = OUTLINE_NAME
+	outline.mesh = body.mesh
+	var t := body.transform
+	outline.transform = Transform3D(t.basis.scaled(OUTLINE_GROW), t.origin)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = OUTLINE_COLOR
+	mat.cull_mode = BaseMaterial3D.CULL_FRONT
+	mat.render_priority = -2
+	mat.disable_receive_shadows = true
+	outline.material_override = mat
+	outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(outline)
+	root.move_child(outline, 0)
+
+
 static func _chroma(c: Color) -> float:
 	return maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))
 
@@ -99,15 +130,15 @@ static func _rgb_distance(a: Color, b: Color) -> float:
 
 static func _boost_accent_contrast(base: Color, accent: Color) -> Color:
 	# Keep accent from collapsing into the body block on mid-tier phone LCDs.
-	if _chroma(accent) >= 0.12 and _rgb_distance(accent, base) >= 0.18:
+	if _chroma(accent) >= 0.16 and _rgb_distance(accent, base) >= 0.22:
 		return accent
-	return accent.lerp(Color.WHITE, 0.18).lightened(0.08)
+	return accent.lerp(Color.WHITE, 0.22).lightened(0.1)
 
 
 static func _boost_punch_contrast(base: Color, punch: Color) -> Color:
-	if _chroma(punch) >= 0.14 and _rgb_distance(punch, base) >= 0.22:
+	if _chroma(punch) >= 0.18 and _rgb_distance(punch, base) >= 0.26:
 		return punch
-	return punch.lerp(Color(1.0, 0.92, 0.55), 0.25).lightened(0.1)
+	return punch.lerp(Color(1.0, 0.92, 0.55), 0.3).lightened(0.12)
 
 
 static func _mesh_instance(name: String, mesh: Mesh, mat: Material, xform: Transform3D) -> MeshInstance3D:
@@ -141,10 +172,10 @@ static func _box(size: Vector3) -> BoxMesh:
 
 static func _build_medium(root: Node3D, h: float, r: float, base_mat: Material, accent_mat: Material, punch_mat: Material, kind: String) -> void:
 	root.add_child(_mesh_instance(BODY_NAME, _capsule(h, r), base_mat, Transform3D(Basis(), Vector3(0, h * 0.5, 0))))
-	# Shoulder / stripe block — kid-readable accent.
-	var stripe_h := h * 0.22
-	root.add_child(_mesh_instance(ACCENT_NAME, _box(Vector3(r * 2.4, stripe_h, r * 1.1)), accent_mat, Transform3D(Basis(), Vector3(0, h * 0.72, 0))))
-	var head_r := r * 0.72
+	# Shoulder / stripe block — kid-readable accent (slightly thicker for phone edge).
+	var stripe_h := h * 0.24
+	root.add_child(_mesh_instance(ACCENT_NAME, _box(Vector3(r * 2.55, stripe_h, r * 1.15)), accent_mat, Transform3D(Basis(), Vector3(0, h * 0.72, 0))))
+	var head_r := r * 0.76
 	root.add_child(_mesh_instance(PUNCH_NAME, _sphere(head_r), punch_mat, Transform3D(Basis(), Vector3(0, h + head_r * 0.35, 0))))
 	if kind == "medium_asym" or kind == "medium_stance":
 		root.add_child(_mesh_instance(PROP_NAME, _box(Vector3(r * 0.45, h * 0.35, r * 0.2)), accent_mat, Transform3D(Basis(), Vector3(r * 1.3, h * 0.55, 0))))

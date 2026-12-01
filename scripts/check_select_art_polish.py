@@ -28,6 +28,8 @@ PORTRAIT_MARKERS = [
     r"accent_roughness",
     r"accent_metallic",
     r"punch_emissive",
+    r"body_w \* 1\.12",
+    r"0\.78",
 ]
 
 CELL_MARKERS = [
@@ -40,6 +42,11 @@ SILHOUETTE_MARKERS = [
     r"_boost_punch_contrast",
     r"clearcoat_enabled",
     r"_rgb_distance",
+    r"_attach_body_outline",
+    r"OUTLINE_NAME",
+    r"MIN_PUNCH_EMISSIVE",
+    r"CULL_FRONT",
+    r"OUTLINE_GROW",
 ]
 
 SELECT_MARKERS = [

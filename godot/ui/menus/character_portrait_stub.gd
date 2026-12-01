@@ -312,8 +312,8 @@ func _draw_silhouette(
 	var body_h := rect.size.y * (0.42 if compact else 0.46) * scale_up
 
 	# Dark outline pass under the fill — phone-thumbnail silhouette edge.
-	var outline := Color(0.02, 0.03, 0.04, 0.55)
-	_draw_silhouette_kind(rect, kind, outline, outline, outline, breath, body_w * 1.08, body_h * 1.04, cx, cy)
+	var outline := Color(0.02, 0.03, 0.04, 0.78)
+	_draw_silhouette_kind(rect, kind, outline, outline, outline, breath, body_w * 1.12, body_h * 1.07, cx, cy)
 	_draw_silhouette_kind(rect, kind, base, accent, punch, breath, body_w, body_h, cx, cy)
 
 
