@@ -75,6 +75,14 @@ def main() -> int:
     m = re.search(r"BAR_BORDER_WIDTH\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 4:
         errors.append("hud_style.gd: BAR_BORDER_WIDTH must be >= 4")
+    border_a = re.search(
+        r"BAR_BORDER\s*:=\s*Color\(\s*[0-9.]+,\s*[0-9.]+,\s*[0-9.]+,\s*([0-9.]+)\s*\)",
+        style,
+    )
+    if border_a is None or float(border_a.group(1)) < 0.55:
+        errors.append("hud_style.gd: BAR_BORDER alpha must be >= 0.55")
+    if border_a is not None and float(border_a.group(1)) > 0.86:
+        errors.append("hud_style.gd: BAR_BORDER alpha must stay under soft-wash ≤0.86")
     # #143 SELECT_FOCUS_HALO + #142 SELECT_FOCUS_BORDER coexistence floors.
     m = re.search(r"SELECT_FOCUS_HALO\s*:=\s*([0-9.]+)", style)
     if m is None or float(m.group(1)) < 3.2:
@@ -133,7 +141,7 @@ def main() -> int:
         return 1
     print(
         "check_health_bar_chrome: OK "
-        "(BAR_BORDER_WIDTH 4; SELECT_FOCUS_HALO 3.2 + SELECT_FOCUS_BORDER 5 coexist)"
+        "(BAR_BORDER α0.55; BAR_BORDER_WIDTH 4 + SELECT_FOCUS_HALO 3.2 coexist)"
     )
     return 0
 
