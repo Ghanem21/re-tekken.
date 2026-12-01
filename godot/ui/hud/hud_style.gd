@@ -172,7 +172,7 @@ const SELECT_GRID_SEP := 10
 const SELECT_FOCUS_HALO := 3.2
 ## Quiet name/bio plate wash — denser over silhouettes, not a card.
 const SELECT_NAME_PLATE := Color(0.02, 0.04, 0.07, 0.86)
-const SELECT_NAME_PLATE_EDGE := Color(0.55, 0.85, 0.9, 0.42)
+const SELECT_NAME_PLATE_EDGE := Color(0.55, 0.85, 0.9, 0.55)
 const SELECT_BIO_FG := Color(0.88, 0.95, 0.98, 1.0)
 ## Versus/training setup floors — P1/P2 ready flow, large prompt + CTA.
 ## Versus / training setup floors — oversized pick prompt + quiet FIGHT CTA.
