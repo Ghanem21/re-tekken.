@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke: phone-readable stage select chrome + SELECT_* / THROW_* coexist floors."""
+"""Smoke: stage tile tag min deepen + SELECT_NAME_MIN / MIN_KEY_ENERGY coexist."""
 from __future__ import annotations
 
 import re
@@ -13,6 +13,7 @@ STYLE = GODOT / "ui/hud/hud_style.gd"
 TILE = GODOT / "ui/menus/stage_select_tile.gd"
 SELECT = GODOT / "ui/menus/character_select.gd"
 SELECT_TSCN = GODOT / "ui/menus/character_select.tscn"
+STAGE_VISUAL = GODOT / "stages/stage_visual.gd"
 
 BANNED = ("kazuya", "heihachi", "mishima", "king of iron", "devil within")
 
@@ -25,15 +26,11 @@ STYLE_MARKERS = [
     r"STAGE_TILE_CHIP_SIZE",
     r"STAGE_TILE_PLATE",
     r"STAGE_TITLE_SIZE",
-    # Shared floors stay co-present when stage-select deepen touches hud_style.
-    r"SELECT_SIDE_NAME_SIZE",
+    # Shared floors stay co-present when stage tile tag deepen touches hud_style.
+    r"SELECT_NAME_MIN",
+    r"BUTTON_SIZE",
     r"SELECT_NAME_PLATE",
     r"SELECT_BIO_SIZE",
-    r"THROW_LABEL_SIZE",
-    r"THROW_PLATE_MIN",
-    r"THROW_FLASH_ALPHA",
-    r"THROW_BREAK_LABEL_SIZE",
-    r"THROW_BREAK_FLASH_ALPHA",
 ]
 
 TILE_MARKERS = [
@@ -68,7 +65,7 @@ SELECT_MARKERS = [
 
 def main() -> int:
     errors: list[str] = []
-    for path in (STYLE, TILE, SELECT, SELECT_TSCN):
+    for path in (STYLE, TILE, SELECT, SELECT_TSCN, STAGE_VISUAL):
         if not path.is_file():
             errors.append(f"missing {path.relative_to(ROOT)}")
 
@@ -76,6 +73,7 @@ def main() -> int:
     tile = TILE.read_text(encoding="utf-8") if TILE.is_file() else ""
     select = SELECT.read_text(encoding="utf-8") if SELECT.is_file() else ""
     tscn = SELECT_TSCN.read_text(encoding="utf-8") if SELECT_TSCN.is_file() else ""
+    visual = STAGE_VISUAL.read_text(encoding="utf-8") if STAGE_VISUAL.is_file() else ""
 
     for pat in STYLE_MARKERS:
         if re.search(pat, style) is None:
@@ -97,8 +95,8 @@ def main() -> int:
     if m is None or int(m.group(1)) < 28:
         errors.append("hud_style.gd: STAGE_TILE_NAME_MAX must be >= 28")
     m = re.search(r"STAGE_TILE_TAG_MIN\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 16:
-        errors.append("hud_style.gd: STAGE_TILE_TAG_MIN must be >= 16")
+    if m is None or int(m.group(1)) < 18:
+        errors.append("hud_style.gd: STAGE_TILE_TAG_MIN must be >= 18")
     m = re.search(r"STAGE_TILE_CHIP_SIZE\s*:=\s*(\d+)", style)
     if m is None or int(m.group(1)) < 14:
         errors.append("hud_style.gd: STAGE_TILE_CHIP_SIZE must be >= 14")
@@ -112,21 +110,16 @@ def main() -> int:
     if alpha is None or float(alpha.group(1)) < 0.86:
         errors.append("hud_style.gd: STAGE_TILE_PLATE alpha must be >= 0.86")
 
-    # SELECT_* + THROW_* coexistence floors after #96 / #97.
-    m = re.search(r"SELECT_SIDE_NAME_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 32:
-        errors.append("hud_style.gd: SELECT_SIDE_NAME_SIZE must remain >= 32 (coexist)")
-    m = re.search(r"THROW_LABEL_SIZE\s*:=\s*(\d+)", style)
-    if m is None or int(m.group(1)) < 30:
-        errors.append("hud_style.gd: THROW_LABEL_SIZE must remain >= 30 (coexist)")
-    m = re.search(r"THROW_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
-    if m is None or not (0.3 <= float(m.group(1)) <= 0.34):
-        errors.append("hud_style.gd: THROW_FLASH_ALPHA must stay soft in [0.3, 0.34] (coexist)")
-    m = re.search(r"THROW_BREAK_FLASH_ALPHA\s*:=\s*([0-9.]+)", style)
-    if m is None or not (0.3 <= float(m.group(1)) <= 0.34):
-        errors.append(
-            "hud_style.gd: THROW_BREAK_FLASH_ALPHA must stay soft in [0.3, 0.34] (coexist)"
-        )
+    # #133 SELECT_NAME_MIN + #134 MIN_KEY_ENERGY coexistence floors.
+    m = re.search(r"SELECT_NAME_MIN\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: SELECT_NAME_MIN must remain >= 20 (coexist)")
+    m = re.search(r"BUTTON_SIZE\s*:=\s*(\d+)", style)
+    if m is None or int(m.group(1)) < 20:
+        errors.append("hud_style.gd: BUTTON_SIZE must remain >= 20 (coexist)")
+    m = re.search(r"MIN_KEY_ENERGY\s*:=\s*([0-9.]+)", visual)
+    if m is None or abs(float(m.group(1)) - 1.40) > 1e-6:
+        errors.append("stage_visual.gd: MIN_KEY_ENERGY must remain 1.40 (coexist)")
 
     if 'name="StageTitle"' not in tscn:
         errors.append("character_select.tscn missing StageTitle")
@@ -140,7 +133,7 @@ def main() -> int:
     if "for key in (" in tile:
         errors.append("stage_select_tile.gd: parenthesized tuple for-loop breaks Godot 4.3 parse")
 
-    blob = (style + "\n" + tile + "\n" + select + "\n" + tscn).lower()
+    blob = (style + "\n" + tile + "\n" + select + "\n" + tscn + "\n" + visual).lower()
     blob = blob.replace("re-tekken", "").replace("retekken", "")
     for ban in BANNED:
         if ban in blob:
@@ -156,7 +149,7 @@ def main() -> int:
 
     print(
         "check_stage_select_chrome: OK "
-        "(tile 144h/name 24/α0.86; SELECT_* + THROW_* coexist)"
+        "(STAGE_TILE_TAG_MIN 18; SELECT_NAME_MIN 20 + MIN_KEY_ENERGY 1.40 coexist)"
     )
     return 0
 
